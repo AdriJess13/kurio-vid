@@ -1,0 +1,15 @@
+file 's1.png'
+duration 7.454
+file 's2.png'
+duration 14.007
+file 's3.png'
+duration 14.135
+file 's4.png'
+duration 10.63
+file 's5.png'
+duration 13.723
+file 's6.png'
+duration 14.658
+file 's7.png'
+duration 10.648
+file 's7.png'

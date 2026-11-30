@@ -1,0 +1,38 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+*{box-sizing:border-box;margin:0}
+body{width:1080px;height:1920px;background:#0f1420;color:#f3f1ec;font-family:Inter,sans-serif;overflow:hidden}
+.s{position:absolute;inset:0;padding:120px 90px;display:none;flex-direction:column;justify-content:center;gap:48px}
+.tag{font-size:34px;letter-spacing:.18em;text-transform:uppercase;color:#e8b04a;font-weight:700}
+h1{font-size:112px;line-height:1.02;font-weight:800;letter-spacing:-.02em}
+h2{font-size:84px;line-height:1.05;font-weight:800;letter-spacing:-.015em}
+p{font-size:48px;line-height:1.3;color:#c9c6bf}
+.bar{display:flex;align-items:center;gap:28px;margin:14px 0}
+.bar .n{width:200px;font-size:52px;font-weight:700}
+.bar .b{height:96px;border-radius:12px;display:flex;align-items:center;justify-content:flex-end;padding-right:24px;font-size:56px;font-weight:800;color:#0f1420}
+.pp{background:#3d8ee0}.psoe{background:#e2554a}.vox{background:#72b43c}
+.big{font-size:260px;font-weight:900;line-height:1;color:#e8b04a}
+.list li{font-size:52px;line-height:1.3;margin:0 0 36px 0;list-style:none;padding-left:70px;position:relative}
+.list li:before{content:"";position:absolute;left:0;top:22px;width:34px;height:34px;border-radius:50%;background:#e8b04a}
+.date{display:flex;flex-direction:column;gap:10px;border-left:8px solid #e8b04a;padding-left:34px;margin-bottom:40px}
+.date b{font-size:72px;font-weight:800;}.date span{font-size:46px;color:#c9c6bf}
+.foot{position:absolute;bottom:80px;left:90px;right:90px;font-size:28px;color:#8b8a86}
+.seat{display:flex;flex-wrap:wrap;gap:6px;width:900px}
+.seat i{width:30px;height:30px;border-radius:50%;background:#2a3142}
+</style></head><body>
+<div class="s" id="s1"><div class="tag">Elecciones generales · 29N</div><h1>Gana el PP…<br>pero no puede gobernar solo</h1><p>¿Qué pasa ahora?</p></div>
+<div class="s" id="s2"><div class="tag">Resultados · escaños</div>
+<div class="bar"><div class="n">PP</div><div class="b pp" style="width:660px">132</div></div>
+<div class="bar"><div class="n">PSOE</div><div class="b psoe" style="width:580px">116</div></div>
+<div class="bar"><div class="n">Vox</div><div class="b vox" style="width:260px">52</div></div>
+<p>PP: −5 respecto a 2023<br>Vox: de 33 a <b style="color:#72b43c">52</b></p></div>
+<div class="s" id="s3"><div class="tag">La aritmética</div><p>Mayoría absoluta: 176</p><div class="big">186</div><h2>PP + Vox + UPN</h2><div class="seat" id="seat"></div><p>La llave la tiene Abascal</p></div>
+<div class="s" id="s4"><div class="tag">La negociación</div><h1>Primera coalición PP–Vox en la Moncloa</h1><p>Puntos de fricción abiertos:</p><ul class="list"><li>El programa de gobierno</li><li>El reparto de ministerios</li></ul></div>
+<div class="s" id="s5"><div class="tag">Las líneas rojas del PP</div><ul class="list"><li>Nada que contradiga su programa electoral</li><li>El Pacto de Estado contra la Violencia de Género no se toca</li><li>Cargos repartidos según los votos de cada partido</li></ul></div>
+<div class="s" id="s6"><div class="tag">El calendario</div>
+<div class="date"><b>23 dic</b><span>Se constituyen las nuevas Cortes</span></div>
+<div class="date"><b>Después</b><span>Ronda de consultas con el Rey</span></div>
+<div class="date"><b>¿Fin de año?</b><span>Investidura de Feijóo</span></div></div>
+<div class="s" id="s7"><div class="tag">Si no hay acuerdo</div><h1>2 meses</h1><p>de cuenta atrás tras una investidura fallida… antes de una posible repetición electoral</p><h2 style="color:#e8b04a;margin-top:60px">Síguenos para no perderte nada</h2></div>
+<div class="foot">Datos: escrutinio 29N (99,99%). Fuentes: Infobae/EFE, Vozpópuli, Moncloa.com · 30 nov 2026</div>
+<script>const seat=document.getElementById('seat');for(let i=0;i<350;i++){const e=document.createElement('i');e.style.width=e.style.height='18px';if(i<134)e.style.background='#3d8ee0';else if(i<186)e.style.background='#72b43c';seat.appendChild(e)}seat.style.gap='4px'</script>
+</body></html>
