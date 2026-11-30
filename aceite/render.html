@@ -1,8 +1,8 @@
 <!doctype html><html><head><meta charset="utf-8">
 <style>@font-face{font-family:"Inter";font-weight:600;src:url(node_modules/@fontsource/inter/files/inter-latin-600-normal.woff2) format("woff2")}
-html,body{margin:0;background:#000}canvas{width:960px;height:540px}</style>
+html,body{margin:0;background:#000}canvas{width:405px;height:720px}</style>
 <script type="importmap">{"imports":{"three":"./node_modules/three/build/three.module.js"}}</script>
-</head><body><canvas id="c" width="1920" height="1080"></canvas>
+</head><body><canvas id="c" width="1080" height="1920"></canvas>
 <script type="module">
 import * as THREE from 'three'; window.THREE = THREE;
 const load = (s) => new Promise((ok, no) => { const e = document.createElement('script'); e.src = s; e.onload = ok; e.onerror = no; document.head.appendChild(e); });
@@ -10,6 +10,6 @@ await load('lib/stage.js'); await load('lib/sound.js'); await load('style.js');
 const q = new URLSearchParams(location.search);
 if (q.get('sw')) { window.SEGW = +q.get('sw'); window.SEGH = +q.get('sh'); }
 if (q.get('map')) window.MAPSIZE = +q.get('map');
-const S = await K.run(document.getElementById('c'), STYLE, { samples: +(q.get('samples') || 16) });
+const S = await K.run(document.getElementById("c"), STYLE, { samples: +(q.get("samples") || 16), width: 1080, height: 1920 });
 window.S = S; window.seek = (t, n) => S.seek(t, n); window.DURATION = STYLE.duration; window.ready = true;
 </script></body></html>

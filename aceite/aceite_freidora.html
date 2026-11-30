@@ -7,7 +7,7 @@
 html,body{height:100%;margin:0}
 body{background:var(--bg);color:var(--ink);font:14px/1.4 Inter,system-ui,sans-serif;display:flex;flex-direction:column;overflow:hidden}
 .stage{flex:1;display:grid;place-items:center;min-height:0;padding:8px}
-canvas{max-width:100%;max-height:100%;aspect-ratio:16/9;width:auto;height:auto;background:#2a5a63;border-radius:6px}
+canvas{max-width:100%;max-height:100%;aspect-ratio:9/16;width:auto;height:auto;background:#2a5a63;border-radius:6px}
 .bar{display:flex;align-items:center;gap:12px;padding:10px max(16px,env(safe-area-inset-left,0px)) calc(10px + env(safe-area-inset-bottom,0px));background:#0a191c}
 button{background:none;border:1px solid #2f5f68;color:var(--ink);border-radius:8px;min-width:44px;height:40px;font:inherit;cursor:pointer}
 button[aria-pressed=true]{border-color:var(--gold);color:var(--gold)}
@@ -16,7 +16,7 @@ input[type=range]{flex:1;accent-color:var(--gold);min-width:0}
 [hidden]{display:none!important}
 .load{position:fixed;inset:0;display:grid;place-items:center;font-size:16px;pointer-events:none}
 </style>
-<div class="stage"><canvas id="c" width="1920" height="1080"></canvas></div>
+<div class="stage"><canvas id="c" width="1080" height="1920"></canvas></div>
 <div class="bar">
 <button id="play" aria-label="Reproducir">▶</button>
 <input id="scrub" type="range" min="0" max="14" step="0.001" value="0" aria-label="Tiempo">
@@ -34,7 +34,7 @@ run(document.getElementById('stage-kit').textContent);
 run(document.getElementById('sound-kit').textContent);
 run(document.getElementById('style-src').textContent);
 const style = window.STYLE, canvas = document.getElementById('c');
-const S = await K.run(canvas, style, { samples: 3 });
+const S = await K.run(canvas, style, { samples: 3, width: 1080, height: 1920 });
 window.seek = (t) => S.seek(t); window.DURATION = style.duration;
 document.getElementById('load').hidden = true;
 const D = style.duration, $ = (id) => document.getElementById(id);
@@ -882,7 +882,7 @@ t = 2.4; draw(); requestAnimationFrame(tick);
   const rr = (ctx, x, y, w, h, r) => { ctx.beginPath(); ctx.roundRect(x, y, w, h, r); };
   const ramp = (ctx, y0, y1, colors) => { const g = ctx.createLinearGradient(0, y0, 0, y1); colors.forEach((c, i) => g.addColorStop(i / (colors.length - 1), c)); return g; };
   // the fryer, cut open: a thick rounded steel tub, open at the top, with rolled rims
-  const VAT = { x0: 190, x1: 590, y0: 110, y1: 420, wall: 30 };
+  const VAT = { x0: 160, x1: 560, y0: 330, y1: 640, wall: 30 };
   const steel = (ctx) => {
     const { x0, x1, y0, y1, wall } = VAT;
     ctx.fillStyle = ramp(ctx, y0, y1, ['#dfe5ea', '#b8c1c8', '#8d969e']);
@@ -895,7 +895,7 @@ t = 2.4; draw(); requestAnimationFrame(tick);
     rr(ctx, x1 - wall - 6, y0 - 6, wall + 12, 16, 8); ctx.fill();
   };
   // the oil in the tub: a wavy surface, rounded at the bottom like the tub
-  const OIL = { x0: 222, x1: 558, top: 172, bottom: 388 };
+  const OIL = { x0: 192, x1: 528, top: 392, bottom: 608 };
   const oilPath = (ctx) => {
     const { x0, x1, top, bottom } = OIL, r = 22;
     ctx.beginPath(); ctx.moveTo(x0, top);
@@ -904,13 +904,14 @@ t = 2.4; draw(); requestAnimationFrame(tick);
   };
   const oil = (colors) => (ctx) => { oilPath(ctx); ctx.fillStyle = ramp(ctx, OIL.top, OIL.bottom, colors); ctx.fill(); };
   // the used oil, poured off into a waste container on the right (the oil itself takes the container's shape)
-  const BUCKET = [[682, 252], [868, 252], [848, 420], [702, 420]];
+  // (vertical cut: the container sits below the fryer, so the old oil drains straight down into it)
+  const BK = { top: 760, bottom: 930, x0: 265, x1: 455, b0: 287, b1: 433 };
   const bucketPath = (ctx) => {
-    ctx.beginPath(); ctx.moveTo(BUCKET[0][0], BUCKET[0][1]);
-    for (let x = BUCKET[0][0]; x <= BUCKET[1][0]; x += 6) ctx.lineTo(x, 252 + 3 * Math.sin(x / 20));
-    ctx.lineTo(BUCKET[2][0], 402); ctx.quadraticCurveTo(BUCKET[2][0], 420, BUCKET[2][0] - 18, 420); ctx.lineTo(BUCKET[3][0] + 18, 420); ctx.quadraticCurveTo(BUCKET[3][0], 420, BUCKET[3][0], 402); ctx.closePath();
+    ctx.beginPath(); ctx.moveTo(BK.x0, BK.top);
+    for (let x = BK.x0; x <= BK.x1; x += 6) ctx.lineTo(x, BK.top + 3 * Math.sin(x / 20));
+    ctx.lineTo(BK.b1, BK.bottom - 18); ctx.quadraticCurveTo(BK.b1, BK.bottom, BK.b1 - 18, BK.bottom); ctx.lineTo(BK.b0 + 18, BK.bottom); ctx.quadraticCurveTo(BK.b0, BK.bottom, BK.b0, BK.bottom - 18); ctx.closePath();
   };
-  const usedOil = (ctx) => { bucketPath(ctx); ctx.fillStyle = ramp(ctx, 252, 420, ['#6e3c12', '#4e2a0c', '#341b07']); ctx.fill(); };
+  const usedOil = (ctx) => { bucketPath(ctx); ctx.fillStyle = ramp(ctx, BK.top, BK.bottom, ['#6e3c12', '#4e2a0c', '#341b07']); ctx.fill(); };
   // crumbs and bits of batter: small lumps, most of them sunk to the bottom. `box` is where they lie, `pal` their colours
   const crumbs = (box, pal, seed) => (ctx) => {
     const r = K.rng(seed), [x0, y0, x1, y1] = box;
@@ -922,16 +923,16 @@ t = 2.4; draw(); requestAnimationFrame(tick);
   const FRESH_GOLD = ['#ffe07a', '#f7c43c', '#eba51c'];
   const glowLow = (lo, hi) => (x, y) => lo + (hi - lo) * Math.min(1, Math.max(0, (y - OIL.top) / (OIL.bottom - OIL.top)));   // hotter at the bottom, over the burner
 
-  const ABOVE = { cloud: { at: [-1.4, 7.4, 0.5], size: [1.1, 0.35, 0.3] } };          // the next batch, waiting above the frame
-  const JUG = { cloud: { at: [-1.8, 9.5, 0.6], size: [1.4, 0.5, 0.35] } };             // fresh oil, waiting high above the frame
+  const ABOVE = { cloud: { at: [-0.3, 8.6, 0.5], size: [1.1, 0.35, 0.3] } };          // the next batch, waiting above the frame
+  const JUG = { cloud: { at: [0.2, 11.0, 0.6], size: [1.4, 0.5, 0.35] } };             // fresh oil, waiting high above the frame
   const IN_OIL = [OIL.x0 + 12, OIL.top + 30, OIL.x1 - 12, OIL.bottom - 10];
-  const IN_BUCKET = [700, 280, 850, 410];
+  const IN_BUCKET = [287, 785, 433, 918];
   const LIGHT_CRUMBS = ['#d8a456', '#c48a3a', '#e8c27a', '#a86c2a'];
   const BURNT_CRUMBS = ['#4a2a10', '#3a200c', '#5e3614', '#2c1808'];
 
   const TARGETS = [
     { id: 'cloud', parts: {
-      steel: { cloud: { at: [-1.0, 0.4, 3.5], size: [3.6, 2.2, 2.6] } }, oil: { cloud: { at: [-0.6, 0.0, 4.0], size: [3.8, 2.4, 3.0] } },
+      steel: { cloud: { at: [-0.4, 1.8, 3.5], size: [2.4, 3.4, 2.6] } }, oil: { cloud: { at: [0.3, 1.4, 4.0], size: [2.6, 3.8, 3.0] } },
       crumbs: ABOVE, fresh: JUG } },
     { id: 'fresh', parts: {
       steel: { puff: 0.5, draw: steel },
@@ -966,7 +967,7 @@ t = 2.4; draw(); requestAnimationFrame(tick);
     // days of use: the oil darkens from the bottom up and the crumbs burn
     { to: 'dark', t0: T.dark, dur: 0.9, spread: 1.6, waves: 1, wave: [0, 1, 0], push: 0, flow: 0.1, lift: 0, swirl: 0, scatter: 0.35, late: 0 },
     // drained: the old oil and its crumbs pour out to the right into the waste container
-    { to: 'drained', t0: T.drain, dur: 1.1, spread: 0.55, waves: 1, wave: [1, -0.25, 0], push: 0.9, flow: 0.6, lift: 1.2, swirl: -0.15, late: 0.3 },
+    { to: 'drained', t0: T.drain, dur: 1.1, spread: 0.55, waves: 1, wave: [0.15, -1, 0], push: 0.35, flow: 0.3, lift: 0.4, swirl: 0.05, late: 0.3 },
     // fresh oil pours in from above
     { to: 'refill', t0: T.refill, dur: 1.15, spread: 0.6, waves: 1, wave: [0, -1, 0], push: 0.35, flow: 0.45, lift: 0.8, swirl: 0.1, late: 0.35 },
   ];
@@ -991,19 +992,19 @@ t = 2.4; draw(); requestAnimationFrame(tick);
     topic: '¿Cuántos días dura el aceite de la freidora?',
     duration: DURATION,
     T, CAPTIONS,
-    fonts: ['600 56px "Inter"'],
+    fonts: ['600 62px "Inter"'],
     render: { samples: 96, shutter: 0.45, tone: 'neutral', exposure: 1.0, bloom: 0.25, bloomThreshold: 1.3, vignette: 0.4, grain: 0.004, fov: 30, background: WALL },
 
     build(S) {
       const { THREE, K, scene, camera, renderer } = S;
       const TW = 256, TH = 240, N = TW * TH;
-      const FW = 32 / 3, FH = 6, UNIT = 90;
+      const UNIT = 90, FW = 720 / UNIT, FH = 1280 / UNIT;   // vertical: the drawing is 720 x 1280
       const RADIUS = 0.026;
       const PARTS = Object.keys(SHARE), COUNT = PARTS.map((id) => Math.round(N * SHARE[id]));
       COUNT[0] += N - COUNT.reduce((a, b) => a + b, 0);
 
       // ---------------------------------------------------------------- 1. drawings -> bead positions
-      const W = 960, H = 540, HW = W / 2, HH = H / 2;
+      const W = 720, H = 1280, HW = W / 2, HH = H / 2;
       function inflate(px, bridge = 0) {
         let m = new Uint8Array(HW * HH), x0 = HW, x1 = 0, y0 = HH, y1 = 0; const u = new Float32Array(HW * HH);
         for (let y = 1; y < HH - 1; y++) for (let x = 1; x < HW - 1; x++) {
@@ -1185,14 +1186,16 @@ t = 2.4; draw(); requestAnimationFrame(tick);
       ] });
       K.spot(S, { pos: KEY, target: [-0.3, 0.3, 0], color: '#fff0dc', power: 1150, angle: 0.6, penumbra: 1, soft: 1.3, mapSize: (window.MAPSIZE || 4096), near: 4, far: 40, bias: -0.0002, normalBias: 0.006 });
       K.skyLight(S, { color: '#ffdfbd', power: 0.5, size: 7.5, mapSize: (window.MAPSIZE || 4096), bias: -0.0003, normalBias: 0.006 });
-      const stove = K.spot(S, { pos: [-1.0, -6.5, 4.5], target: [-1.0, -0.8, 0], color: '#ff6a1c', power: 0, angle: 0.7, penumbra: 1, shadow: false });   // the burner under the fryer
+      const stove = K.spot(S, { pos: [0, -4.5, 5.5], target: [0, 1.0, 0], color: '#ff6a1c', power: 0, angle: 0.7, penumbra: 1, shadow: false });   // the burner under the fryer
 
       // ---------------------------------------------------------------- 5. camera: one slow dolly
-      const VAT_AIM = [-1.0, -0.15, 0.4], WIDE_AIM = [0.55, -0.2, 0.3];
+      // vertical frame: the fryer sits in the upper middle with room for the captions below; the drain pulls back and
+      // down to hold the fryer and the container under it
+      const VAT_AIM = [0, 0.5, 0.4], WIDE_AIM = [0, -1.22, 0.3];
       const cam = {
-        pos: K.path([[0, [-2.5, -1.0, 8.4]], [T.fry, [-2.0, -0.85, 8.6]], [T.dark, [-1.5, -0.7, 8.8]], [T.drain, [-1.1, -0.6, 9.1]], [T.drain + 1.3, [0.3, -0.5, 10.2]], [DURATION, [0.55, -0.45, 10.0]]]),
-        aim: K.path([[0, VAT_AIM], [T.drain, VAT_AIM], [T.drain + 1.3, WIDE_AIM], [DURATION, WIDE_AIM]]),
-        ap: K.track([[0, 0.1], [T.drain, 0.085], [T.drain + 1.5, 0.065], [DURATION, 0.065]]),
+        pos: K.path([[0, [-1.8, -0.4, 19.0]], [T.fry, [-1.4, -0.2, 19.4]], [T.dark, [-1.0, 0.0, 19.7]], [T.drain, [-0.7, 0.1, 20.0]], [T.drain + 1.4, [0.25, -1.8, 23.8]], [DURATION, [0.1, -1.7, 23.5]]]),
+        aim: K.path([[0, VAT_AIM], [T.drain, VAT_AIM], [T.drain + 1.4, WIDE_AIM], [DURATION, WIDE_AIM]]),
+        ap: K.track([[0, 0.15], [T.drain, 0.13], [T.drain + 1.5, 0.1], [DURATION, 0.1]]),
       };
 
       return {
@@ -1208,12 +1211,16 @@ t = 2.4; draw(); requestAnimationFrame(tick);
           K.look(camera, cam.pos(t), cam.aim(t)); K.focus(camera, cam.aim(t), cam.ap(t));
         },
         overlay(ctx, t, W, H) {
-          ctx.font = '600 56px "Inter"'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+          // vertical: large captions wrapped to two lines, at three quarters of the height (clear of the app buttons)
+          ctx.font = '600 62px "Inter"'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
           for (const c of CAPTIONS) {
             const up = K.seg(t, c.t0, c.t0 + 0.35, K.ease.out), a = up * (1 - K.seg(t, c.t1 - 0.25, c.t1));
             if (a <= 0) continue;
-            ctx.globalAlpha = a; ctx.shadowColor = 'rgba(6, 22, 26, 0.6)'; ctx.shadowBlur = 16; ctx.shadowOffsetY = 2;
-            ctx.fillStyle = '#f8eeda'; ctx.fillText(c.text, W / 2, H - 84 + (1 - up) * 16);
+            const lines = [];
+            for (const w of c.text.split(' ')) { const l = lines.length ? lines[lines.length - 1] + ' ' + w : w; if (lines.length && ctx.measureText(l).width <= W * 0.9) lines[lines.length - 1] = l; else lines.push(w); }
+            ctx.globalAlpha = a; ctx.shadowColor = 'rgba(6, 22, 26, 0.65)'; ctx.shadowBlur = 18; ctx.shadowOffsetY = 3;
+            ctx.fillStyle = '#f8eeda';
+            lines.forEach((l, i) => ctx.fillText(l, W / 2, H * 0.745 + (i - (lines.length - 1) / 2) * 76 + (1 - up) * 18));
           }
         },
       };

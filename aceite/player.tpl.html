@@ -7,7 +7,7 @@
 html,body{height:100%;margin:0}
 body{background:var(--bg);color:var(--ink);font:14px/1.4 Inter,system-ui,sans-serif;display:flex;flex-direction:column;overflow:hidden}
 .stage{flex:1;display:grid;place-items:center;min-height:0;padding:8px}
-canvas{max-width:100%;max-height:100%;aspect-ratio:16/9;width:auto;height:auto;background:#2a5a63;border-radius:6px}
+canvas{max-width:100%;max-height:100%;aspect-ratio:9/16;width:auto;height:auto;background:#2a5a63;border-radius:6px}
 .bar{display:flex;align-items:center;gap:12px;padding:10px max(16px,env(safe-area-inset-left,0px)) calc(10px + env(safe-area-inset-bottom,0px));background:#0a191c}
 button{background:none;border:1px solid #2f5f68;color:var(--ink);border-radius:8px;min-width:44px;height:40px;font:inherit;cursor:pointer}
 button[aria-pressed=true]{border-color:var(--gold);color:var(--gold)}
@@ -16,7 +16,7 @@ input[type=range]{flex:1;accent-color:var(--gold);min-width:0}
 [hidden]{display:none!important}
 .load{position:fixed;inset:0;display:grid;place-items:center;font-size:16px;pointer-events:none}
 </style>
-<div class="stage"><canvas id="c" width="1920" height="1080"></canvas></div>
+<div class="stage"><canvas id="c" width="1080" height="1920"></canvas></div>
 <div class="bar">
 <button id="play" aria-label="Reproducir">▶</button>
 <input id="scrub" type="range" min="0" max="14" step="0.001" value="0" aria-label="Tiempo">
@@ -34,7 +34,7 @@ run(document.getElementById('stage-kit').textContent);
 run(document.getElementById('sound-kit').textContent);
 run(document.getElementById('style-src').textContent);
 const style = window.STYLE, canvas = document.getElementById('c');
-const S = await K.run(canvas, style, { samples: 3 });
+const S = await K.run(canvas, style, { samples: 3, width: 1080, height: 1920 });
 window.seek = (t) => S.seek(t); window.DURATION = style.duration;
 document.getElementById('load').hidden = true;
 const D = style.duration, $ = (id) => document.getElementById(id);
