@@ -4,12 +4,12 @@ const { chromium } = require('playwright'); const fs = require('fs'), path = req
 (async () => {
   const [mode, ...a] = process.argv.slice(2);
   const b = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--enable-webgl', '--autoplay-policy=no-user-gesture-required'] });
-  const p = await b.newPage({ viewport: { width: 1920, height: 1200 } });
+  const p = await b.newPage({ viewport: { width: 1920, height: 2100 } });
   p.on('pageerror', (e) => console.log('[pageerror]', e.message));
   await p.route('https://cdn.jsdelivr.net/npm/three@0.187.0/build/*', (r) => r.fulfill({ path: path.join(__dirname, 'vendor', path.basename(new URL(r.request().url()).pathname)), contentType: 'text/javascript' }));
   await p.route('https://fonts.googleapis.com/**', (r) => r.fulfill({ contentType: 'text/css', body: "@font-face{font-family:'Oswald';font-weight:200 700;src:url(https://fonts.gstatic.com/local-oswald.woff2) format('woff2');}" }));
   await p.route('https://fonts.gstatic.com/**', (r) => r.fulfill({ path: path.join(__dirname, 'vendor/oswald.woff2'), contentType: 'font/woff2' }));
-  await p.goto('file://' + path.join(__dirname, 'index.html') + '?render&samples=' + (mode === 'frames' ? a[0] : 4));
+  await p.goto('file://' + path.join(__dirname, process.env.PAGE || 'index.html') + '?render&samples=' + (mode === 'frames' ? a[0] : 4));
   await p.waitForFunction(() => window.ready, null, { timeout: 300000 });
   if (mode === 'audio') {
     const { b64, sr, frames, peak } = await p.evaluate(async () => {

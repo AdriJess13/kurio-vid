@@ -50,7 +50,8 @@ for (const id of ['kit-stage', 'kit-sound', 'style-src']) { const s = document.c
 const style = window.STYLES[window.STYLES.length - 1];
 const q = new URLSearchParams(location.search), RENDER = q.has('render');
 const canvas = document.getElementById('c');
-const S = await K.run(canvas, style, { samples: RENDER ? (+q.get('samples') || style.render.samples) : 3 });
+const VERT = document.documentElement.dataset.format === 'vertical';
+const S = await K.run(canvas, style, Object.assign({ samples: RENDER ? (+q.get('samples') || style.render.samples) : 3 }, VERT ? { width: 1080, height: 1920 } : {}));
 window.S = S; window.style = style; window.DURATION = style.duration;
 window.seek = (t, n) => S.seek(t, n);
 document.getElementById('loading').remove();
