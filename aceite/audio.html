@@ -1,0 +1,13 @@
+<!doctype html><html><head><meta charset="utf-8">
+<script type="importmap">{"imports":{"three":"./node_modules/three/build/three.module.js"}}</script></head><body>
+<script type="module">
+import * as THREE from 'three'; window.THREE = THREE;
+const load = (s) => new Promise((ok, no) => { const e = document.createElement('script'); e.src = s; e.onload = ok; e.onerror = no; document.head.appendChild(e); });
+await load('lib/stage.js'); await load('lib/sound.js'); await load('style.js');
+window.renderAudio = async (vo) => {
+  const r = await SOUND.renderOffline((k) => STYLE.sound(k), STYLE.duration, 48000, { voiceover: vo });
+  const b = new Uint8Array(r.inter.buffer); let s = ''; for (let i = 0; i < b.length; i += 32768) s += String.fromCharCode.apply(null, b.subarray(i, i + 32768));
+  return { b64: btoa(s), peak: r.peak };
+};
+window.ready = true;
+</script></body></html>

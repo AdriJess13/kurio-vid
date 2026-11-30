@@ -1,0 +1,63 @@
+<meta charset="utf-8">
+<title>Aceite de freidora</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0e2226;--ink:#f8eeda;--gold:#f2bb36}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:14px/1.4 Inter,system-ui,sans-serif;display:flex;flex-direction:column;overflow:hidden}
+.stage{flex:1;display:grid;place-items:center;min-height:0;padding:8px}
+canvas{max-width:100%;max-height:100%;aspect-ratio:16/9;width:auto;height:auto;background:#2a5a63;border-radius:6px}
+.bar{display:flex;align-items:center;gap:12px;padding:10px max(16px,env(safe-area-inset-left,0px)) calc(10px + env(safe-area-inset-bottom,0px));background:#0a191c}
+button{background:none;border:1px solid #2f5f68;color:var(--ink);border-radius:8px;min-width:44px;height:40px;font:inherit;cursor:pointer}
+button[aria-pressed=true]{border-color:var(--gold);color:var(--gold)}
+input[type=range]{flex:1;accent-color:var(--gold);min-width:0}
+.t{font-variant-numeric:tabular-nums;white-space:nowrap}
+[hidden]{display:none!important}
+.load{position:fixed;inset:0;display:grid;place-items:center;font-size:16px;pointer-events:none}
+</style>
+<div class="stage"><canvas id="c" width="1920" height="1080"></canvas></div>
+<div class="bar">
+<button id="play" aria-label="Reproducir">▶</button>
+<input id="scrub" type="range" min="0" max="14" step="0.001" value="0" aria-label="Tiempo">
+<span class="t" id="time">0,0 / 14,0 s</span>
+<button id="snd" aria-pressed="true" aria-label="Sonido">Sonido</button>
+<button id="loop" aria-pressed="true" aria-label="Bucle">Bucle</button>
+</div>
+<div class="load" id="load">Preparando 61.000 bolitas…</div>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js"}}</script>
+<script type="module">
+import * as THREE from 'three';
+window.THREE = THREE;
+const run = (code) => { const s = document.createElement('script'); s.textContent = code; document.head.appendChild(s); };
+run(document.getElementById('stage-kit').textContent);
+run(document.getElementById('sound-kit').textContent);
+run(document.getElementById('style-src').textContent);
+const style = window.STYLE, canvas = document.getElementById('c');
+const S = await K.run(canvas, style, { samples: 3 });
+window.seek = (t) => S.seek(t); window.DURATION = style.duration;
+document.getElementById('load').hidden = true;
+const D = style.duration, $ = (id) => document.getElementById(id);
+let t = 0, playing = false, last = 0, stopSound = null, soundOn = true, loop = true;
+const fmt = (x) => x.toFixed(1).replace('.', ',');
+const draw = () => { S.seek(t, playing ? 2 : 6); $('scrub').value = t; $('time').textContent = fmt(t) + ' / ' + fmt(D) + ' s'; };
+const stop = () => { if (stopSound) { stopSound(); stopSound = null; } };
+const startSound = () => { stop(); if (soundOn && playing) { try { stopSound = SOUND.live((k) => style.sound(k), t, { voiceover: false }); } catch (e) {} } };
+const setPlay = (p) => { playing = p; $('play').textContent = p ? '❚❚' : '▶'; $('play').setAttribute('aria-label', p ? 'Pausa' : 'Reproducir'); last = performance.now(); if (p) startSound(); else { stop(); draw(); } };
+const tick = (now) => {
+  if (playing) {
+    t += (now - last) / 1000; last = now;
+    if (t >= D) { if (loop) { t = 0; startSound(); } else { t = D; setPlay(false); } }
+    draw();
+  }
+  requestAnimationFrame(tick);
+};
+$('play').onclick = () => { if (!playing && t >= D) t = 0; setPlay(!playing); };
+$('scrub').oninput = (e) => { t = +e.target.value; stop(); last = performance.now(); if (playing) startSound(); else draw(); };
+$('snd').onclick = () => { soundOn = !soundOn; $('snd').setAttribute('aria-pressed', soundOn); if (soundOn) startSound(); else stop(); };
+$('loop').onclick = () => { loop = !loop; $('loop').setAttribute('aria-pressed', loop); };
+t = 2.4; draw(); requestAnimationFrame(tick);
+</script>
+<script type="text/plain" id="stage-kit">%%STAGE%%</script>
+<script type="text/plain" id="sound-kit">%%SOUND%%</script>
+<script type="text/plain" id="style-src">%%STYLE%%</script>

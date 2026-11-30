@@ -1,0 +1,70 @@
+<title>Storyboard aceite freidora</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;750&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a production storyboard to approve before rendering
+   IDEA the director's board pinned to the same teal paper wall the beads hang in front of
+   PICTURE five real stills from the renderer, large, in story order
+   COLOUR teal paper ground #1f4a52, cream ink #f8eeda, oil gold #f2bb36 as accent, used-oil brown for warnings
+   TYPE Inter 750 for titles, Inter 400/600 for notes
+   LAYOUT title and summary across the top, then a two-column grid of panels (one on phones), assumptions last */
+:root{color-scheme:light dark;--bg:light-dark(#f3efe6,#173a41);--panel:light-dark(#ffffff,#1f4a52);--ink:light-dark(#122a2f,#f8eeda);--soft:light-dark(#4a6267,#c9d6d3);--gold:light-dark(#a86a00,#f2bb36);--rule:light-dark(#d9d2c3,#2f5f68);--brown:light-dark(#7a3f10,#e0a46a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip;margin:0}
+.band{padding-block:clamp(24px,4vw,56px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+h1{font-size:clamp(30px,4.2vw,46px);line-height:1.05;letter-spacing:-.02em;font-weight:750;margin:0 0 12px}
+.lede{font-size:17px;color:var(--soft);max-width:68ch;margin:0}
+.facts{display:flex;flex-wrap:wrap;gap:8px 28px;margin-top:18px;font-size:15px}
+.facts b{color:var(--gold);font-weight:600}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px;margin-top:28px}
+.p{background:var(--panel);border:1px solid var(--rule);border-radius:14px;overflow:hidden;display:flex;flex-direction:column}
+.p.wide{grid-column:1/-1}
+.p img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;background:#2a5a63}
+.meta{padding:16px 18px 18px;display:grid;gap:10px}
+.head{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+.head h2{font-size:20px;margin:0;font-weight:750;letter-spacing:-.01em}
+.time{font-variant-numeric:tabular-nums;color:var(--gold);font-weight:600;white-space:nowrap}
+.cap{font-weight:600;font-size:17px;border-left:3px solid var(--gold);padding-left:10px}
+dl{margin:0;display:grid;grid-template-columns:max-content minmax(0,1fr);gap:6px 14px;font-size:15px}
+dt{color:var(--soft)}
+dd{margin:0}
+.notes{margin-top:28px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px}
+.notes section{background:var(--panel);border:1px solid var(--rule);border-radius:14px;padding:18px 20px}
+.notes h3{margin:0 0 8px;font-size:18px}
+.notes ul{margin:0;padding-left:20px;display:grid;gap:8px}
+.warn{color:var(--brown)}
+@media(max-width:760px){.grid,.notes{grid-template-columns:minmax(0,1fr)}dl{grid-template-columns:minmax(0,1fr)}dt{margin-top:4px}}
+</style>
+
+<div class="band"><div class="wrap">
+<h1>¿Cuánto dura el aceite de la freidora?</h1>
+<p class="lede">Storyboard del vídeo en estilo Particle Swarm: unas 61.000 bolitas de cristal forman la freidora, el aceite y las migas, y cambian de color o salen volando para contar el proceso. Fotogramas reales del render, a 16 muestras.</p>
+<div class="facts"><span><b>14 s</b> · 1920×1080 · 30 fps</span><span><b>5</b> momentos, 4 subtítulos</span><span><b>Sin voz:</b> efectos, ambiente y un cierre musical</span></div>
+
+<div class="grid">
+%%PANELS%%
+</div>
+
+<div class="notes">
+<section>
+<h3>Datos que he tenido que fijar</h3>
+<ul>
+<li><b>25 % de compuestos polares</b>: es el límite legal en España para el aceite de fritura (norma de calidad de aceites y grasas calentados, Orden de 26 de enero de 1989). En otros países de la UE está entre el 24 y el 27 %.</li>
+<li><b>Unos 180 °C</b>: la temperatura habitual de fritura va de 170 a 190 °C.</li>
+<li><b>Sin número de días</b>: cuánto dura el aceite depende del volumen de fritura y del filtrado, así que el vídeo dice "con los días" y no "una semana".</li>
+<li>No sale ninguna marca: es una freidora genérica.</li>
+</ul>
+</section>
+<section>
+<h3>Para decidir antes de renderizar</h3>
+<ul>
+<li>El formato es <b>horizontal 16:9</b>, como pide el prompt. Para TikTok o Reels lo puedo recomponer en <b>vertical 9:16</b>, con la freidora arriba y el bidón abajo.</li>
+<li>En las cadenas grandes el aceite <b>se filtra a diario</b>. Si quieres, añado un plano corto de filtrado antes del cambio (unos 2 s más).</li>
+<li class="warn">Aquí no hay tarjeta gráfica: cada subrender tarda unos 11 s en CPU. El vídeo final saldrá con menos muestras por fotograma que las 96 del estilo, así que el desenfoque de movimiento será algo más grueso.</li>
+</ul>
+</section>
+</div>
+</div></div>
