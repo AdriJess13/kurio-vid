@@ -1,0 +1,50 @@
+[Script Info]
+ScriptType: v4.00+
+PlayResX: 1080
+PlayResY: 1920
+WrapStyle: 0
+[V4+ Styles]
+Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
+Style: Sub,Inter,62,&H00FFFFFF,&H00FFFFFF,&H00000000,&H66000000,1,0,0,0,100,100,0,0,3,18,0,2,110,110,250,1
+[Events]
+Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
+Dialogue: 0,0:00:00.00,0:00:02.41,Sub,,0,0,0,,Elecciones del 29 de noviembre:
+Dialogue: 0,0:00:02.41,0:00:03.50,Sub,,0,0,0,,gana el PP…
+Dialogue: 0,0:00:04.33,0:00:05.80,Sub,,0,0,0,,pero no puede gobernar solo.
+Dialogue: 0,0:00:06.49,0:00:07.54,Sub,,0,0,0,,¿Qué pasa ahora?
+Dialogue: 0,0:00:07.54,0:00:08.88,Sub,,0,0,0,,El PP de Feijóo saca
+Dialogue: 0,0:00:08.88,0:00:11.15,Sub,,0,0,0,,132 escaños,
+Dialogue: 0,0:00:11.15,0:00:13.44,Sub,,0,0,0,,cinco menos que en 2023.
+Dialogue: 0,0:00:13.44,0:00:16.33,Sub,,0,0,0,,El PSOE se queda en 116.
+Dialogue: 0,0:00:16.95,0:00:18.61,Sub,,0,0,0,,Y Vox se dispara:
+Dialogue: 0,0:00:18.61,0:00:21.57,Sub,,0,0,0,,de 33 a 52 diputados.
+Dialogue: 0,0:00:21.57,0:00:24.85,Sub,,0,0,0,,La mayoría absoluta está en 176.
+Dialogue: 0,0:00:24.85,0:00:26.97,Sub,,0,0,0,,PP y Vox juntos,
+Dialogue: 0,0:00:26.97,0:00:29.23,Sub,,0,0,0,,con los 2 diputados de UPN,
+Dialogue: 0,0:00:29.23,0:00:32.37,Sub,,0,0,0,,suman 186.
+Dialogue: 0,0:00:32.37,0:00:33.93,Sub,,0,0,0,,La llave, por tanto,
+Dialogue: 0,0:00:33.93,0:00:35.62,Sub,,0,0,0,,la tiene Abascal.
+Dialogue: 0,0:00:35.62,0:00:36.46,Sub,,0,0,0,,Ahora toca negociar
+Dialogue: 0,0:00:36.46,0:00:37.93,Sub,,0,0,0,,lo que sería la primera coalición
+Dialogue: 0,0:00:37.93,0:00:39.78,Sub,,0,0,0,,de PP y Vox en el Gobierno de España.
+Dialogue: 0,0:00:39.78,0:00:41.31,Sub,,0,0,0,,Y hay fricciones:
+Dialogue: 0,0:00:42.04,0:00:43.50,Sub,,0,0,0,,el programa,
+Dialogue: 0,0:00:43.50,0:00:46.31,Sub,,0,0,0,,y el reparto de ministerios.
+Dialogue: 0,0:00:46.31,0:00:49.32,Sub,,0,0,0,,El PP ya ha fijado sus líneas rojas:
+Dialogue: 0,0:00:49.32,0:00:51.89,Sub,,0,0,0,,nada que contradiga su programa;
+Dialogue: 0,0:00:51.89,0:00:52.93,Sub,,0,0,0,,el pacto de Estado
+Dialogue: 0,0:00:52.93,0:00:56.22,Sub,,0,0,0,,contra la violencia de género no se toca;
+Dialogue: 0,0:00:56.92,0:00:57.99,Sub,,0,0,0,,y los cargos,
+Dialogue: 0,0:00:57.99,0:01:00.05,Sub,,0,0,0,,según los votos de cada partido.
+Dialogue: 0,0:01:00.05,0:01:01.19,Sub,,0,0,0,,El calendario:
+Dialogue: 0,0:01:01.19,0:01:03.68,Sub,,0,0,0,,las nuevas Cortes se constituyen
+Dialogue: 0,0:01:03.68,0:01:06.70,Sub,,0,0,0,,el 23 de diciembre.
+Dialogue: 0,0:01:06.70,0:01:07.56,Sub,,0,0,0,,Después,
+Dialogue: 0,0:01:07.56,0:01:10.10,Sub,,0,0,0,,ronda de consultas con el Rey,
+Dialogue: 0,0:01:10.10,0:01:12.36,Sub,,0,0,0,,y la investidura de Feijóo,
+Dialogue: 0,0:01:12.36,0:01:14.79,Sub,,0,0,0,,que podría irse a final de año.
+Dialogue: 0,0:01:14.79,0:01:17.82,Sub,,0,0,0,,Si la investidura fracasa,
+Dialogue: 0,0:01:17.82,0:01:19.18,Sub,,0,0,0,,empieza una cuenta atrás de 2 meses…
+Dialogue: 0,0:01:19.18,0:01:21.93,Sub,,0,0,0,,antes de una posible repetición electoral.
+Dialogue: 0,0:01:22.54,0:01:22.97,Sub,,0,0,0,,Síguenos
+Dialogue: 0,0:01:22.97,0:01:24.16,Sub,,0,0,0,,para no perderte nada.
