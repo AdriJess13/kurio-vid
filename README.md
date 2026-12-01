@@ -23,6 +23,16 @@ python render.py --preview ego # PNGs de fotogramas clave en output/preview/
 python render.py --report ego  # quién gana, cuándo y posiciones (para ajustar guiones)
 ```
 
+## Voces
+
+Cada frase (bocadillos de los personajes, subtítulos y moraleja del narrador) se locuta con
+ElevenLabs (`stickrace/voice.py`). Narrador: Carmelo. Cada personaje tiene su voz en `VOCES`.
+Los audios se guardan en `voices/` (caché por texto+voz), así que volver a renderizar no gasta
+créditos; sólo se generan las frases nuevas o cambiadas. Fuera del entorno con proxy, define
+`ELEVENLABS_API_KEY`. Un planificador evita que dos voces se pisen y ajusta cuándo aparecen
+bocadillos y subtítulos; `python render.py --report` avisa si alguna frase se retrasa.
+Para un vídeo sin voz: `Race(..., voiced=False)`.
+
 ## Crear un vídeo nuevo
 
 Añade una función en `stickrace/scenarios.py` y regístrala en `ALL`. Cada corredor tiene un guion de

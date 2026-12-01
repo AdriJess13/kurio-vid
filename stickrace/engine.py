@@ -336,6 +336,56 @@ class Runner:
             if self.win_t is None and finish is not None and x >= finish:
                 self.win_t = t
 
+    def plan_voice(self):
+        """Coloca cada frase hablada sin solapes y ajusta bocadillos/subtítulos al audio."""
+        from . import voice
+        lines = []
+        for ri, r in enumerate(self.runners):
+            for k, (t0, t1, s) in enumerate(r.bubbles):
+                lines.append((t0, 1, ri, k, s))
+        for k, (t0, t1, s) in enumerate(self.captions):
+            lines.append((t0, 0, "n", k, s))
+        lines.sort()
+        cursor = 0.0
+        self.speech, self.shifts = [], []
+        new_b = [list(r.bubbles) for r in self.runners]
+        cap_start = {}
+        for t0, _, who, k, s in lines:
+            name = "narrador" if who == "n" else self.runners[who].name
+            x, d = voice.speak(name, s)
+            st = max(t0, cursor)
+            cursor = st + d + 0.15
+            self.speech.append((st, x))
+            self.shifts.append((t0, st, d, name, s))
+            if who == "n":
+                cap_start[k] = (st, d)
+            else:
+                new_b[who][k] = (st - 0.05, st + max(d + 0.5, 1.3), s)
+        for ri, r in enumerate(self.runners):
+            r.bubbles = new_b[ri]
+        caps = []
+        order = sorted(cap_start)
+        for i, k in enumerate(order):
+            st, d = cap_start[k]
+            end = st + d + 0.7
+            if i + 1 < len(order):
+                end = min(end, cap_start[order[i + 1]][0])
+            caps.append((st, max(end, st + d + 0.1), self.captions[k][2]))
+        self.captions = caps
+        # moraleja: cada bloque aparece cuando el narrador lo dice
+        self.moral_t = max(self.moral_t, cursor + 0.2)
+        mt = self.moral_t + 0.5
+        self.moral_reveal = []
+        for item in self.moral:
+            s = item[0] if isinstance(item, tuple) else item
+            x, d = voice.speak("narrador", s)
+            self.speech.append((mt, x))
+            self.moral_reveal.append(mt - self.moral_t)
+            mt += d + 0.35
+        self.cta_t = mt - self.moral_t + 0.1
+        self.dur = mt + 2.2
+        self.n = int(self.dur * FPS)
+
     def events(self):
         ev = []
         for start, dur, kind, P in self.segs:
@@ -767,7 +817,7 @@ def badge(ctx, s, cx, cy, size, bg, fg=(1, 1, 1, 1)):
 # ------------------------------------------------------------------- vídeo
 class Race:
     def __init__(self, slug, title_a, title_b, a, b, finish, captions=(), moral=(), hook="",
-                 obstacles=(), extra_events=(), moral_hold=5.5, cta="¿Y tú cuál eres? Comenta"):
+                 obstacles=(), extra_events=(), moral_hold=5.5, cta="¿Y tú cuál eres? Comenta", voiced=True):
         self.slug = slug
         self.hook = hook
         self.runners = [a, b]
@@ -778,6 +828,9 @@ class Race:
         self.extra_events = list(extra_events)
         self.moral_hold = moral_hold
         self.cta = cta
+        self.voiced = voiced
+        self.speech = []
+        self.moral_reveal = None
 
     # ---------------------------------------------------------- precomputado
     def prepare(self):
@@ -796,6 +849,8 @@ class Race:
                 r.simulate(maxf, None)
         self.moral_t = self.win_t + 1.7
         self.dur = self.moral_t + self.moral_hold
+        if self.voiced:
+            self.plan_voice()
         self.n = int(self.dur * FPS)
         # obstáculos con posición relativa a un corredor
         for ob in self.obstacles:
@@ -821,6 +876,56 @@ class Race:
         ]
         rnd = random.Random(11)
         self.stars = [(rnd.uniform(0, 3000), rnd.uniform(0, 1), rnd.uniform(1, 2.6), rnd.uniform(0, 6)) for _ in range(70)]
+
+    def plan_voice(self):
+        """Coloca cada frase hablada sin solapes y ajusta bocadillos/subtítulos al audio."""
+        from . import voice
+        lines = []
+        for ri, r in enumerate(self.runners):
+            for k, (t0, t1, s) in enumerate(r.bubbles):
+                lines.append((t0, 1, ri, k, s))
+        for k, (t0, t1, s) in enumerate(self.captions):
+            lines.append((t0, 0, "n", k, s))
+        lines.sort()
+        cursor = 0.0
+        self.speech, self.shifts = [], []
+        new_b = [list(r.bubbles) for r in self.runners]
+        cap_start = {}
+        for t0, _, who, k, s in lines:
+            name = "narrador" if who == "n" else self.runners[who].name
+            x, d = voice.speak(name, s)
+            st = max(t0, cursor)
+            cursor = st + d + 0.15
+            self.speech.append((st, x))
+            self.shifts.append((t0, st, d, name, s))
+            if who == "n":
+                cap_start[k] = (st, d)
+            else:
+                new_b[who][k] = (st - 0.05, st + max(d + 0.5, 1.3), s)
+        for ri, r in enumerate(self.runners):
+            r.bubbles = new_b[ri]
+        caps = []
+        order = sorted(cap_start)
+        for i, k in enumerate(order):
+            st, d = cap_start[k]
+            end = st + d + 0.7
+            if i + 1 < len(order):
+                end = min(end, cap_start[order[i + 1]][0])
+            caps.append((st, max(end, st + d + 0.1), self.captions[k][2]))
+        self.captions = caps
+        # moraleja: cada bloque aparece cuando el narrador lo dice
+        self.moral_t = max(self.moral_t, cursor + 0.2)
+        mt = self.moral_t + 0.5
+        self.moral_reveal = []
+        for item in self.moral:
+            s = item[0] if isinstance(item, tuple) else item
+            x, d = voice.speak("narrador", s)
+            self.speech.append((mt, x))
+            self.moral_reveal.append(mt - self.moral_t)
+            mt += d + 0.35
+        self.cta_t = mt - self.moral_t + 0.1
+        self.dur = mt + 2.2
+        self.n = int(self.dur * FPS)
 
     def events(self):
         ev = [(0.3, "beep", 1), (0.8, "beep", 1), (1.3, "beep", 1), (1.8, "go", 1)]
@@ -1177,7 +1282,7 @@ class Race:
         total = sum(len(ls) * 82 + 50 for ls, _ in blocks)
         y = H / 2 - total / 2 + 40
         for i, (ls, c) in enumerate(blocks):
-            t0 = 0.4 + i * 0.75
+            t0 = self.moral_reveal[i] if self.moral_reveal else 0.4 + i * 0.75
             u = smooth((age - t0) / 0.35)
             if u > 0:
                 for l in ls:
@@ -1186,7 +1291,7 @@ class Race:
             else:
                 y += 82 * len(ls)
             y += 50
-        t_cta = 0.4 + len(blocks) * 0.75 + 0.3
+        t_cta = self.cta_t if self.moral_reveal else 0.4 + len(blocks) * 0.75 + 0.3
         u = smooth((age - t_cta) / 0.4)
         if u > 0 and self.cta:
             ctx.save()
@@ -1215,7 +1320,7 @@ class Race:
             return paths
         tmp = tempfile.mkdtemp()
         wav = os.path.join(tmp, "a.wav")
-        audio.render_audio(wav, self.dur, self.events(), duck_from=self.moral_t)
+        audio.render_audio(wav, self.dur, self.events(), duck_from=self.moral_t, speech=self.speech)
         out = os.path.join(out_dir, f"{self.slug}.mp4")
         cmd = ["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "bgra", "-s", f"{W}x{H}",
                "-r", str(FPS), "-i", "-", "-i", wav, "-c:v", "libx264", "-preset", "medium", "-crf", "20",
@@ -1232,6 +1337,9 @@ class Race:
 
     def report(self):
         self.prepare()
+        for t0, st, d, name, s in getattr(self, "shifts", []):
+            flag = "  <-- +%.1fs" % (st - t0) if st - t0 > 0.6 else ""
+            print(f"  {t0:5.1f} -> {st:5.1f} ({d:.1f}s) {name:10s} {s}{flag}")
         print(f"[{self.slug}] gana {self.runners[self.winner].name} en t={self.win_t:.1f}s, duración {self.dur:.1f}s")
         for r in self.runners:
             xs = [(round(fr['t']), int(fr['x'])) for fr in r.frames[: self.n : FPS * 2]]

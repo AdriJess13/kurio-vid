@@ -190,7 +190,7 @@ SFX = {
 }
 
 
-def render_audio(path, dur, events, duck_from=None):
+def render_audio(path, dur, events, duck_from=None, speech=()):
     """events: lista de (tiempo, nombre_sfx, ganancia)."""
     n = int(dur * SR)
     mus = music(dur) * 0.55
@@ -205,7 +205,24 @@ def render_audio(path, dur, events, duck_from=None):
             continue
         j = min(n, i + len(s))
         fx[i:j] += s[: j - i] * g
-    mix = mus + fx
+    vo = np.zeros(n)
+    for at, x in speech:
+        i = int(at * SR)
+        if i >= n:
+            continue
+        j = min(n, i + len(x))
+        vo[i:j] += x[: j - i]
+    if speech:
+        peak = np.max(np.abs(vo)) or 1.0
+        vo *= 0.95 / peak
+        # la música y los efectos bajan mientras alguien habla
+        k = int(0.25 * SR)
+        c = np.cumsum(np.concatenate([np.zeros(k), (np.abs(vo) > 0.02).astype(float), np.zeros(k)]))
+        env = (c[2 * k:] - c[:-2 * k])[: n] / (2 * k)
+        env = np.clip(env * 4, 0, 1)
+        mus *= 1 - 0.6 * env
+        fx *= 1 - 0.35 * env
+    mix = mus + fx + vo
     fade = int(0.8 * SR)
     mix[-fade:] *= np.linspace(1, 0, fade)
     mix = np.tanh(mix * 1.1) * 0.9
