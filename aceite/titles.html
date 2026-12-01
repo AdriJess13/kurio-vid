@@ -1,22 +1,22 @@
 <!doctype html><meta charset="utf-8">
 <style>@font-face{font-family:"Inter";font-weight:800;src:url(node_modules/@fontsource/inter/files/inter-latin-800-normal.woff2) format("woff2")}
+@font-face{font-family:"Inter";font-weight:600;src:url(node_modules/@fontsource/inter/files/inter-latin-600-normal.woff2) format("woff2")}
 html,body{margin:0;background:transparent}</style>
 <canvas id="c" width="1080" height="1920"></canvas>
 <script>
-// Draws a centred two-line title card on a transparent canvas; returns a PNG data URL.
-window.draw = async (lines, accent) => {
-  await document.fonts.load('800 150px "Inter"');
+// Draws text items [{t, size, weight, color, y}] centred on a transparent 1080x1920 canvas; returns a PNG data URL.
+window.draw = async (items) => {
+  await document.fonts.load('800 100px "Inter"'); await document.fonts.load('600 100px "Inter"');
   const c = document.getElementById('c'), g = c.getContext('2d');
-  g.clearRect(0, 0, 1080, 1920);
-  g.font = '800 150px "Inter"'; g.textAlign = 'center'; g.textBaseline = 'middle';
-  const lh = 172, y0 = 900 - (lines.length - 1) * lh / 2;
-  lines.forEach((t, i) => {
+  g.clearRect(0, 0, 1080, 1920); g.textAlign = 'center'; g.textBaseline = 'middle';
+  for (const it of items) {
     g.save();
-    g.shadowColor = 'rgba(0,0,0,0.55)'; g.shadowBlur = 40; g.shadowOffsetY = 10;
-    g.fillStyle = i === lines.length - 1 ? accent : '#fdf6e8';
-    g.fillText(t, 540, y0 + i * lh);
+    g.font = `${it.weight || 800} ${it.size}px "Inter"`;
+    g.shadowColor = 'rgba(0,0,0,0.6)'; g.shadowBlur = it.size * 0.3; g.shadowOffsetY = it.size * 0.07;
+    g.fillStyle = it.color || '#fdf6e8';
+    g.fillText(it.t, it.x || 540, it.y);
     g.restore();
-  });
+  }
   return c.toDataURL('image/png');
 };
 </script>

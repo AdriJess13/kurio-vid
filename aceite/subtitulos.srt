@@ -1,23 +1,31 @@
 1
-00:00:00,050 --> 00:00:02,000
-¿Sabías lo que comes?
+00:00:00,050 --> 00:00:02,950
+¿Sabías lo que comes en McDonald's o en Burger King?
 
 2
-00:00:02,300 --> 00:00:04,950
+00:00:03,300 --> 00:00:05,950
 Aceite nuevo en la freidora: limpio y dorado
 
 3
-00:00:05,200 --> 00:00:07,950
+00:00:06,200 --> 00:00:08,950
 A 180 °C, cada tanda suelta agua y migas
 
 4
-00:00:08,200 --> 00:00:10,950
+00:00:09,200 --> 00:00:11,950
 Con los días se oxida y se oscurece
 
 5
-00:00:11,250 --> 00:00:16,000
+00:00:12,250 --> 00:00:16,900
 Con más del 25 % de compuestos polares, hay que cambiarlo
 
 6
-00:00:16,350 --> 00:00:18,500
+00:00:17,100 --> 00:00:23,550
+En cadenas como estas, el aceite se filtra cada día y se cambia cada varios días: más o menos, una vez a la semana
+
+7
+00:00:23,700 --> 00:00:29,850
+Así que, según el día, tus patatas pueden salir de aceite recién cambiado… o de uno con días de uso
+
+8
+00:00:30,000 --> 00:00:32,400
 ¿Comerías ahora?
