@@ -114,11 +114,23 @@ def main():
     base = os.path.dirname(os.path.abspath(proj_path))
     p = json.load(open(proj_path, encoding="utf-8"))
     voice = os.path.join(base, p["voice"])
-    total = duration(voice) + p.get("tail", 0.6)
     scenes = p["scenes"]
     out = os.path.join(base, p.get("output", os.path.basename(base) + ".mp4"))
 
     with tempfile.TemporaryDirectory() as tmp:
+        # "speed" (> 1) acelera la voz sin cambiar el tono y reescala todos los tiempos
+        speed = float(p.get("speed", 1.0))
+        if speed != 1.0:
+            fast = os.path.join(tmp, "voz_rapida.wav")
+            run(["ffmpeg", "-v", "error", "-y", "-i", voice, "-af", f"atempo={speed}", fast])
+            voice = fast
+            p["words"] = [[w[0] / speed, w[1] / speed, w[2]] for w in p["words"]]
+            scenes = [dict(s, start=s["start"] / speed) for s in scenes]
+            p["big_words"] = [dict(b, start=b["start"] / speed, end=b["end"] / speed)
+                              for b in p.get("big_words", [])]
+            p["beeps"] = [t / speed for t in p.get("beeps", [])]
+        total = duration(voice) + p.get("tail", 0.6)
+
         clips, xf = [], 0.35
         for i, s in enumerate(scenes):
             end = scenes[i + 1]["start"] + xf if i + 1 < len(scenes) else total
