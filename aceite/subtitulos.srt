@@ -1,15 +1,23 @@
 1
-00:00:00,300 --> 00:00:02,950
-Aceite nuevo en la freidora: limpio y dorado
+00:00:00,050 --> 00:00:02,000
+¿Sabías lo que comes?
 
 2
-00:00:03,200 --> 00:00:05,950
-A 180 °C, cada tanda suelta agua y migas
+00:00:02,300 --> 00:00:04,950
+Aceite nuevo en la freidora: limpio y dorado
 
 3
-00:00:06,200 --> 00:00:08,950
-Con los días se oxida y se oscurece
+00:00:05,200 --> 00:00:07,950
+A 180 °C, cada tanda suelta agua y migas
 
 4
-00:00:09,250 --> 00:00:14,000
+00:00:08,200 --> 00:00:10,950
+Con los días se oxida y se oscurece
+
+5
+00:00:11,250 --> 00:00:16,000
 Con más del 25 % de compuestos polares, hay que cambiarlo
+
+6
+00:00:16,350 --> 00:00:18,500
+¿Comerías ahora?
