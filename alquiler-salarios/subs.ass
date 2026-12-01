@@ -1,0 +1,58 @@
+[Script Info]
+ScriptType: v4.00+
+PlayResX: 1080
+PlayResY: 1920
+WrapStyle: 0
+
+[V4+ Styles]
+Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
+Style: Sub,Inter,66,&H00FFFFFF,&H00FFFFFF,&H00000000,&H00000000,1,0,0,0,100,100,0,0,1,5,0,2,90,90,330,1
+
+[Events]
+Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
+Dialogue: 0,0:00:00.30,0:00:02.11,Sub,,0,0,0,,Con PP y Vox en el Gobierno,
+Dialogue: 0,0:00:02.13,0:00:03.41,Sub,,0,0,0,,¿qué pasa con tu alquiler y
+Dialogue: 0,0:00:03.43,0:00:04.31,Sub,,0,0,0,,con tu sueldo?
+Dialogue: 0,0:00:04.33,0:00:05.98,Sub,,0,0,0,,Te lo cuento en un minuto.
+Dialogue: 0,0:00:06.00,0:00:07.55,Sub,,0,0,0,,Ojo: esto es lo que llevan
+Dialogue: 0,0:00:07.57,0:00:08.56,Sub,,0,0,0,,en sus programas.
+Dialogue: 0,0:00:08.58,0:00:10.05,Sub,,0,0,0,,Lo que pacten puede cambiar,
+Dialogue: 0,0:00:10.07,0:00:11.27,Sub,,0,0,0,,y casi todo tiene que pasar
+Dialogue: 0,0:00:11.29,0:00:12.72,Sub,,0,0,0,,por las Cortes.
+Dialogue: 0,0:00:12.75,0:00:14.68,Sub,,0,0,0,,Alquiler. El PP quiere derogar
+Dialogue: 0,0:00:14.70,0:00:15.79,Sub,,0,0,0,,la Ley de Vivienda:
+Dialogue: 0,0:00:15.81,0:00:17.25,Sub,,0,0,0,,adiós a las zonas tensionadas
+Dialogue: 0,0:00:17.27,0:00:18.71,Sub,,0,0,0,,y al índice de precios.
+Dialogue: 0,0:00:18.73,0:00:20.25,Sub,,0,0,0,,Y promete un millón de viviendas
+Dialogue: 0,0:00:20.27,0:00:22.01,Sub,,0,0,0,,con una nueva Ley del Suelo.
+Dialogue: 0,0:00:22.14,0:00:23.76,Sub,,0,0,0,,Vox también quiere derogarla,
+Dialogue: 0,0:00:23.78,0:00:25.25,Sub,,0,0,0,,y pide prioridad nacional en
+Dialogue: 0,0:00:25.27,0:00:26.44,Sub,,0,0,0,,la vivienda protegida y en
+Dialogue: 0,0:00:26.46,0:00:27.83,Sub,,0,0,0,,las ayudas al alquiler.
+Dialogue: 0,0:00:27.85,0:00:28.87,Sub,,0,0,0,,¿Qué significa?
+Dialogue: 0,0:00:28.89,0:00:30.12,Sub,,0,0,0,,Sus defensores dicen que habrá
+Dialogue: 0,0:00:30.14,0:00:31.38,Sub,,0,0,0,,más pisos y que los precios
+Dialogue: 0,0:00:31.40,0:00:33.01,Sub,,0,0,0,,bajarán. Sus críticos,
+Dialogue: 0,0:00:33.03,0:00:34.26,Sub,,0,0,0,,que donde hoy hay tope,
+Dialogue: 0,0:00:34.28,0:00:35.90,Sub,,0,0,0,,el alquiler podría subir.
+Dialogue: 0,0:00:35.92,0:00:38.18,Sub,,0,0,0,,Y construir lleva años.
+Dialogue: 0,0:00:38.21,0:00:39.97,Sub,,0,0,0,,Salarios. El salario mínimo
+Dialogue: 0,0:00:39.99,0:00:41.95,Sub,,0,0,0,,está en 1.221 euros,
+Dialogue: 0,0:00:41.97,0:00:43.20,Sub,,0,0,0,,en catorce pagas.
+Dialogue: 0,0:00:43.22,0:00:44.80,Sub,,0,0,0,,El PP quiere que quien lo cobre
+Dialogue: 0,0:00:44.82,0:00:46.29,Sub,,0,0,0,,no pague IRPF,
+Dialogue: 0,0:00:46.31,0:00:48.56,Sub,,0,0,0,,y ligar las subidas a la productividad.
+Dialogue: 0,0:00:48.58,0:00:49.98,Sub,,0,0,0,,Vox no fija una cifra para
+Dialogue: 0,0:00:50.00,0:00:51.06,Sub,,0,0,0,,el salario mínimo.
+Dialogue: 0,0:00:51.08,0:00:52.56,Sub,,0,0,0,,Pide derogar las leyes laborales
+Dialogue: 0,0:00:52.58,0:00:53.43,Sub,,0,0,0,,del Gobierno.
+Dialogue: 0,0:00:53.45,0:00:54.89,Sub,,0,0,0,,Y los dos quieren cuota cero
+Dialogue: 0,0:00:54.91,0:00:56.07,Sub,,0,0,0,,para los autónomos que ganen
+Dialogue: 0,0:00:56.09,0:00:57.21,Sub,,0,0,0,,menos del mínimo.
+Dialogue: 0,0:00:57.55,0:00:58.44,Sub,,0,0,0,,En resumen:
+Dialogue: 0,0:00:58.46,0:01:00.38,Sub,,0,0,0,,alquiler sin topes y más suelo.
+Dialogue: 0,0:01:00.40,0:01:02.12,Sub,,0,0,0,,Salario mínimo sin IRPF,
+Dialogue: 0,0:01:02.14,0:01:03.38,Sub,,0,0,0,,pero con subidas que podrían
+Dialogue: 0,0:01:03.40,0:01:04.56,Sub,,0,0,0,,ir más despacio.
+Dialogue: 0,0:01:04.58,0:01:06.37,Sub,,0,0,0,,¿Te beneficia o te perjudica?
+Dialogue: 0,0:01:06.39,0:01:09.17,Sub,,0,0,0,,Te leo en comentarios.
