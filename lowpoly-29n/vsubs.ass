@@ -8,13 +8,25 @@ WrapStyle: 0
 Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
 Style: Sub,Oswald Semi,88,&H00FFFFFF,&H00FFFFFF,&H00222222,&H99000000,0,0,0,0,100,100,1,0,1,6,3,2,90,90,330,1
 Style: Title,Oswald Semi,98,&H002A2A2A,&H002A2A2A,&H00D6E9F3,&H55000000,0,0,0,0,100,100,2,0,3,22,0,8,80,80,120,1
+Style: Card,Oswald Semi,64,&H002A2A2A,&H002A2A2A,&H00D6E9F3,&H55000000,0,0,0,0,100,100,2,0,3,22,4,8,60,60,0,1
 
 [Events]
 Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
-Dialogue: 0,0:00:00.00,0:00:17.60,Title,,0,0,0,,{\fad(250,0)}ELECCIONES,\N{\c&H003F53E0&}¿Y AHORA QUÉ PASA?
+Dialogue: 0,0:00:00.00,0:00:33.10,Title,,0,0,0,,{\fad(250,0)}ELECCIONES,\N{\c&H003F53E0&}¿Y AHORA QUÉ PASA?
 Dialogue: 1,0:00:00.00,0:00:03.81,Sub,,0,0,0,,29N: el PP gana con 132 escaños
 Dialogue: 1,0:00:03.83,0:00:05.93,Sub,,0,0,0,,y Vox logra 52
 Dialogue: 1,0:00:05.95,0:00:08.40,Sub,,0,0,0,,El 23 de diciembre arrancan las Cortes
 Dialogue: 1,0:00:08.42,0:00:11.88,Sub,,0,0,0,,Juntos suman 186: mayoría absoluta
 Dialogue: 1,0:00:11.90,0:00:14.10,Sub,,0,0,0,,Investidura: con acuerdo, gobierno
 Dialogue: 1,0:00:14.12,0:00:17.60,Sub,,0,0,0,,Sin él, nuevas elecciones
+Dialogue: 1,0:00:17.80,0:00:19.45,Sub,,0,0,0,,Ojo: en la primera votación
+Dialogue: 1,0:00:19.47,0:00:22.09,Sub,,0,0,0,,hacen falta 176 síes
+Dialogue: 1,0:00:22.11,0:00:24.18,Sub,,0,0,0,,Si no salen, 48 horas después
+Dialogue: 1,0:00:24.20,0:00:26.20,Sub,,0,0,0,,basta con más síes que noes
+Dialogue: 1,0:00:26.22,0:00:28.35,Sub,,0,0,0,,Y si dos meses después no hay presidente
+Dialogue: 1,0:00:28.37,0:00:30.02,Sub,,0,0,0,,se repiten las elecciones
+Dialogue: 1,0:00:30.04,0:00:33.10,Sub,,0,0,0,,¿Tú qué crees que pasará?
+Dialogue: 2,0:00:18.50,0:00:29.94,Card,,0,0,0,,{\an8\move(540,600,540,560,0,220)\fad(200,200)}{\c&H003F53E0&\fs96}1ª VOTACIÓN\N{\c&H002A2A2A&\fs74}Hacen falta 176 síes
+Dialogue: 2,0:00:22.11,0:00:29.94,Card,,0,0,0,,{\an8\move(540,930,540,890,0,220)\fad(200,200)}{\c&H003F53E0&\fs96}2ª VOTACIÓN, 48 H DESPUÉS\N{\c&H002A2A2A&\fs74}Basta con más síes que noes
+Dialogue: 2,0:00:26.22,0:00:29.94,Card,,0,0,0,,{\an8\move(540,1260,540,1220,0,220)\fad(200,200)}{\c&H003F53E0&\fs96}PLAZO: 2 MESES\N{\c&H002A2A2A&\fs74}Sin presidente, nuevas elecciones
+Dialogue: 2,0:00:30.04,0:00:33.10,Card,,0,0,0,,{\an5\pos(540,880)\fscx60\fscy60\t(0,220,\fscx100\fscy100)\fad(150,0)}{\c&H003F53E0&\fs150}¿TÚ QUÉ CREES?\N{\c&H002A2A2A&\fs86}Cuéntalo en comentarios
