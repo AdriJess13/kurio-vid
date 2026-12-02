@@ -76,6 +76,10 @@ Motor en `stickrace/story.py`, guiones en `stickrace/formats.py`. Salida en `out
 | `luna` | ¿Qué pasaría si...? | ¿Qué pasaría si la Luna desapareciera? |
 | `test` | Test con cuenta atrás | 3 preguntas que casi todo el mundo falla |
 | `dunning` | Psicología | El efecto Dunning-Kruger |
+| `corazon` | Curiosidades | Lo que hace tu corazón sin que te enteres |
+| `girar` | ¿Qué pasaría si...? | ¿Qué pasaría si la Tierra dejara de girar? |
+| `test2` | Test con cuenta atrás | 3 preguntas trampa: ¿caes o no? |
+| `zeigarnik` | Psicología | El efecto Zeigarnik |
 
 ```bash
 python render.py suenyo luna test dunning

@@ -144,9 +144,136 @@ def dunning_kruger():
         ])
 
 
+def corazon():
+    return Story(
+        "17_tu_corazon", "CURIOSIDADES", "Lo que hace tu corazón sin que te enteres",
+        series_color="#3fa7ff", narrator=ENZO, scenes=[
+            dict(say="Tu corazón está haciendo algo increíble ahora mismo, y ni te enteras.",
+                 line="¿El mío? Si solo hace pum, pum.", pose="point",
+                 card=dict(icon="heart", big="Pum, pum", color="#ff5a7a")),
+            dict(say="Late unas cien mil veces al día. Sin descansos y sin que se lo pidas.",
+                 pose=("run", {"speed": 380}),
+                 card=dict(icon="clock", big="100.000", small="latidos cada día", color="#ff5a7a")),
+            dict(say="Y en ese día mueve unos siete mil litros de sangre. Como para llenar unas treinta y cinco bañeras.",
+                 line="¿Treinta y cinco bañeras?", pose="tremble",
+                 card=dict(icon="wave", big="7.000 litros", small="al día: unas 35 bañeras", color="#3f8fe0")),
+            dict(say="A lo largo de una vida, puede latir unos tres mil millones de veces.",
+                 pose="stand",
+                 card=dict(icon="trophy", big="3.000 millones", small="de latidos en una vida", color="#ff8a3d")),
+            dict(say="Y tiene su propio marcapasos: una zona que genera la chispa eléctrica de cada latido. "
+                     "Por eso no tienes que acordarte de hacerlo latir.",
+                 pose="breathe",
+                 card=dict(icon="bulb", big="Marcapasos", small="Tu corazón fabrica su propia electricidad",
+                           color="#e0a800")),
+            dict(say="Así que hoy, dale las gracias. Y sígueme para más curiosidades.",
+                 line="¡Gracias, corazón!", pose="celebrate", hold=1.6,
+                 card=dict(icon="heart", big="¡Sígueme!", small="Una curiosidad nueva cada día", color="#ff5a7a")),
+        ])
+
+
+def tierra_parada():
+    return Story(
+        "18_que_pasaria_si_la_tierra_se_parara", "¿QUÉ PASARÍA SI...?", "¿Qué pasaría si la Tierra dejara de girar?",
+        series_color="#7a5cff", narrator=ENZO, scenes=[
+            dict(say="¿Qué pasaría si la Tierra dejara de girar de golpe?",
+                 line="¡Frena, frena, frena!", pose="tremble",
+                 card=dict(icon="earth", big="¿Parada?", color="#7a5cff")),
+            dict(say="En el ecuador, el suelo gira a unos mil seiscientos kilómetros por hora. Y tú con él.",
+                 pose=("run", {"speed": 700}),
+                 card=dict(icon="clock", big="1.600 km/h", small="Tu velocidad ahora mismo, en el ecuador",
+                           color="#ff5a5f")),
+            dict(say="Si el suelo se para, tú no. Todo lo que no esté bien sujeto saldría volando hacia el este.",
+                 line="¡Aaaah!", pose="fall", sfx=["whoosh"],
+                 card=dict(icon="wave", big="¡Todos volando!", small="Personas, casas, océanos...", color="#ff5a5f")),
+            dict(say="Y aunque se parara poco a poco, un día duraría un año entero: seis meses de sol...",
+                 pose="lie",
+                 card=dict(k="dia", icon="moon", big="1 día = 1 año", small="6 meses de día...", color="#e0a800")),
+            dict(say="...y seis meses de noche.", pose=("sit", {"mouth": "frown"}), dark=True,
+                 card=dict(k="dia", icon="moon", big="1 día = 1 año", small="...y 6 meses de noche",
+                           color="#e0a800")),
+            dict(say="Además, los océanos se irían hacia los polos, y en medio quedaría un enorme continente seco.",
+                 pose="point",
+                 card=dict(icon="earth", big="Mares en los polos", small="Y un supercontinente en el ecuador",
+                           color="#3f8fe0")),
+            dict(say="Tranquilo: no va a pasar. ¿Qué hacemos parar en el próximo? Dímelo en comentarios.",
+                 line="Menos mal...", pose="celebrate", hold=1.6,
+                 card=dict(icon="question", big="¿Qué paramos?", small="Dímelo en comentarios")),
+        ])
+
+
+def test2():
+    return Story(
+        "19_test_trampa", "TEST", "3 preguntas trampa: ¿caes o no?",
+        series_color="#ff5a5f", narrator=ENZO, scenes=[
+            dict(say="Tres preguntas trampa. Cinco segundos para cada una. Lee bien.",
+                 line="Esta vez no fallo ni una.", pose="brag",
+                 card=dict(icon="test", big="¿Caes o no?", small="5 segundos por pregunta", color="#ff5a5f")),
+            *_quiz(1, "t1", "En una carrera, adelantas al que va segundo. ¿En qué posición vas?",
+                   ["Primero", "Segundo", "Tercero"], 1, 0,
+                   "Vas en una carrera y adelantas al que va segundo. ¿En qué posición vas ahora?",
+                   "¡Primero, claro!",
+                   "Segundo. Has adelantado al segundo, así que ocupas su lugar. El primero sigue delante.",
+                   end_pose="sulk"),
+            *_quiz(2, "t2", "Un granjero tiene 15 ovejas. Mueren todas menos 9. ¿Cuántas le quedan?",
+                   ["6 ovejas", "9 ovejas", "15 ovejas"], 1, 0,
+                   "Un granjero tiene quince ovejas. Se mueren todas menos nueve. ¿Cuántas le quedan?",
+                   "¡Seis!",
+                   "Nueve. Mueren todas menos nueve: las que quedan son esas nueve.",
+                   end_pose=("sit", {"mouth": "frown", "sweat": True})),
+            *_quiz(3, "t3", "¿Cuántos animales de cada especie metió Moisés en el arca?",
+                   ["2", "Ninguno", "7"], 1, 0,
+                   "¿Cuántos animales de cada especie metió Moisés en el arca?",
+                   "¡Dos! Uno y una.",
+                   "Ninguno. El del arca era Noé, no Moisés. Casi nadie se da cuenta.",
+                   end_pose="lie"),
+            dict(say="¿Cuántas has acertado tú? Dímelo en comentarios.",
+                 line="Cero otra vez...", pose="sulk", hold=1.6,
+                 card=dict(icon="trophy", big="¿Cuántas?", small="Comenta: 0, 1, 2 o 3", color="#ff8a3d")),
+        ])
+
+
+def zeigarnik():
+    return Story(
+        "20_efecto_zeigarnik", "PSICOLOGÍA", "El efecto Zeigarnik",
+        series_color="#38b27a", narrator=CARMELO, scenes=[
+            dict(line="¿Por qué no paro de pensar en lo que tengo a medias?", line_first=True,
+                 say="¿Te pasa que no puedes dejar de pensar en algo que dejaste sin terminar?",
+                 pose=("sit", {"mouth": "frown"}),
+                 card=dict(icon="brain", big="¿Te pasa?", color="#38b27a")),
+            dict(say="La psicóloga Bluma Zeigarnik vio que los camareros recordaban perfectamente los pedidos "
+                     "sin pagar...",
+                 pose="stand",
+                 card=dict(k="cam", icon="test", big="Los camareros", small="Recordaban los pedidos sin pagar",
+                           color="#38b27a")),
+            dict(say="...pero los olvidaban en cuanto el cliente pagaba.",
+                 line="¿Qué me había pedido?", pose=("stand", {"mouth": "o"}),
+                 card=dict(k="cam", icon="test", big="Los camareros", small="...y los olvidaban al cobrar",
+                           color="#38b27a")),
+            dict(say="Lo estudió en sus experimentos: las tareas interrumpidas se recuerdan mejor que las terminadas.",
+                 pose="point",
+                 card=dict(big="Se recuerdan más", bars=[("A medias", 90, "#ffd23f"), ("Hechas", 50, "#38c98a")],
+                           small="Las tareas sin acabar se quedan en tu cabeza", color="#38b27a")),
+            dict(say="Tu cerebro deja una pestaña abierta hasta que terminas. Por eso lo pendiente te ronda.",
+                 pose="tremble",
+                 card=dict(icon="bulb", big="Pestaña abierta", small="Lo pendiente no te deja en paz",
+                           color="#e0a800")),
+            dict(say="El truco: si te cuesta empezar algo, empieza solo dos minutos. Tu cerebro querrá terminarlo.",
+                 line="¡Solo dos minutos!", pose=("run", {"speed": 420}),
+                 card=dict(icon="clock", big="2 minutos", small="Empezar es lo difícil. Luego tira solo.",
+                           color="#38b27a")),
+            dict(say="Sígueme para más psicología.", pose="celebrate", hold=1.6,
+                 card=dict(icon="brain", big="¡Sígueme!", small="Psicología que te explica a ti mismo",
+                           color="#38b27a")),
+        ])
+
+
 FORMATS = {
     "suenyo": suenyo,
     "luna": luna,
     "test": test,
     "dunning": dunning_kruger,
+    "corazon": corazon,
+    "girar": tierra_parada,
+    "test2": test2,
+    "zeigarnik": zeigarnik,
 }
