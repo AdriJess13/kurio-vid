@@ -220,9 +220,205 @@ def miedo_vs_valentia():
     )
 
 
+def excusas_vs_accion():
+    exc = Runner(
+        "EXCUSAS", "#ff6b9a",
+        script=[
+            ("ready", 1.8),
+            ("run", 2.0, {"speed": 500}),
+            ("stand", 3.2, {"look": "cam", "mouth": "frown", "blend": 0.3}),
+            ("run", 1.6, {"speed": 450, "blend": 0.3}),
+            ("stand", 4.0, {"look": "cam", "mouth": "frown", "blend": 0.3}),
+            ("walk", 1.2, {"speed": 120}),
+            ("sofa", 40, {"blend": 0.5, "sfx": "fail", "sfx_delay": 3.0}),
+        ],
+        bubbles=[
+            (4.2, 5.6, "Uy... hace mucho frío"),
+            (9.7, 11.3, "No tengo tiempo, de verdad"),
+            (16.6, 18.1, "El lunes empiezo. Seguro."),
+        ],
+    )
+    acc = Runner(
+        "ACCIÓN", "#2ee6c8", accessory="headband", dark_text=True,
+        script=[("ready", 1.8), ("run", 40, {"speed": 460})],
+        bubbles=[
+            (5.8, 7.3, "Hace frío. Corro igual."),
+            (11.5, 13.0, "Saco tiempo de donde sea"),
+            (20.3, 21.8, "¡Hecho es mejor que perfecto!"),
+        ],
+    )
+    return Race(
+        "05_excusas_vs_accion", "EXCUSAS", "ACCIÓN", exc, acc, finish=10200,
+        hook="¿Cuántas veces te has dicho esto?",
+        captions=[
+            (2.0, 4.0, "Las excusas también empiezan..."),
+            (7.5, 9.5, "...pero cada excusa es una parada más."),
+            (13.2, 16.4, "La acción no espera a tener ganas."),
+            (18.3, 20.1, "Mientras unos buscan excusas..."),
+            (22.0, 23.6, "...otros buscan resultados."),
+        ],
+        obstacles=[
+            dict(lane=0, kind="sign", label="HACE FRÍO", at=(0, 3.8, 210), color="#3a6ea5"),
+            dict(lane=0, kind="sign", label="SIN TIEMPO", at=(0, 8.6, 210), color="#7a4fa0"),
+            dict(lane=0, kind="sofa", label="EL LUNES", at=(0, 13.8, 10)),
+        ],
+        moral=[
+            ("Las excusas te hacen sentir mejor hoy.", "a"),
+            ("La acción te hace estar mejor mañana.", "b"),
+        ],
+    )
+
+
+def queja_vs_gratitud():
+    que = Runner(
+        "QUEJA", "#8a9bb0", accessory="raincloud", dark_text=True,
+        script=[
+            ("ready", 1.8),
+            ("run", 6.2, {"speed": 470, "mouth": "frown"}),
+            ("fall", 0.6),
+            ("lie", 1.0),
+            ("sulk", 11.0, {"blend": 0.5, "sfx": "fail", "sfx_delay": 0.4}),
+            ("run", 40, {"speed": 360, "mouth": "frown", "blend": 0.4}),
+        ],
+        bubbles=[
+            (4.1, 5.5, "Esta pista está fatal..."),
+            (8.1, 9.5, "¡¿Por qué siempre a mí?!"),
+            (20.5, 21.7, "Nadie me valora..."),
+        ],
+    )
+    gra = Runner(
+        "GRATITUD", "#ff7eb6", accessory="sparkles",
+        script=[
+            ("ready", 1.8),
+            ("run", 11.0, {"speed": 460, "mouth": "smile"}),
+            ("fall", 0.5),
+            ("lie", 0.6),
+            ("getup", 0.6, {"blend": 0.5}),
+            ("run", 40, {"speed": 490, "blend": 0.3, "mouth": "smile"}),
+        ],
+        bubbles=[
+            (5.7, 7.2, "¡Qué buen día para correr!"),
+            (14.6, 16.9, "¡Gracias, piedra! Ahora sé dónde pisar."),
+        ],
+    )
+    return Race(
+        "06_queja_vs_gratitud", "QUEJA", "GRATITUD", que, gra, finish=10500,
+        hook="¿Cómo miras tus problemas?",
+        captions=[
+            (2.0, 3.9, "Los dos corren la misma carrera."),
+            (9.7, 12.6, "La queja convierte cada piedra en una tragedia."),
+            (17.1, 20.3, "La gratitud también cae... pero encuentra la lección."),
+            (21.9, 24.9, "Quien se queja, se queda. Quien agradece, avanza."),
+        ],
+        obstacles=[
+            dict(lane=0, kind="rock", label="PROBLEMA", at=(0, 8.0, 45)),
+            dict(lane=1, kind="rock", label="PROBLEMA", at=(1, 12.8, 45)),
+        ],
+        moral=[
+            ("La queja ve lo que falta.", "a"),
+            ("La gratitud ve lo que tiene.", "b"),
+            "Y eso cambia toda la carrera.",
+        ],
+    )
+
+
+def opinion_vs_autoestima():
+    opi = Runner(
+        "OPINIÓN AJENA", "#7ec8e3", dark_text=True,
+        script=[
+            ("ready", 1.8),
+            ("run", 3.2, {"speed": 480}),
+            ("stand", 3.8, {"look": "cam", "mouth": "o", "blend": 0.3}),
+            ("walk", 3.2, {"speed": 200, "look": "cam"}),
+            ("tremble", 5.3, {"blend": 0.3}),
+            ("sit", 40, {"blend": 0.5, "sfx": "fail", "sfx_delay": 0.3}),
+        ],
+        bubbles=[
+            (5.2, 6.2, "¿Me están mirando?"),
+            (9.0, 10.8, "¿Corro raro? ¿Qué pensarán?"),
+            (16.0, 17.3, "Mejor no me arriesgo..."),
+        ],
+    )
+    aut = Runner(
+        "AUTOESTIMA", "#ff5fa2",
+        script=[("ready", 1.8), ("run", 40, {"speed": 470, "mouth": "smile"})],
+        bubbles=[
+            (11.0, 12.6, "Gracias por opinar. Sigo."),
+            (17.5, 18.8, "Mi carrera, mis reglas."),
+        ],
+    )
+    return Race(
+        "07_opinion_ajena_vs_autoestima", "OPINIÓN AJENA", "AUTOESTIMA", opi, aut, finish=9900,
+        hook="¿Para quién corres?",
+        captions=[
+            (2.0, 3.7, "Los dos empiezan con ganas."),
+            (6.4, 8.8, "Pero uno empieza a escuchar a la grada..."),
+            (12.8, 15.8, "La opinión ajena pesa más que cualquier obstáculo."),
+            (19.0, 21.8, "La autoestima no necesita aplausos para avanzar."),
+        ],
+        obstacles=[
+            dict(lane=0, kind="crowd", at=(0, 5.0, 120), chatter=["¡jajaja!", "¿y ese?", "qué ridículo"]),
+            dict(lane=1, kind="crowd", at=(1, 10.8, 160), chatter=["bla bla", "¡no podrás!", "¿y esa?"]),
+            dict(lane=0, kind="sign", label="¿QUÉ DIRÁN?", at=(0, 12.0, 190), color="#5b6272"),
+        ],
+        moral=[
+            ("Si vives pendiente de lo que dirán,", "a"),
+            "nunca sabrás hasta dónde llegas.",
+            ("Corre tu carrera.", "b"),
+        ],
+    )
+
+
+def prisa_vs_paciencia():
+    pri = Runner(
+        "PRISA", "#ff5e3a",
+        script=[
+            ("ready", 1.8),
+            ("run", 4.7, {"speed": 900, "acc": 2600}),
+            ("walk", 2.5, {"speed": 150}),
+            ("run", 2.5, {"speed": 950, "acc": 2600, "mouth": "frown", "sfx": "boing", "sfx_gain": 0.6}),
+            ("crash", 0.5),
+            ("lie_back", 1.8),
+            ("sit", 40, {"blend": 0.5, "sfx": "fail", "sfx_delay": 0.5}),
+        ],
+        bubbles=[
+            (4.4, 5.4, "¡Quiero llegar YA!"),
+            (7.4, 9.1, "Uf... ¿todavía no he llegado?"),
+            (14.2, 15.9, "Esto no funciona. ¡Lo dejo!"),
+        ],
+    )
+    pac = Runner(
+        "PACIENCIA", "#4fc3f7",
+        script=[("ready", 1.8), ("run", 40, {"speed": 390, "mouth": "smile"})],
+        bubbles=[
+            (5.6, 7.2, "Despacio, pero sin parar."),
+            (19.1, 20.5, "Las cosas buenas tardan."),
+        ],
+    )
+    return Race(
+        "08_prisa_vs_paciencia", "PRISA", "PACIENCIA", pri, pac, finish=8600,
+        hook="¿Por qué abandonas tan pronto?",
+        captions=[
+            (2.0, 4.2, "La prisa quiere resultados... ya."),
+            (9.3, 11.8, "La prisa se agota antes de ver resultados."),
+            (16.1, 18.9, "La paciencia no corre más rápido... corre más tiempo."),
+            (20.7, 21.7, "Y por eso llega."),
+        ],
+        obstacles=[dict(lane=0, kind="wall", label="ATAJO", at=(0, 11.5, 50), h=280)],
+        moral=[
+            ("La prisa quiere llegar rápido.", "a"),
+            ("La paciencia quiere llegar.", "b"),
+        ],
+    )
+
+
 ALL = {
     "ego": ego_vs_humildad,
     "motivacion": motivacion_vs_disciplina,
     "envidia": envidia_vs_enfoque,
     "miedo": miedo_vs_valentia,
+    "excusas": excusas_vs_accion,
+    "queja": queja_vs_gratitud,
+    "opinion": opinion_vs_autoestima,
+    "prisa": prisa_vs_paciencia,
 }

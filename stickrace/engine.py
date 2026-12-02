@@ -603,6 +603,31 @@ def draw_accessory(ctx, runner, hx, hy, ang, fr, t):
         ctx.curve_to(-HEAD_R - 14, -12 + flap, -HEAD_R - 22, -2 - flap, -HEAD_R - 34, -6 + flap)
         ctx.stroke()
         ctx.restore()
+    elif acc == "raincloud":
+        cx, cy = hx - 5, hy - HEAD_R - 52 + math.sin(t * 2) * 3
+        for i in range(7):
+            rx_ = cx - 20 + ((t * 5 + i * 0.37) % 1) * 8 + (i * 11 % 45) - 4
+            ph = (t * 2.2 + i * 0.29) % 1
+            ry_ = cy + 18 + ph * 55
+            ctx.set_line_width(3)
+            rgba(ctx, (0.55, 0.75, 1.0, 0.85 * (1 - ph)))
+            ctx.move_to(rx_, ry_)
+            ctx.line_to(rx_ - 2, ry_ + 9)
+            ctx.stroke()
+        for dx, dy, r in ((-24, 4, 18), (0, -6, 24), (24, 4, 18), (0, 8, 20)):
+            ctx.arc(cx + dx, cy + dy, r + 3, 0, 2 * math.pi)
+            rgba(ctx, INK)
+            ctx.fill()
+        for dx, dy, r in ((-24, 4, 18), (0, -6, 24), (24, 4, 18), (0, 8, 20)):
+            ctx.arc(cx + dx, cy + dy, r, 0, 2 * math.pi)
+            rgba(ctx, hexc("#6b7385"))
+            ctx.fill()
+    elif acc == "sparkles":
+        for i in range(4):
+            a = t * 1.5 + i * math.pi / 2
+            ph = (t * 1.3 + i * 0.25) % 1
+            r = 6 + 6 * math.sin(ph * math.pi)
+            draw_star(ctx, hx + math.cos(a) * 52, hy - 10 + math.sin(a) * 34, r, hexc("#fff4a3"))
     elif acc == "glasses":
         ctx.save()
         ctx.translate(hx, hy)
@@ -786,6 +811,35 @@ def draw_obstacle(ctx, ob, sx, ground, t, color):
         ctx.line_to(sx, ground - 170)
         ctx.stroke()
         badge(ctx, label, sx, ground - 190, 28, hexc(ob.get("color", "#2b2d42")))
+    elif kind == "crowd":
+        chatter = ob.get("chatter", ["bla bla", "¡jaja!", "¿y ese?"])
+        for i in range(3):
+            fx = sx + i * 95
+            fy = ground - 6
+            c = (0.55, 0.57, 0.66, 1)
+            ctx.set_line_cap(cairo.LINE_CAP_ROUND)
+            ctx.set_line_width(8)
+            rgba(ctx, c)
+            bob = math.sin(t * 6 + i) * 3
+            ctx.move_to(fx - 14, fy)
+            ctx.line_to(fx, fy - 50)
+            ctx.line_to(fx + 14, fy)
+            ctx.move_to(fx, fy - 50)
+            ctx.line_to(fx, fy - 105 + bob)
+            ctx.move_to(fx, fy - 95 + bob)
+            ctx.line_to(fx + 30, fy - 120 + bob - (10 if i % 2 else 0))
+            ctx.stroke()
+            ctx.arc(fx, fy - 122 + bob, 17, 0, 2 * math.pi)
+            ctx.fill()
+            rgba(ctx, INK)
+            ctx.arc(fx - 6, fy - 124 + bob, 2.5, 0, 2 * math.pi)
+            ctx.arc(fx + 6, fy - 124 + bob, 2.5, 0, 2 * math.pi)
+            ctx.fill()
+            if int(t * 1.4 + i * 0.7) % 2 == 0:
+                s_ = chatter[i % len(chatter)]
+                badge(ctx, s_, fx, fy - 170 - (i % 2) * 34, 20, (1, 1, 1, 0.92), INK)
+        if label:
+            badge(ctx, label, sx + 95, ground - 250, 24, hexc("#5b6272"))
     elif kind == "shoes":
         # par de zapatillas brillantes
         for i, dx in enumerate((0, 46)):

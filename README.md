@@ -12,6 +12,10 @@ subtítulos, obstáculos simbólicos, cuenta atrás, barra de progreso, música 
 | `motivacion` | MOTIVACIÓN vs DISCIPLINA | La motivación te hace empezar. La disciplina te hace terminar.     |
 | `envidia`    | ENVIDIA vs ENFOQUE       | Mientras miras la carrera de otro, la tuya se queda parada.        |
 | `miedo`      | MIEDO vs VALENTÍA        | El miedo no te hace perder. Te hace no empezar.                    |
+| `excusas`    | EXCUSAS vs ACCIÓN        | Las excusas te hacen sentir mejor hoy. La acción, mejor mañana.    |
+| `queja`      | QUEJA vs GRATITUD        | La queja ve lo que falta. La gratitud ve lo que tiene.             |
+| `opinion`    | OPINIÓN AJENA vs AUTOESTIMA | Si vives pendiente de lo que dirán, nunca sabrás hasta dónde llegas. |
+| `prisa`      | PRISA vs PACIENCIA       | La prisa quiere llegar rápido. La paciencia quiere llegar.         |
 
 ## Uso
 
@@ -42,6 +46,6 @@ segmentos `(acción, duración, {opciones})`:
   `sofa`, `sulk`, `brag`, `point`, `celebrate`, `tremble`.
 - Opciones: `speed` (px/s, 100 px = 1 m), `look` (`fwd`/`back`/`cam`), `mouth`
   (`smile`/`frown`/`o`/`flat`), `sfx` (`fail`, `powerup`, `powerdown`, `boing`…), `blend`.
-- Accesorios: `crown`, `flame` (con `energy`), `headband`, `glasses`, `cape`.
-- Obstáculos: `hurdle`, `wall`, `rock`, `sofa`, `sign`, colocados con `at=(corredor, segundo, dx)`
+- Accesorios: `crown`, `flame` (con `energy`), `headband`, `glasses`, `cape`, `raincloud`, `sparkles`.
+- Obstáculos: `hurdle`, `wall`, `rock`, `sofa`, `sign`, `crowd` (grada que critica), colocados con `at=(corredor, segundo, dx)`
   para que coincidan con el momento del tropiezo.

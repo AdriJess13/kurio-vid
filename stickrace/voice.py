@@ -24,6 +24,14 @@ VOCES = {
     "ENFOQUE": "ByH5CbhcFFMB34boGJdW",  # Omar - sereno
     "MIEDO": "1MxuWc12WPRxDkgfT3kj",  # Efrayn - susurrante
     "VALENTÍA": "Xf1lzg1ngc3CJAUFvDYd",  # Kaito Renji - protagonista
+    "EXCUSAS": "XjH5RKDOGNZertWZPiTJ",  # Loren - paródico
+    "ACCIÓN": "30jLfQdV8RTduXvosh02",  # Juanjo - enérgico
+    "QUEJA": "nMvZRihyU408YNgNXHuX",  # Gaspar - gruñón
+    "GRATITUD": "1eHrpOW5l98cxiSRjbzJ",  # Raquel - alegre
+    "OPINIÓN AJENA": "ydIBVeX28ds98K6P5F8E",  # Denilson - ansioso
+    "AUTOESTIMA": "Wi5NZQRxyOb3Jx4r0hrI",  # Gala - fresca
+    "PRISA": "tJNYzithcM5IvpNI2MIK",  # Hank - acelerado
+    "PACIENCIA": "EGuq18jUC3ilTnuBn2wj",  # Ezequiel - sabio
 }
 SETTINGS_NARRADOR = dict(stability=0.5, similarity_boost=0.8, style=0.25, use_speaker_boost=True, speed=1.1)
 SETTINGS_PERSONAJE = dict(stability=0.35, similarity_boost=0.8, style=0.55, use_speaker_boost=True, speed=1.1)
