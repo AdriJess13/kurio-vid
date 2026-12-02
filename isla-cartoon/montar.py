@@ -24,6 +24,7 @@ from stickrace import audio as AU  # noqa: E402
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import dibujos as D  # noqa: E402
+import marioneta as M  # noqa: E402
 
 os.chdir(os.path.dirname(os.path.abspath(__file__)))
 W, H, FPS = 1920, 1080, 30
@@ -192,6 +193,119 @@ class KB:
         return self.src.resize((W, H), Image.BILINEAR, box=(x0, y0, x0 + w, y0 + h))
 
 
+# ----------------------------------------------------------------- marioneta en escena
+def comp(fr, im, x, y):
+    """alpha_composite que admite coordenadas negativas o fuera del cuadro."""
+    x, y = int(x), int(y)
+    x0, y0 = max(0, -x), max(0, -y)
+    x1, y1 = min(im.width, fr.width - x), min(im.height, fr.height - y)
+    if x1 > x0 and y1 > y0:
+        fr.alpha_composite(im.crop((x0, y0, x1, y1)), (x + x0, y + y0))
+
+
+LEGS = ("lL1", "lL2", "lR1", "lR2", "legk")
+
+
+def sent(name, **kw):
+    """Pose `name` pero sentado."""
+    p = M.pose(name, **kw)
+    for k in LEGS:
+        p[k] = M.POSES["sentado"][k]
+    p["y"] = p.get("y", 0)
+    return p
+
+
+def relax(name="idle", **kw):
+    p = M.pose(name, **kw)
+    p.update(lL1=-4, lL2=0, lR1=12, lR2=-22, legk=1.0)
+    return p
+
+
+class Pj:
+    """Marioneta colocada en una ilustración: cadera en (x, y) px de la ilustración a W×H, s px/unidad."""
+
+    def __init__(self, n, hip, s, keys, flip=False, rot=0.0, clip=None, tint=None, mod=None, extra=None, seed=1):
+        self.n, self.hip, self.s = n, hip, s
+        self.tl = M.Timeline([(self.cue(c), p) for c, p in keys])
+        self.flip, self.rot, self.clip, self.tint, self.mod, self.extra, self.seed = flip, rot, clip, tint, mod, extra, seed
+        self.bounces = []
+
+    def cue(self, c):
+        if c is None:
+            return 0.0
+        if isinstance(c, (int, float)):
+            return float(c)
+        w, dd = (c, 0.0) if isinstance(c, str) else c
+        return wt(self.n, w) - STARTS[self.n - 1] - 0.12 + dd
+
+    def render(self, fr, t, box, bounces=()):
+        bx, by, bw, bh = box
+        k = W / bw
+        p = dict(self.tl.at(t))
+        if self.mod:
+            p = self.mod(t, p)
+        jump = 0.0
+        for tb in list(bounces) + self.bounces:
+            q = t - tb
+            if 0 <= q < 0.34:
+                jump = max(jump, 9 * math.sin(math.pi * q / 0.34))
+                p["squash"] = p["squash"] - 0.06 * math.sin(math.pi * q / 0.34)
+            elif 0.34 <= q < 0.8:
+                p["squash"] = p["squash"] + 0.12 * math.exp(-(q - 0.34) * 9) * math.cos((q - 0.34) * 25)
+        hx, hy = self.hip
+        hx += p["x"] * self.s
+        hy += (p["y"] - jump) * self.s
+        if self.rot:
+            r = math.radians(self.rot)
+            jx, jy = -math.sin(r) * jump * self.s, (1 - math.cos(r)) * jump * self.s
+            hx, hy = hx + jx, hy + jy
+        sx, sy = (hx - bx) * k, (hy - by) * k
+        im, (ox, oy), _ = M.draw(p, t, self.s * k, self.seed, self.flip)
+        if self.rot:
+            im = im.rotate(self.rot, center=(ox, oy), resample=Image.BICUBIC)
+        if self.tint:
+            im = self.tint(im, t)
+        if self.clip is not None:
+            cy = (self.clip - by) * k - (sy - oy)
+            if cy < im.height:
+                a = im.getchannel("A")
+                ImageDraw.Draw(a).rectangle((0, max(0, int(cy)), im.width, im.height), fill=0)
+                im.putalpha(a)
+        comp(fr, im, sx - ox, sy - oy)
+        if self.extra:
+            self.extra(fr, t, lambda x, y: ((x - bx) * k, (y - by) * k), k)
+
+
+def tinte(col, a):
+    def f(im, t):
+        c = Image.new("RGBA", im.size, col + (255,))
+        out = Image.blend(im, c, a)
+        out.putalpha(im.getchannel("A"))
+        return out
+    return f
+
+
+def crab_walker(n, t_in, t_catch, y=930):
+    """Cangrejo que cruza la arena hasta que lo atrapas."""
+    spr = {}
+
+    def f(fr, t, to, k):
+        if not (t_in <= t < t_catch):
+            return
+        q = (t - t_in) / max(0.1, t_catch - t_in)
+        x = 1950 - 700 * q
+        key = int(t * 10) % 2
+        if key not in spr:
+            im = Image.new("RGBA", (400, 400), (0, 0, 0, 0))
+            d = ImageDraw.Draw(im)
+            M.prop(d, "cangrejo", (200, 170), 9 * 2, 3, key * 0.11)
+            spr[key] = im.reduce(2)
+        sx, sy = to(x, y)
+        sp = spr[key].resize((int(200 * k / 1.0 * 0.6), int(200 * k * 0.6)), Image.BILINEAR)
+        comp(fr, sp, sx - sp.width / 2, sy - sp.height / 2)
+    return f
+
+
 AMPL = {"07": 0.45, "08": 0.8, "09": 1.0}  # cuánto se mueve el personaje en cada ilustración
 
 
@@ -199,8 +313,9 @@ class Shots:
     """Varios planos dentro de una ilustración. Si existe capas/NN_pj.png el personaje va en una capa
     aparte que se anima (respira, se balancea, gira en perspectiva, salta) con paralaje: efecto 2.5D."""
 
-    def __init__(self, name, n, specs):
-        src = load(f"{name}.png").resize((W, H), Image.LANCZOS)
+    def __init__(self, name, n, specs, pj=None):
+        self.pj = pj
+        src = (Image.open(f"capas/{name}_fondo.png").convert("RGB") if pj else load(f"{name}.png")).resize((W, H), Image.LANCZOS)
         self.t0 = STARTS[n - 1]
         self.shots = []
         for cue, z0, z1, c0, *c1 in specs:
@@ -210,7 +325,7 @@ class Shots:
         self.cuts = [self.t0 + x[0] for x in self.shots[1:]]
         self.bounces = []
         self.amp = AMPL.get(name, 1.0)
-        self.rig = os.path.exists(f"capas/{name}_pj.png")
+        self.rig = os.path.exists(f"capas/{name}_pj.png") and pj is None
         if self.rig:
             bg = cv2.cvtColor(cv2.imread(f"capas/{name}_fondo.png"), cv2.COLOR_BGR2RGB)
             self.bg = cv2.GaussianBlur(cv2.resize(bg, (W, H), interpolation=cv2.INTER_AREA), (0, 0), 1.6)
@@ -257,6 +372,10 @@ class Shots:
 
     def __call__(self, t, u):
         kb, uu, ts = self.shot(t)
+        if self.pj:
+            fr = kb(uu).convert("RGBA")
+            self.pj.render(fr, t, kb.box(uu), self.bounces)
+            return fr
         if not self.rig:
             return kb(uu).convert("RGBA")
         bx, by, bw, bh = kb.box(uu)
@@ -275,7 +394,8 @@ class Shots:
 
 # ----------------------------------------------------------------- escenas especiales
 def scene_wave():
-    base = load("09.png").resize((W, H), Image.LANCZOS)
+    base = Image.open("capas/09_fondo.png").convert("RGB").resize((W, H), Image.LANCZOS)
+    pj = PJ(10)
     smeared = base.copy()
     sand = base.crop((0, int(H * 0.45), W, H)).filter(ImageFilter.GaussianBlur(9))
     sand = ImageEnhance.Color(sand).enhance(0.8)
@@ -290,20 +410,27 @@ def scene_wave():
     def f(t, u):
         tw = t - (t_ola - STARTS[9])
         if tw < 0:
-            return kb0(u * 0.3).convert("RGBA")
+            fr = kb0(u * 0.3).convert("RGBA")
+            pj.render(fr, t, kb0.box(u * 0.3))
+            return fr
         if tw < 1.3:  # entra la ola y cubre
             fr = kb0(0.3).convert("RGBA")
+            pj.render(fr, t, kb0.box(0.3))
             fr.alpha_composite(D.ola(-300 + (W + 700) * (tw / 1.3) ** 0.8, tw, FONT))
             return fr
         if tw < 2.1:  # se retira y deja la arena borrada
             q = (tw - 1.3) / 0.8
             fr = kb1(0).convert("RGBA")
+            pj.render(fr, t, kb1.box(0))
             lay = D.ola(W + 400, tw, FONT)
             lay = lay.transform((W, H), Image.AFFINE, (1, 0, 0, 0, 1, -q * 700), resample=Image.BILINEAR)
             lay.putalpha(lay.getchannel("A").point(lambda v: int(v * (1 - q))))
             fr.alpha_composite(lay)
             return fr
-        return kb1(min(1, (tw - 2.1) / 6)).convert("RGBA")
+        uu = min(1, (tw - 2.1) / 6)
+        fr = kb1(uu).convert("RGBA")
+        pj.render(fr, t, kb1.box(uu))
+        return fr
     return f
 
 
@@ -317,11 +444,7 @@ def scene_night(cut):
     dd.polygon([(1180, 712), (1330, 640), (1450, 655), (1600, 712)], fill=(20, 26, 60, 255))
     dd.rectangle((0, 712, W, H), fill=(18, 30, 75, 255))
     D.arena(fondo, 860, noche=0.85)
-    side = cut["side"]
-    side = side.resize((int(side.width * 470 / side.height), 470), Image.LANCZOS)
-    tint = Image.new("RGBA", side.size, (30, 40, 95, 255))
-    side = Image.composite(Image.blend(side, tint, 0.45), Image.new("RGBA", side.size, (0, 0, 0, 0)), side)
-    fondo.alpha_composite(side, (300, 900 - side.height + 10))
+    pj = PJ(12)
     t_sock = wt(12, "calcetines") - STARTS[11]
     dur = ENDS[11] - STARTS[11]
 
@@ -333,6 +456,7 @@ def scene_night(cut):
             d.line([(x, y + 4 * math.sin(x / 70 + t * 2 + k)) for x in range(0, W + 40, 40)],
                    fill=(110, 150, 230, 90), width=3)
         D.dibuja_cielo(fr, stars, cons, t, min(1, t / (dur * 0.8)))
+        pj.render(fr, t, (0, 0, W, H))
         if t > t_sock - 0.5:
             q = t - t_sock + 0.5
             sx, sy = 1500 - q * 60, 180 + 25 * math.sin(q * 2)
@@ -361,9 +485,10 @@ def sock_sprite():
 
 
 def scene_bored():
-    base = load("05.png").resize((W, H), Image.LANCZOS)
+    base = Image.open("capas/05_fondo.png").convert("RGB").resize((W, H), Image.LANCZOS)
+    pj = PJ(13)
     grey = ImageEnhance.Brightness(ImageEnhance.Color(base).enhance(0.12)).enhance(0.8)
-    kb, kg = KB(base, 1.05, 1.3, (0.42, 0.4)), KB(grey, 1.05, 1.3, (0.42, 0.4))
+    kb, kg = KB(base, 1.05, 1.25, (0.38, 0.42)), KB(grey, 1.05, 1.25, (0.38, 0.42))
     rnd = random.Random(13)
     objs = []
     makers = [lambda: D.libro(), lambda: D.bobina(), lambda: D.pieza(), lambda: D.libro((130, 130, 135, 255), 140)]
@@ -374,6 +499,7 @@ def scene_bored():
     def f(t, u):
         q = min(1, t / 2.5)
         fr = Image.blend(kb(u), kg(u), q).convert("RGBA")
+        pj.render(fr, t, kb.box(u))
         a = min(1, max(0, (t - 1.0) / 1.5))
         if a > 0:
             for im, x, y, vx, rot, ph in objs:
@@ -448,8 +574,9 @@ def scene_head(cut):
 
 
 def scene_machine():
-    base = load("07.png").resize((W, H), Image.LANCZOS)
-    kb = KB(base, 1.0, 1.12, (0.5, 0.5), (0.6, 0.55))
+    base = Image.open("capas/07_fondo.png").convert("RGB").resize((W, H), Image.LANCZOS)
+    kb = KB(base, 1.0, 1.12, (0.5, 0.5), (0.55, 0.5))
+    pj = PJ(15)
     t_press = wt(15, "botón") + 0.35 - STARTS[14]
 
     def button(pressed):
@@ -482,7 +609,12 @@ def scene_machine():
             on = (math.sin(t * 7 + ph * 3) > 0) and not pressed
             x = 1505 + k * 80
             d.ellipse((x - 26, 674, x + 26, 726), fill=col if on else (50, 50, 55), outline=INK, width=6)
-        fr.alpha_composite(down if pressed else up, (1520, 760))
+        bx, by, bw, bh = kb.box(u)
+        kk = W / bw
+        bt = down if pressed else up
+        bt = bt.resize((int(bt.width * kk * 0.8), int(bt.height * kk * 0.8)), Image.BILINEAR)
+        comp(fr, bt, (855 - bx) * kk, (618 - by) * kk)
+        pj.render(fr, t, (bx, by, bw, bh), [0.2])
         if pressed:
             q = t - t_press
             if q < 1.2:
@@ -493,15 +625,19 @@ def scene_machine():
 
 
 def scene_wake():
-    sh = Shots("01", 16, [(None, 1.35, 1.0, (.42, .32), (.45, .45))])
+    sh = Shots("01", 16, [(None, 1.3, 1.0, (.45, .4), (.5, .5))], pj=PJ(16))
     sh.bounces = [0.4, wt(16, "curiosidad") - STARTS[15]]
 
     def f(t, u):
         fr = sh(t, u)
         q = min(1, t / 3.0)
         e = 1 - (1 - q) ** 2
-        x = W + 100 - (W + 100 - 820) * e + 60 * math.sin(t * 2.3)
-        y = 150 + 120 * math.sin(t * 1.7) * (1 - 0.6 * e) + 120 * e
+        kb, uu, _ = sh.shot(t)
+        bx, by, bw, bh = kb.box(uu)
+        kk = W / bw
+        hx, hy = (880 - bx) * kk, (300 - by) * kk  # justo encima del pelo
+        x = W + 100 - (W + 100 - hx) * e + 60 * math.sin(t * 2.3) * (1 - 0.7 * e)
+        y = 150 + 120 * math.sin(t * 1.7) * (1 - 0.8 * e) + (hy - 150) * e
         fr.alpha_composite(D.mariposa(t * 14, 0.9), (int(x), int(y)))
         return fr
     return f
@@ -510,10 +646,9 @@ def scene_wake():
 def scene_cta(cut):
     base = D.playa(load("03.png")).convert("RGB")
     base = ImageEnhance.Brightness(base.filter(ImageFilter.GaussianBlur(3))).enhance(0.8)
-    char = cut["front"]
-    char = char.resize((int(char.width * 940 / char.height), 940), Image.LANCZOS)
     kb = KB(base, 1.0, 1.05)
-    cx, cy = 1250 + char.width // 2, H - 470
+    pj = PJ(17)
+    cx, cy = 1450, 560
 
     def f(t, u):
         fr = kb(u).convert("RGBA")
@@ -525,11 +660,7 @@ def scene_cta(cut):
                         (cx + 1400 * math.cos(a + 0.09), cy + 1400 * math.sin(a + 0.09))], fill=(255, 230, 120, 60))
         dh.ellipse((cx - 380, cy - 380, cx + 380, cy + 380), fill=(255, 235, 150, 90))
         fr.alpha_composite(halo.filter(ImageFilter.GaussianBlur(8)))
-        x = int(1250 + 600 * max(0, 1 - t / 0.5) ** 2)
-        hop = abs(math.sin(t * 2.6)) * 40 if t > 0.5 else 0
-        sq = squash(t - 0.5) if t > 0.5 else 0
-        ch = char.resize((int(char.width * (1 + sq)), int(char.height * (1 - sq))), Image.BILINEAR)
-        fr.alpha_composite(ch, (x - (ch.width - char.width) // 2, int(H - ch.height + 40 - hop)))
+        pj.render(fr, t, kb.box(u), [0.05, 1.3, 2.6])
         return fr
     return f
 
@@ -537,9 +668,7 @@ def scene_cta(cut):
 def scene_monkeys(cut):
     """Día 5: monos obreros desfilando por la playa; tú, el jefe, con portapapeles."""
     fondo = D.playa(load("03.png"))
-    boss = cut["front"]
-    boss = boss.resize((int(boss.width * 620 / boss.height), 620), Image.LANCZOS)
-    clip = D.portapapeles()
+    pj = PJ(11)
     board = Image.new("RGBA", (760, 620), (0, 0, 0, 0))
     d = ImageDraw.Draw(board)
     d.rounded_rectangle((18, 38, 750, 610), 36, fill=(0, 0, 0, 120))
@@ -560,13 +689,153 @@ def scene_monkeys(cut):
             m = D.mono(s, t * 9 + k if andando else 0.4 * math.sin(t * 3 + k), coco=k % 2 == 0)
             bob = 10 * abs(math.sin(t * 9 + k)) if andando else 0
             fr.alpha_composite(m, (int(x), int(1010 - m.height - bob)))
-        br = 1 + 0.025 * math.sin(t * 3.5)
-        bb = boss.resize((boss.width, int(boss.height * br)), Image.BILINEAR)
-        fr.alpha_composite(bb, (70, H - bb.height + 20))
-        c = clip.rotate(8 + 14 * math.sin(t * 4), resample=Image.BICUBIC, expand=True)
-        fr.alpha_composite(c, (300, int(640 - 20 * abs(math.sin(t * 4)))))
+        pj.render(fr, t, kb.box(u))
         return fr
     return f, board
+
+
+# ----------------------------------------------------------------- coreografía de la marioneta
+def shake_head(t0, t1, amp=12, f=9):
+    def m(t, p):
+        if t0 <= t < t1:
+            p = dict(p)
+            p["head"] += amp * math.sin((t - t0) * f)
+        return p
+    return m
+
+
+def chain(*mods):
+    def m(t, p):
+        for x in mods:
+            p = x(t, p)
+        return p
+    return m
+
+
+def jitter(t0, t1):
+    """Tiembla de pánico."""
+    def m(t, p):
+        if t0 <= t < t1:
+            p = dict(p)
+            p["x"] += 0.7 * math.sin(t * 47)
+            p["lean"] += 3 * math.sin(t * 31)
+        return p
+    return m
+
+
+def scribble(t0, t1):
+    """Brazo derecho escribiendo en la arena con el palo."""
+    def m(t, p):
+        if t0 <= t < t1:
+            p = dict(p)
+            p["aR1"] += 14 * math.sin(t * 11)
+            p["aR2"] += 10 * math.sin(t * 11 + 1)
+            p["lookx"] = 0.6 + 0.3 * math.sin(t * 11)
+        return p
+    return m
+
+
+def wave_arm(t0, t1):
+    def m(t, p):
+        if t0 <= t < t1:
+            p = dict(p)
+            p["aR2"] += 28 * math.sin(t * 10)
+        return p
+    return m
+
+
+def PJ(n):
+    c = lambda w, d=0.0: (w, d)  # noqa: E731
+    R = STARTS[n - 1]
+    rel = lambda w, d=0.0: wt(n, w) - R + d  # noqa: E731
+    if n in (1, 16):
+        keys = [(None, sent("idle", lid=0.75, mouth="flat", head=12)),
+                (c("despiertas", 0.2), sent("idle", mouth="open", open=0.6, lookx=-1, lid=-0.2)),
+                ("isla", sent("idle", lookx=1, mouth="open", open=0.3)),
+                ("Sin", sent("rascar")), ("sin móvil", sent("encoger")),
+                ("sin nadie", sent("idle", mouth="frown", lookx=-1, lid=0.25, head=-8))]
+        if n == 1:
+            keys += [("Pero", sent("pensar")), ("infinito", sent("brazos_arriba", mouth="grin"))]
+        else:
+            keys += [("primera", sent("pensar", looky=-1)), (c("curiosidad", -0.2), sent("brazos_arriba", mouth="grin")),
+                     (c("curiosidad", 1.2), sent("senalar", aR1=130, looky=-1, mouth="grin"))]
+        return Pj(n, (830, 830), 9.5, keys)
+    if n == 2:
+        keys = [(None, M.pose("susto")), ("Tú miras", M.pose("visera", looky=-1)),
+                ("latitud", M.pose("senalar", looky=-0.6)), ("longitud", M.pose("senalar", aR1=125, looky=-1)),
+                ("hora", M.pose("jarras"))]
+        return Pj(n, (520, 733), 8.8, keys, mod=jitter(0, rel("Tú miras")))
+    if n == 3:
+        keys = [(None, M.pose("encoger", mouth="frown")), ("Pasa", M.pose("idle", lookx=1, looky=0.8, mouth="open", open=0.2)),
+                ("Calculas", M.pose("pensar", lookx=1, looky=0.7)), ("trayectoria", M.pose("pensar", lookx=0.6, looky=1)),
+                ("estado", M.pose("pensar", lookx=1, looky=0.4, head=-10)),
+                (c("atrapas", -0.1), M.pose("ofrecer", propR="cangrejo"))]
+        return Pj(n, (560, 675), 9.5, keys, extra=crab_walker(n, rel("Pasa"), rel("atrapas") - 0.1, y=950))
+    if n == 4:
+        keys = [(None, M.pose("encoger", mouth="open", open=0.5)), ("Fácil", M.pose("jarras")),
+                ("Con hojas", M.pose("senalar")), ("coco", M.pose("senalar", aR1=70, looky=0.6)),
+                (c("grifo", -0.3), M.pose("brazos_arriba", mouth="grin"))]
+        return Pj(n, (520, 731), 9, keys)
+    if n in (5, 13):
+        if n == 5:
+            keys = [(None, sent("aburrido")),
+                    ("Fundes", sent("ofrecer", aR1=150, aR2=-15, propR="lupa", looky=-1, lookx=1, mouth="grin")),
+                    ("dos segundos", sent("brazos_arriba", mouth="grin"))]
+            return Pj(n, (520, 790), 10, keys, mod=shake_head(0.3, rel("aficionado", 0.8)))
+        keys = [(None, sent("idle", lookx=-0.6, mouth="flat")), ("raro", sent("pensar")),
+                ("sorprende", sent("aburrido")), ("Lo sabes", sent("encoger", lid=0.6))]
+        return Pj(n, (520, 790), 10, keys, tint=lambda im, t: Image.blend(
+            im, ImageEnhance.Color(im).enhance(0.0), min(1, t / 2.5)))
+    if n in (7, 15):
+        if n == 7:
+            keys = [(None, M.pose("jarras")), ("cobre", M.pose("senalar_izq")),
+                    ("unes", M.pose("ofrecer", aR1=60, looky=0.8, lookx=0.6)),
+                    ("batería", M.pose("brazos_arriba", mouth="grin")), ("conchas", M.pose("pensar")),
+                    ("radio", M.pose("idle", aL1=-160, aL2=-95, aR1=160, aR2=95, prop="cascos", mouth="grin"))]
+        else:
+            tp = rel("botón", 0.35)
+            keys = [(None, M.pose("jarras")), ("máquina", M.pose("senalar", aR1=120)),
+                    ("botón", M.pose("ofrecer", aR1=55, aR2=10, lookx=1, looky=1, mouth="flat")),
+                    (tp, M.pose("ofrecer", aR1=40, aR2=20, lookx=1, looky=1, mouth="open", open=0.6)),
+                    (tp + 0.5, M.pose("idle", lid=0.85, mouth="flat", head=14))]
+        return Pj(n, (720, 720), 8.5, keys, clip=800)
+    if n == 8:
+        keys = [(None, relax("idle", aL1=-150, aL2=-120, aR1=150, aR2=120, mouth="grin", lid=0.4, propR=None)),
+                ("barco", relax("visera", lookx=-1)), ("ayuda", relax("saludo")),
+                ("piensas", relax("pensar")), ("atascos", relax("idle", aL1=-150, aL2=-120, aR1=150, aR2=120,
+                                                                mouth="grin", lid=0.4))]
+        return Pj(n, (980, 700), 8.5, keys, rot=62, mod=wave_arm(rel("ayuda"), rel("Pero")))
+    if n in (9, 10):
+        pal = dict(propR="palo", aR1=30, aR2=-10, lookx=0.5, looky=1)
+        if n == 9:
+            keys = [(None, M.pose("idle", mouth="flat")), ("aburres", M.pose("aburrido")),
+                    ("palo", M.pose("idle", **pal)), ("millón", M.pose("brazos_arriba", mouth="grin"))]
+            mod = scribble(rel("resuelves"), rel("millón"))
+        else:
+            keys = [(None, M.pose("jarras")), (c("ola", -0.2), M.pose("susto")),
+                    ("borra", M.pose("encoger", mouth="frown")), ("Te da", M.pose("jarras", lid=0.45, mouth="smile")),
+                    ("vuelves", M.pose("idle", **pal)), ("diez", M.pose("brazos_arriba", mouth="grin"))]
+            mod = scribble(rel("vuelves"), rel("diez"))
+        return Pj(n, (922, 414), 4.85, keys, mod=mod)
+    if n == 11:
+        keys = [(None, M.pose("jarras")), ("organizado", M.pose("senalar")),
+                ("turnos", M.pose("ofrecer", aR1=60, aR2=40, propR="portapapeles", lookx=1, looky=0.3)),
+                ("pensiones", M.pose("jarras", mouth="grin"))]
+        pj = Pj(n, (270, 790), 6.5, keys)
+        pj.bounces = [rel("turnos"), rel("uniformes"), rel("pensiones")]
+        return pj
+    if n == 12:
+        keys = [(None, sent("idle", looky=-1, lookx=0.6, mouth="smile")),
+                ("todo", sent("brazos_arriba", looky=-1, mouth="grin")),
+                ("Cada", sent("pensar", looky=-1, lookx=0.8)),
+                ("calcetines", sent("rascar", lookx=1, looky=-1))]
+        return Pj(n, (430, 880), 5.5, keys, tint=tinte((30, 40, 95), 0.35))
+    if n == 17:
+        keys = [(None, M.pose("saludo")), ("IQ", M.pose("senalar_izq", lookx=-1)),
+                ("Te leo", M.pose("senalar_izq", mouth="grin", lookx=-0.3)),
+                (c("comentarios", 0.2), M.pose("brazos_arriba", mouth="grin"))]
+        return Pj(n, (1450, 740), 7.5, keys, mod=wave_arm(0, rel("IQ")))
+    raise KeyError(n)
 
 
 # ----------------------------------------------------------------- guion visual
@@ -584,23 +853,23 @@ def build_scenes():
         return wt(n, word, nth) + d
 
     L = lambda s, k="ok", strike=False: label_sprite(s, k, 72, strike)  # noqa: E731
-    sc(1, Shots("01", 1, [(None, 1.0, 1.1, (.5, .5)), ("Sin", 1.55, 1.65, (.42, .33), (.4, .3)), ("Pero", 1.15, 1.05, (.45, .4)), ("infinito", 1.6, 1.35, (.42, .2), (.42, .28))]), pops=[
+    sc(1, Shots("01", 1, [(None, 1.0, 1.08, (.5, .5)), ("Sin", 1.3, 1.38, (.45, .42)), ("Pero", 1.1, 1.0, (.5, .5)), ("infinito", 1.3, 1.2, (.45, .35))], pj=PJ(1)), pops=[
         (at(1, "Sin"), at(1, "Pero"), L("SIN COMIDA", "no"), (1260, 330)),
         (at(1, "sin móvil"), at(1, "Pero"), L("SIN MÓVIL", "no"), (1260, 450)),
         (at(1, "sin nadie"), at(1, "Pero"), L("SIN NADIE", "no"), (1260, 570)),
         (at(1, "infinito"), None, iq_sprite(), (980, 360))], shakes=[at(1, "infinito")])
-    sc(2, Shots("02", 2, [(None, 1.0, 1.1, (.5, .5)), ("Tú miras", 1.6, 1.7, (.3, .28)), ("latitud", 1.35, 1.25, (.72, .35), (.62, .4))]), pops=[
+    sc(2, Shots("02", 2, [(None, 1.0, 1.08, (.5, .5)), ("Tú miras", 1.3, 1.38, (.32, .4)), ("latitud", 1.25, 1.15, (.6, .4))], pj=PJ(2)), pops=[
         (at(2, "latitud"), None, L("LATITUD"), (1150, 560)),
         (at(2, "longitud"), None, L("LONGITUD"), (1150, 680)),
         (at(2, "hora"), None, L("HORA EXACTA"), (1150, 800))])
-    sc(3, Shots("03", 3, [(None, 1.4, 1.5, (.3, .25)), ("Pasa", 1.7, 1.8, (.53, .33)), ("Calculas", 1.2, 1.3, (.45, .35)), ("atrapas", 1.5, 1.35, (.42, .25))]), pops=[
+    sc(3, Shots("03", 3, [(None, 1.25, 1.32, (.32, .35)), ("Pasa", 1.0, 1.08, (.5, .5)), ("Calculas", 1.3, 1.38, (.35, .35)), ("atrapas", 1.2, 1.1, (.4, .4))], pj=PJ(3)), pops=[
         (at(3, "velocidad"), at(3, "y lo"), L("VELOCIDAD"), (80, 520)),
         (at(3, "trayectoria"), at(3, "y lo"), L("TRAYECTORIA"), (80, 640)),
         (at(3, "estado"), at(3, "y lo"), L("ESTADO DE ÁNIMO"), (80, 760)),
         (at(3, "atrapas"), None, text_sprite("¡ZAS!", 200), (1180, 560))], shakes=[at(3, "atrapas")])
-    sc(4, Shots("04", 4, [(None, 1.55, 1.6, (.28, .3)), ("Con hojas", 1.1, 1.2, (.6, .5), (.45, .5)), ("grifo", 1.7, 1.55, (.5, .42))]), pops=[
+    sc(4, Shots("04", 4, [(None, 1.3, 1.38, (.3, .38)), ("Con hojas", 1.0, 1.08, (.5, .5)), ("grifo", 1.3, 1.2, (.4, .4))], pj=PJ(4)), pops=[
         (at(4, "grifo", d=-0.3), None, text_sprite("MÁS QUE UN GRIFO", 110), (820, 80))])
-    sc(5, Shots("05", 5, [(None, 1.5, 1.6, (.27, .3)), ("Fundes", 1.6, 1.7, (.55, .22)), ("dos segundos", 1.3, 1.0, (.8, .6), (.5, .5))]), pops=[
+    sc(5, Shots("05", 5, [(None, 1.3, 1.38, (.3, .4)), ("Fundes", 1.2, 1.28, (.4, .35)), ("dos segundos", 1.2, 1.0, (.6, .55), (.5, .5))], pj=PJ(5)), pops=[
         (at(5, "aficionado"), at(5, "Fundes"), L("FROTAR PALITOS", "no", True), (980, 120)),
         (at(5, "dos segundos"), None, text_sprite("2 SEGUNDOS", 150), (980, 110))],
         shakes=[at(5, "dos segundos")])
@@ -609,14 +878,14 @@ def build_scenes():
         (at(6, "persianas"), None, L("PERSIANAS"), (60, 240)),
         (at(6, "wifi"), None, L("WIFI"), (60, 360)),
         (at(6, "todavía"), None, L("WIFI", "no", True), (60, 360))], day="DÍA 1")
-    sc(7, Shots("07", 7, [(None, 1.5, 1.6, (.28, .3)), ("unes", 1.6, 1.7, (.3, .75)), ("batería", 1.15, 1.2, (.4, .5)), ("radio", 1.6, 1.7, (.85, .55))]), pops=[
+    sc(7, Shots("07", 7, [(None, 1.3, 1.38, (.38, .4)), ("unes", 1.25, 1.3, (.35, .6)), ("batería", 1.1, 1.15, (.45, .5)), ("radio", 1.2, 1.25, (.6, .45))], pj=PJ(7)), pops=[
         (at(7, "batería"), None, text_sprite("BATERÍA DE COCOS", 100), (1100, 60)),
         (at(7, "radio"), None, text_sprite("+ RADIO", 130, fill=WHITE), (1350, 250))], day="DÍA 2")
-    sc(8, Shots("08", 8, [(None, 1.0, 1.08, (.5, .5)), ("barco", 1.75, 1.85, (.78, .33)), ("piensas", 1.6, 1.7, (.27, .3)), ("atascos", 1.1, 1.15, (.45, .45))]), pops=[
+    sc(8, Shots("08", 8, [(None, 1.0, 1.08, (.5, .5)), ("barco", 1.6, 1.7, (.78, .33)), ("piensas", 1.3, 1.35, (.45, .5)), ("atascos", 1.1, 1.15, (.5, .5))], pj=PJ(8)), pops=[
         (at(8, "atascos"), None, L("ATASCOS", "no", True), (1180, 120)),
         (at(8, "facturas"), None, L("FACTURAS", "no", True), (1180, 240)),
         (at(8, "reuniones"), None, L("REUNIONES", "no", True), (1180, 360))])
-    sc(9, Shots("09", 9, [(None, 1.0, 1.1, (.5, .4)), ("aburres", 1.7, 1.8, (.45, .25)), ("palo", 1.5, 1.35, (.47, .38), (.47, .45)), ("millón", 1.1, 1.0, (.5, .5))]), pops=[
+    sc(9, Shots("09", 9, [(None, 1.0, 1.1, (.5, .4)), ("aburres", 1.7, 1.8, (.48, .28)), ("palo", 1.5, 1.35, (.47, .38), (.47, .45)), ("millón", 1.1, 1.0, (.5, .5))], pj=PJ(9)), pops=[
         (at(9, "millón"), None, text_sprite("$1.000.000 C/U", 130), (520, 70))], day="DÍA 3")
     sc(10, scene_wave(), pops=[
         (at(10, "Millones"), at(10, "Te da"), text_sprite("-$$$$$$$", 190, fill=RED), (600, 110)),
