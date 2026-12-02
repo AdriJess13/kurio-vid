@@ -21,6 +21,9 @@ from PIL import Image, ImageDraw, ImageEnhance, ImageFilter, ImageFont
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 from stickrace import audio as AU  # noqa: E402
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import dibujos as D  # noqa: E402
+
 os.chdir(os.path.dirname(os.path.abspath(__file__)))
 W, H, FPS = 1920, 1080, 30
 FONT = "fonts/LuckiestGuy.ttf"
@@ -181,29 +184,6 @@ class KB:
 
 
 # ----------------------------------------------------------------- escenas especiales
-def wave_layer(p, crest_x, rng_seed=3):
-    """Ola cartoon que entra desde la izquierda; crest_x = posición del frente (px)."""
-    im = Image.new("RGBA", (W, H), (0, 0, 0, 0))
-    d = ImageDraw.Draw(im)
-    top = []
-    for x in range(-40, int(crest_x) + 41, 20):
-        k = (crest_x - x) / 300
-        y = 300 + 120 * math.exp(-max(k, 0) * 1.2) * -1 + 35 * math.sin(x / 70 + p * 9)
-        top.append((x, y))
-    top.append((crest_x + 60, 520))
-    top.append((crest_x - 30, H + 20))
-    poly = top + [(-40, H + 20)]
-    d.polygon(poly, fill=(52, 160, 235, 255))
-    d.line(top, fill=INK, width=12, joint="curve")
-    band = [(x, y + 70) for x, y in top[:-2]]
-    d.line(band, fill=(120, 205, 255, 255), width=30)
-    rnd = random.Random(rng_seed)
-    for x, y in top[:-2:2]:
-        r = rnd.randint(18, 34)
-        d.ellipse((x - r, y - r - 5, x + r, y + r - 5), fill=WHITE, outline=INK, width=6)
-    return im
-
-
 def scene_wave():
     base = load("09.png").resize((W, H), Image.LANCZOS)
     smeared = base.copy()
@@ -223,12 +203,12 @@ def scene_wave():
             return kb0(u * 0.3).convert("RGBA")
         if tw < 1.3:  # entra la ola y cubre
             fr = kb0(0.3).convert("RGBA")
-            fr.alpha_composite(wave_layer(tw, -100 + (W + 500) * (tw / 1.3) ** 0.8))
+            fr.alpha_composite(D.ola(-300 + (W + 700) * (tw / 1.3) ** 0.8, tw, FONT))
             return fr
         if tw < 2.1:  # se retira y deja la arena borrada
             q = (tw - 1.3) / 0.8
             fr = kb1(0).convert("RGBA")
-            lay = wave_layer(tw, W + 300)
+            lay = D.ola(W + 400, tw, FONT)
             lay = lay.transform((W, H), Image.AFFINE, (1, 0, 0, 0, 1, -q * 700), resample=Image.BILINEAR)
             lay.putalpha(lay.getchannel("A").point(lambda v: int(v * (1 - q))))
             fr.alpha_composite(lay)
@@ -237,34 +217,40 @@ def scene_wave():
     return f
 
 
-def scene_night():
-    src = np.asarray(load("02.png").resize((W, H), Image.LANCZOS)).astype(float) / 255
-    r, g, b = src[..., 0], src[..., 1], src[..., 2]
-    glow = ((b - r > 0.25) & (g > 0.65)).astype(float)  # líneas cian del mapa
-    glow = np.asarray(Image.fromarray((glow * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(2))) / 255.0
-    night = src * np.array([0.28, 0.33, 0.62])
-    night = night * (1 - glow[..., None]) + src * np.array([0.6, 1.05, 1.15]) * glow[..., None]
-    sky = (b > 0.75) & (r < 0.55)
-    img = Image.fromarray((np.clip(night, 0, 1) * 255).astype(np.uint8))
-    rnd = random.Random(11)
-    ys, xs = np.nonzero(sky[::8, ::8])
-    pick = rnd.sample(range(len(xs)), min(150, len(xs)))
-    stars = [(xs[i] * 8, ys[i] * 8, rnd.uniform(2, 6), rnd.uniform(0, 6)) for i in pick]
-    kb = KB(img, 1.0, 1.1, (0.55, 0.45))
+def scene_night(cut):
+    """Noche: cielo de galaxia dibujado, constelaciones que se trazan solas, mar y arena."""
+    sky, stars, cons = D.galaxia()
+    cons = [c for c in cons if not any(x < 700 and y > 300 for x, y in c)]
+    fondo = sky.convert("RGBA")
+    dd = ImageDraw.Draw(fondo)
+    # isla lejana y mar nocturno
+    dd.polygon([(1180, 712), (1330, 640), (1450, 655), (1600, 712)], fill=(20, 26, 60, 255))
+    dd.rectangle((0, 712, W, H), fill=(18, 30, 75, 255))
+    D.arena(fondo, 860, noche=0.85)
+    side = cut["side"]
+    side = side.resize((int(side.width * 470 / side.height), 470), Image.LANCZOS)
+    tint = Image.new("RGBA", side.size, (30, 40, 95, 255))
+    side = Image.composite(Image.blend(side, tint, 0.45), Image.new("RGBA", side.size, (0, 0, 0, 0)), side)
+    fondo.alpha_composite(side, (300, 900 - side.height + 10))
     t_sock = wt(12, "calcetines") - STARTS[11]
+    dur = ENDS[11] - STARTS[11]
 
     def f(t, u):
-        fr = kb(u).convert("RGBA")
-        d = ImageDraw.Draw(fr)
-        for x, y, s, ph in stars:
-            k = s * (0.6 + 0.5 * math.sin(t * 3 + ph))
-            d.ellipse((x - k, y - k, x + k, y + k), fill=(255, 245, 200, 230))
+        fr = fondo.copy()
+        d = ImageDraw.Draw(fr, "RGBA")
+        for k in range(6):
+            y = 735 + k * 22
+            d.line([(x, y + 4 * math.sin(x / 70 + t * 2 + k)) for x in range(0, W + 40, 40)],
+                   fill=(110, 150, 230, 90), width=3)
+        D.dibuja_cielo(fr, stars, cons, t, min(1, t / (dur * 0.8)))
         if t > t_sock - 0.5:
             q = t - t_sock + 0.5
             sx, sy = 1500 - q * 60, 180 + 25 * math.sin(q * 2)
             sock = sock_sprite().rotate(20 * math.sin(q * 1.5) + q * 25, resample=Image.BICUBIC, expand=True)
             fr.alpha_composite(sock, (int(sx), int(sy)))
-        return fr
+        z = 1.0 + 0.06 * u
+        return fr.resize((W, H), Image.BILINEAR, box=(W * (1 - 1 / z) / 2, H * (1 - 1 / z) / 2,
+                                                       W * (1 + 1 / z) / 2, H * (1 + 1 / z) / 2))
     return f
 
 
@@ -288,10 +274,24 @@ def scene_bored():
     base = load("05.png").resize((W, H), Image.LANCZOS)
     grey = ImageEnhance.Brightness(ImageEnhance.Color(base).enhance(0.12)).enhance(0.8)
     kb, kg = KB(base, 1.05, 1.3, (0.42, 0.4)), KB(grey, 1.05, 1.3, (0.42, 0.4))
+    rnd = random.Random(13)
+    objs = []
+    makers = [lambda: D.libro(), lambda: D.bobina(), lambda: D.pieza(), lambda: D.libro((130, 130, 135, 255), 140)]
+    for k in range(9):
+        objs.append((makers[k % 4](), rnd.uniform(0, W), rnd.uniform(60, H - 200), rnd.uniform(-25, 25),
+                     rnd.uniform(-30, 30), rnd.uniform(0, 6)))
 
     def f(t, u):
         q = min(1, t / 2.5)
-        return Image.blend(kb(u), kg(u), q).convert("RGBA")
+        fr = Image.blend(kb(u), kg(u), q).convert("RGBA")
+        a = min(1, max(0, (t - 1.0) / 1.5))
+        if a > 0:
+            for im, x, y, vx, rot, ph in objs:
+                o = im.rotate(rot + 8 * math.sin(t * 0.7 + ph), resample=Image.BICUBIC, expand=True)
+                o.putalpha(o.getchannel("A").point(lambda v: int(v * a * 0.9)))
+                xx = (x + vx * t) % (W + 200) - 100
+                fr.alpha_composite(o, (int(xx), int(y + 18 * math.sin(t * 0.9 + ph))))
+        return fr
     return f
 
 
@@ -373,10 +373,25 @@ def scene_machine():
         d.ellipse((105, top + 15, 160, top + 40), fill=(255, 140, 130))
         return im
     up, down = button(False), button(True)
+    panel = Image.new("RGBA", (420, 120), (0, 0, 0, 0))
+    ImageDraw.Draw(panel).rounded_rectangle((5, 5, 415, 115), 22, fill=(70, 70, 80, 255), outline=INK, width=8)
+    luces = [(GRN, 0.0), (YEL, 1.3), (RED, 2.1), ((80, 170, 255), 0.7), (GRN, 2.8)]
 
     def f(t, u):
         fr = kb(u).convert("RGBA")
         pressed = t >= t_press
+        vel = 2.2 if not pressed else max(0, 2.2 - (t - t_press) * 1.5)
+        ang = 2.2 * min(t, t_press) + (0 if not pressed else (2.2 * (t - t_press) - 0.75 * (t - t_press) ** 2
+                                                              if vel > 0 else 2.2 * 2.2 / 3))
+        fr.alpha_composite(D.engranaje(120, 12, (220, 170, 60, 255), ang), (-60, 760))
+        fr.alpha_composite(D.engranaje(80, 9, (190, 190, 200, 255), -ang * 1.45 + 0.2), (180, 880))
+        fr.alpha_composite(D.engranaje(70, 8, (220, 120, 60, 255), ang * 1.6), (1760, 820))
+        fr.alpha_composite(panel, (1460, 640))
+        d = ImageDraw.Draw(fr)
+        for k, (col, ph) in enumerate(luces):
+            on = (math.sin(t * 7 + ph * 3) > 0) and not pressed
+            x = 1505 + k * 80
+            d.ellipse((x - 26, 674, x + 26, 726), fill=col if on else (50, 50, 55), outline=INK, width=6)
         fr.alpha_composite(down if pressed else up, (1520, 760))
         if pressed:
             q = t - t_press
@@ -390,36 +405,74 @@ def scene_machine():
 def scene_wake():
     base = load("01.png").resize((W, H), Image.LANCZOS)
     warm = Image.blend(base, Image.new("RGB", (W, H), (255, 170, 90)), 0.12)
-    return lambda t, u: KB(warm, 1.15, 1.0, (0.35, 0.4))(u).convert("RGBA")
+    kb = KB(warm, 1.15, 1.0, (0.35, 0.4))
+
+    def f(t, u):
+        fr = kb(u).convert("RGBA")
+        q = min(1, t / 3.0)
+        e = 1 - (1 - q) ** 2
+        x = W + 100 - (W + 100 - 820) * e + 60 * math.sin(t * 2.3)
+        y = 150 + 120 * math.sin(t * 1.7) * (1 - 0.6 * e) + 120 * e
+        fr.alpha_composite(D.mariposa(t * 14, 0.9), (int(x), int(y)))
+        return fr
+    return f
 
 
 def scene_cta(cut):
-    base = load("01.png").resize((W, H), Image.LANCZOS).filter(ImageFilter.GaussianBlur(10))
-    base = ImageEnhance.Brightness(base).enhance(0.75)
+    base = D.playa(load("03.png")).convert("RGB")
+    base = ImageEnhance.Brightness(base.filter(ImageFilter.GaussianBlur(3))).enhance(0.8)
     char = cut["front"]
     char = char.resize((int(char.width * 940 / char.height), 940), Image.LANCZOS)
+    kb = KB(base, 1.0, 1.05)
+    cx, cy = 1250 + char.width // 2, H - 470
 
     def f(t, u):
-        fr = KB(base, 1.0, 1.05)(u).convert("RGBA")
+        fr = kb(u).convert("RGBA")
+        halo = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+        dh = ImageDraw.Draw(halo)
+        for k in range(16):
+            a = math.radians(k * 22.5 + t * 12)
+            dh.polygon([(cx, cy), (cx + 1400 * math.cos(a - 0.09), cy + 1400 * math.sin(a - 0.09)),
+                        (cx + 1400 * math.cos(a + 0.09), cy + 1400 * math.sin(a + 0.09))], fill=(255, 230, 120, 60))
+        dh.ellipse((cx - 380, cy - 380, cx + 380, cy + 380), fill=(255, 235, 150, 90))
+        fr.alpha_composite(halo.filter(ImageFilter.GaussianBlur(8)))
         x = int(1250 + 600 * max(0, 1 - t / 0.5) ** 2)
         fr.alpha_composite(char, (x, H - char.height + 40))
         return fr
     return f
 
 
-def scene_monkeys():
-    base = load("06.png").resize((W, H), Image.LANCZOS)
-    base = ImageEnhance.Brightness(base.filter(ImageFilter.GaussianBlur(6))).enhance(0.7)
-    board = Image.new("RGBA", (900, 760), (0, 0, 0, 0))
+def scene_monkeys(cut):
+    """Día 5: monos obreros desfilando por la playa; tú, el jefe, con portapapeles."""
+    fondo = D.playa(load("03.png"))
+    boss = cut["front"]
+    boss = boss.resize((int(boss.width * 620 / boss.height), 620), Image.LANCZOS)
+    clip = D.portapapeles()
+    board = Image.new("RGBA", (760, 620), (0, 0, 0, 0))
     d = ImageDraw.Draw(board)
-    d.rounded_rectangle((20, 40, 880, 750), 40, fill=(0, 0, 0, 120))
-    d.rounded_rectangle((10, 25, 870, 735), 40, fill=(178, 128, 76), outline=INK, width=10)
-    d.rounded_rectangle((50, 80, 830, 700), 18, fill=(250, 244, 225), outline=INK, width=8)
-    d.rounded_rectangle((330, 0, 550, 70), 16, fill=(160, 160, 170), outline=INK, width=8)
-    tt = text_sprite("MONOS S.A.", 92, fill=(60, 40, 25), stroke=(250, 244, 225), sw=2, rot=0, shadow=False)
-    board.alpha_composite(tt, ((900 - tt.width) // 2, 95))
-    kb = KB(base, 1.0, 1.06)
-    return lambda t, u: kb(u).convert("RGBA"), board
+    d.rounded_rectangle((18, 38, 750, 610), 36, fill=(0, 0, 0, 120))
+    d.rounded_rectangle((8, 25, 740, 600), 36, fill=(178, 128, 76), outline=INK, width=10)
+    d.rounded_rectangle((42, 75, 706, 570), 16, fill=(250, 244, 225), outline=INK, width=8)
+    d.rounded_rectangle((280, 0, 470, 62), 16, fill=(160, 160, 170), outline=INK, width=8)
+    tt = text_sprite("MONOS S.A.", 84, fill=(60, 40, 25), stroke=(250, 244, 225), sw=2, rot=0, shadow=False)
+    board.alpha_composite(tt, ((760 - tt.width) // 2, 88))
+    kb = KB(fondo.convert("RGB"), 1.0, 1.05, (0.5, 0.6))
+    filas = [(k, 0.68 + 0.05 * (k % 2)) for k in range(6)]
+
+    def f(t, u):
+        fr = kb(u).convert("RGBA")
+        for k, s in filas:
+            x = W + 80 + k * 230 - 380 * t
+            x = max(x, 540 + k * 215)  # se paran en fila
+            andando = x > 540 + k * 215 + 1
+            m = D.mono(s, t * 9 + k if andando else 0.4 * math.sin(t * 3 + k), coco=k % 2 == 0)
+            bob = 10 * abs(math.sin(t * 9 + k)) if andando else 0
+            fr.alpha_composite(m, (int(x), int(1010 - m.height - bob)))
+        fr.alpha_composite(boss, (70, H - boss.height + 20))
+        c = clip.rotate(8 + 4 * math.sin(t * 2), resample=Image.BICUBIC, expand=True)
+        fr.alpha_composite(c, (300, 640))
+        return fr
+    return f, board
 
 
 # ----------------------------------------------------------------- guion visual
@@ -471,14 +524,14 @@ def build_scenes():
     sc(10, scene_wave(), pops=[
         (at(10, "Millones"), at(10, "Te da"), text_sprite("-$$$$$$$", 190, fill=RED), (600, 110)),
         (at(10, "diez"), None, text_sprite("10 MINUTOS", 150), (620, 90))], shakes=[at(10, "ola", d=0.6)])
-    base11, board = scene_monkeys()
+    base11, board = scene_monkeys(cut)
     sc(11, base11, pops=[
-        (STARTS[10] + 0.3, None, board, (510, 170)),
-        (at(11, "turnos"), None, label_sprite("TURNOS", "ok", 68), (600, 400)),
-        (at(11, "uniformes"), None, label_sprite("UNIFORMES", "ok", 68), (600, 530)),
-        (at(11, "pensiones", d=-0.3), None, label_sprite("PENSIONES", "ok", 68), (600, 660))], day="DÍA 5")
-    sc(12, scene_night(), pops=[
-        (at(12, "todo"), at(12, "Cada"), text_sprite("LO ENTIENDES TODO", 120), (560, 760))], day="DÍA 7")
+        (STARTS[10] + 0.3, None, board, (1060, 40)),
+        (at(11, "turnos"), None, label_sprite("TURNOS", "ok", 64), (1130, 210)),
+        (at(11, "uniformes"), None, label_sprite("UNIFORMES", "ok", 64), (1130, 330)),
+        (at(11, "pensiones", d=-0.3), None, label_sprite("PENSIONES", "ok", 64), (1130, 450))], day="DÍA 5")
+    sc(12, scene_night(cut), pops=[
+        (at(12, "todo"), at(12, "Cada"), text_sprite("LO ENTIENDES TODO", 120), (760, 800))], day="DÍA 7")
     sc(13, scene_bored(), pops=[
         (at(13, "sorprende"), None, text_sprite("NADA TE SORPRENDE", 110, fill=(210, 210, 210)), (900, 60))])
     sc(14, scene_head(cut), pops=[
@@ -540,7 +593,7 @@ def render_frame(scn, t, all_scenes):
             fr.alpha_composite(sp, (60 + (b.width - sp.width) // 2, 50 + (b.height - sp.height) // 2))
     fr = fr.convert("RGB")
     if off != (0, 0):
-        fr = fr.transform((W, H), Image.AFFINE, (1.03, 0, -W * 0.015 + off[0], 0, 1.03, -H * 0.015 + off[1]),
+        fr = fr.transform((W, H), Image.AFFINE, (1 / 1.06, 0, W * 0.03 / 1.06 + off[0], 0, 1 / 1.06, H * 0.03 / 1.06 + off[1]),
                           resample=Image.BILINEAR)
     # entrada de escena: pequeño destello blanco tras el corte
     if lt < 0.12 and scn["n"] > 1:
