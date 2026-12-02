@@ -183,6 +183,26 @@ class KB:
         return self.src.resize((W, H), Image.BILINEAR, box=(x0, y0, x0 + w, y0 + h))
 
 
+class Shots:
+    """Varios planos dentro de una misma ilustración (corte seco entre ellos, como un montaje)."""
+
+    def __init__(self, img, n, specs):
+        src = img.resize((W, H), Image.LANCZOS)
+        self.t0 = STARTS[n - 1]
+        self.shots = []
+        for cue, z0, z1, c0, *c1 in specs:
+            ts = 0.0 if cue is None else wt(n, cue) - 0.12 - self.t0
+            self.shots.append((ts, KB(src, z0, z1, c0, c1[0] if c1 else None)))
+        self.ends = [x[0] for x in self.shots[1:]] + [ENDS[n - 1] - self.t0]
+        self.cuts = [self.t0 + x[0] for x in self.shots[1:]]
+
+    def __call__(self, t, u):
+        for (ts, kb), te in zip(reversed(self.shots), reversed(self.ends)):
+            if t >= ts:
+                return kb(min(1, (t - ts) / max(0.5, te - ts))).convert("RGBA")
+        return self.shots[0][1](0).convert("RGBA")
+
+
 # ----------------------------------------------------------------- escenas especiales
 def scene_wave():
     base = load("09.png").resize((W, H), Image.LANCZOS)
@@ -437,7 +457,10 @@ def scene_cta(cut):
         dh.ellipse((cx - 380, cy - 380, cx + 380, cy + 380), fill=(255, 235, 150, 90))
         fr.alpha_composite(halo.filter(ImageFilter.GaussianBlur(8)))
         x = int(1250 + 600 * max(0, 1 - t / 0.5) ** 2)
-        fr.alpha_composite(char, (x, H - char.height + 40))
+        hop = abs(math.sin(t * 2.6)) * 40 if t > 0.5 else 0
+        sq = squash(t - 0.5) if t > 0.5 else 0
+        ch = char.resize((int(char.width * (1 + sq)), int(char.height * (1 - sq))), Image.BILINEAR)
+        fr.alpha_composite(ch, (x - (ch.width - char.width) // 2, int(H - ch.height + 40 - hop)))
         return fr
     return f
 
@@ -468,9 +491,11 @@ def scene_monkeys(cut):
             m = D.mono(s, t * 9 + k if andando else 0.4 * math.sin(t * 3 + k), coco=k % 2 == 0)
             bob = 10 * abs(math.sin(t * 9 + k)) if andando else 0
             fr.alpha_composite(m, (int(x), int(1010 - m.height - bob)))
-        fr.alpha_composite(boss, (70, H - boss.height + 20))
-        c = clip.rotate(8 + 4 * math.sin(t * 2), resample=Image.BICUBIC, expand=True)
-        fr.alpha_composite(c, (300, 640))
+        br = 1 + 0.025 * math.sin(t * 3.5)
+        bb = boss.resize((boss.width, int(boss.height * br)), Image.BILINEAR)
+        fr.alpha_composite(bb, (70, H - bb.height + 20))
+        c = clip.rotate(8 + 14 * math.sin(t * 4), resample=Image.BICUBIC, expand=True)
+        fr.alpha_composite(c, (300, int(640 - 20 * abs(math.sin(t * 4)))))
         return fr
     return f, board
 
@@ -481,45 +506,46 @@ def build_scenes():
     S = []
 
     def sc(n, base, pops=(), shakes=(), day=None):
-        S.append(dict(n=n, t0=STARTS[n - 1], t1=ENDS[n - 1], base=base, pops=list(pops), shakes=list(shakes), day=day))
+        S.append(dict(n=n, t0=STARTS[n - 1], t1=ENDS[n - 1], base=base, pops=list(pops), shakes=list(shakes), day=day,
+                      cuts=getattr(base, "cuts", [])))
 
     def at(n, word, nth=1, d=0.0):
         return wt(n, word, nth) + d
 
     L = lambda s, k="ok", strike=False: label_sprite(s, k, 72, strike)  # noqa: E731
-    sc(1, KB(load("01.png"), 1.0, 1.12, (0.4, 0.45)), pops=[
+    sc(1, Shots(load("01.png"), 1, [(None, 1.0, 1.1, (.5, .5)), ("Sin", 1.55, 1.65, (.42, .33), (.4, .3)), ("Pero", 1.15, 1.05, (.45, .4)), ("infinito", 1.6, 1.35, (.42, .2), (.42, .28))]), pops=[
         (at(1, "Sin"), at(1, "Pero"), L("SIN COMIDA", "no"), (1260, 330)),
         (at(1, "sin móvil"), at(1, "Pero"), L("SIN MÓVIL", "no"), (1260, 450)),
         (at(1, "sin nadie"), at(1, "Pero"), L("SIN NADIE", "no"), (1260, 570)),
         (at(1, "infinito"), None, iq_sprite(), (980, 360))], shakes=[at(1, "infinito")])
-    sc(2, KB(load("02.png"), 1.12, 1.0, (0.45, 0.5)), pops=[
+    sc(2, Shots(load("02.png"), 2, [(None, 1.0, 1.1, (.5, .5)), ("Tú miras", 1.6, 1.7, (.3, .28)), ("latitud", 1.35, 1.25, (.72, .35), (.62, .4))]), pops=[
         (at(2, "latitud"), None, L("LATITUD"), (1150, 560)),
         (at(2, "longitud"), None, L("LONGITUD"), (1150, 680)),
         (at(2, "hora"), None, L("HORA EXACTA"), (1150, 800))])
-    sc(3, KB(load("03.png"), 1.0, 1.15, (0.55, 0.45)), pops=[
+    sc(3, Shots(load("03.png"), 3, [(None, 1.4, 1.5, (.3, .25)), ("Pasa", 1.7, 1.8, (.53, .33)), ("Calculas", 1.2, 1.3, (.45, .35)), ("atrapas", 1.5, 1.35, (.42, .25))]), pops=[
         (at(3, "velocidad"), at(3, "y lo"), L("VELOCIDAD"), (80, 520)),
         (at(3, "trayectoria"), at(3, "y lo"), L("TRAYECTORIA"), (80, 640)),
         (at(3, "estado"), at(3, "y lo"), L("ESTADO DE ÁNIMO"), (80, 760)),
         (at(3, "atrapas"), None, text_sprite("¡ZAS!", 200), (1180, 560))], shakes=[at(3, "atrapas")])
-    sc(4, KB(load("04.png"), 1.12, 1.0, (0.4, 0.5)), pops=[
+    sc(4, Shots(load("04.png"), 4, [(None, 1.55, 1.6, (.28, .3)), ("Con hojas", 1.1, 1.2, (.6, .5), (.45, .5)), ("grifo", 1.7, 1.55, (.5, .42))]), pops=[
         (at(4, "grifo", d=-0.3), None, text_sprite("MÁS QUE UN GRIFO", 110), (820, 80))])
-    sc(5, KB(load("05.png"), 1.0, 1.12, (0.6, 0.55)), pops=[
+    sc(5, Shots(load("05.png"), 5, [(None, 1.5, 1.6, (.27, .3)), ("Fundes", 1.6, 1.7, (.55, .22)), ("dos segundos", 1.3, 1.0, (.8, .6), (.5, .5))]), pops=[
         (at(5, "aficionado"), at(5, "Fundes"), L("FROTAR PALITOS", "no", True), (980, 120)),
         (at(5, "dos segundos"), None, text_sprite("2 SEGUNDOS", 150), (980, 110))],
         shakes=[at(5, "dos segundos")])
-    sc(6, KB(load("06.png"), 1.12, 1.0, (0.45, 0.55)), pops=[
+    sc(6, Shots(load("06.png"), 6, [(None, 1.0, 1.1, (.5, .5)), ("ventilación", 1.6, 1.7, (.45, .42)), ("todavía", 1.3, 1.2, (.5, .5))]), pops=[
         (at(6, "ventilación"), None, L("VENTILACIÓN"), (60, 120)),
         (at(6, "persianas"), None, L("PERSIANAS"), (60, 240)),
         (at(6, "wifi"), None, L("WIFI"), (60, 360)),
         (at(6, "todavía"), None, L("WIFI", "no", True), (60, 360))], day="DÍA 1")
-    sc(7, KB(load("07.png"), 1.0, 1.12, (0.45, 0.5)), pops=[
+    sc(7, Shots(load("07.png"), 7, [(None, 1.5, 1.6, (.28, .3)), ("unes", 1.6, 1.7, (.3, .75)), ("batería", 1.15, 1.2, (.4, .5)), ("radio", 1.6, 1.7, (.85, .55))]), pops=[
         (at(7, "batería"), None, text_sprite("BATERÍA DE COCOS", 100), (1100, 60)),
         (at(7, "radio"), None, text_sprite("+ RADIO", 130, fill=WHITE), (1350, 250))], day="DÍA 2")
-    sc(8, KB(load("08.png"), 1.12, 1.0, (0.55, 0.5)), pops=[
+    sc(8, Shots(load("08.png"), 8, [(None, 1.0, 1.08, (.5, .5)), ("barco", 1.75, 1.85, (.78, .33)), ("piensas", 1.6, 1.7, (.27, .3)), ("atascos", 1.1, 1.15, (.45, .45))]), pops=[
         (at(8, "atascos"), None, L("ATASCOS", "no", True), (1180, 120)),
         (at(8, "facturas"), None, L("FACTURAS", "no", True), (1180, 240)),
         (at(8, "reuniones"), None, L("REUNIONES", "no", True), (1180, 360))])
-    sc(9, KB(load("09.png"), 1.0, 1.1, (0.5, 0.5)), pops=[
+    sc(9, Shots(load("09.png"), 9, [(None, 1.0, 1.1, (.5, .4)), ("aburres", 1.7, 1.8, (.45, .25)), ("palo", 1.5, 1.35, (.47, .38), (.47, .45)), ("millón", 1.1, 1.0, (.5, .5))]), pops=[
         (at(9, "millón"), None, text_sprite("$1.000.000 C/U", 130), (520, 70))], day="DÍA 3")
     sc(10, scene_wave(), pops=[
         (at(10, "Millones"), at(10, "Te da"), text_sprite("-$$$$$$$", 190, fill=RED), (600, 110)),
@@ -559,21 +585,40 @@ def ease_pop(q):
     return 1.0
 
 
+def squash(q):
+    """Deformación elástica tras aparecer (x se estira cuando y se encoge)."""
+    return 0.0 if q < 0 else 0.22 * math.exp(-q * 7) * math.sin(q * 28)
+
+
+_LINES = None
+
+
+def speed_lines(seed):
+    """Líneas de impacto radiales (estilo cómic) alrededor del borde."""
+    im = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    d = ImageDraw.Draw(im)
+    rnd = random.Random(seed)
+    cx, cy = W / 2, H / 2
+    for _ in range(70):
+        a = rnd.uniform(0, 2 * math.pi)
+        r0 = rnd.uniform(620, 820)
+        w = rnd.uniform(0.006, 0.016)
+        p = [(cx + math.cos(a) * r0, cy + math.sin(a) * r0 * 0.62),
+             (cx + math.cos(a - w) * 1500, cy + math.sin(a - w) * 1500 * 0.62),
+             (cx + math.cos(a + w) * 1500, cy + math.sin(a + w) * 1500 * 0.62)]
+        d.polygon(p, fill=(255, 255, 255, 210))
+    return im
+
+
 def render_frame(scn, t, all_scenes):
+    global _LINES
     lt = t - scn["t0"]
     dur = scn["t1"] - scn["t0"]
     u = min(1, max(0, lt / dur))
     base = scn["base"]
     fr = base(lt, u) if not isinstance(base, KB) else base(u).convert("RGBA")
-    # sacudidas
-    off = (0, 0)
-    for ts in scn["shakes"]:
-        q = t - ts
-        if 0 <= q < 0.45:
-            a = 22 * (1 - q / 0.45)
-            off = (int(a * math.sin(q * 90)), int(a * math.cos(q * 77)))
-    # rótulos
-    for t_on, t_off, spr, (x, y) in scn["pops"]:
+    # rótulos (rebote elástico y flotación suave)
+    for k, (t_on, t_off, spr, (x, y)) in enumerate(scn["pops"]):
         if t < t_on or (t_off is not None and t >= t_off):
             continue
         s = ease_pop(t - t_on)
@@ -581,23 +626,60 @@ def render_frame(scn, t, all_scenes):
             s *= max(0.01, (t_off - t) / 0.15)
         if s <= 0.02:
             continue
-        sp = spr if abs(s - 1) < 1e-3 else spr.resize((max(1, int(spr.width * s)), max(1, int(spr.height * s))), Image.BILINEAR)
+        sq = squash(t - t_on - 0.15)
+        sx, sy = s * (1 + sq), s * (1 - sq)
+        sp = spr if abs(sx - 1) < 1e-3 and abs(sy - 1) < 1e-3 else spr.resize(
+            (max(1, int(spr.width * sx)), max(1, int(spr.height * sy))), Image.BILINEAR)
         x, y = min(max(x, 20), W - spr.width - 20), min(max(y, 10), H - spr.height - 10)
+        y += 7 * math.sin((t - t_on) * 3.2 + k * 1.7) if spr.width < 1000 else 0
         cx, cy = x + spr.width // 2, y + spr.height // 2
-        fr.alpha_composite(sp, (max(0, min(W - 1, cx - sp.width // 2)), max(0, min(H - 1, cy - sp.height // 2))))
+        fr.alpha_composite(sp, (max(0, min(W - 1, int(cx - sp.width // 2))), max(0, min(H - 1, int(cy - sp.height // 2)))))
     if scn["day"]:
         b = BADGES[scn["day"]]
         s = ease_pop(lt - 0.05)
         if s > 0.02:
-            sp = b.resize((int(b.width * s), int(b.height * s)), Image.BILINEAR)
+            sq = squash(lt - 0.2)
+            sp = b.resize((int(b.width * s * (1 + sq)), int(b.height * s * (1 - sq))), Image.BILINEAR)
             fr.alpha_composite(sp, (60 + (b.width - sp.width) // 2, 50 + (b.height - sp.height) // 2))
+    # líneas de impacto en los golpes
+    for ts in scn["shakes"]:
+        q = t - ts
+        if 0 <= q < 0.4:
+            if _LINES is None:
+                _LINES = [speed_lines(k) for k in range(3)]
+            ln = _LINES[int(q * 30) % 3].copy()
+            ln.putalpha(ln.getchannel("A").point(lambda v: int(v * (1 - q / 0.4))))
+            fr.alpha_composite(ln)
     fr = fr.convert("RGB")
-    if off != (0, 0):
-        fr = fr.transform((W, H), Image.AFFINE, (1 / 1.06, 0, W * 0.03 / 1.06 + off[0], 0, 1 / 1.06, H * 0.03 / 1.06 + off[1]),
-                          resample=Image.BILINEAR)
-    # entrada de escena: pequeño destello blanco tras el corte
-    if lt < 0.12 and scn["n"] > 1:
-        fr = Image.blend(fr, Image.new("RGB", (W, H), WHITE), 0.35 * (1 - lt / 0.12))
+    # cámara: sacudidas + golpes de zoom en cada rótulo/corte + cámara en mano
+    ox = 7 * math.sin(t * 1.3) + 4 * math.sin(t * 3.1 + 1)
+    oy = 5 * math.sin(t * 1.7 + 2) + 3 * math.sin(t * 2.9)
+    for ts in scn["shakes"]:
+        q = t - ts
+        if 0 <= q < 0.45:
+            a = 24 * (1 - q / 0.45)
+            ox, oy = ox + a * math.sin(q * 90), oy + a * math.cos(q * 77)
+    punch = 0.0
+    for ts in [p[0] for p in scn["pops"]] + scn["shakes"] + scn.get("cuts", []):
+        q = t - ts
+        if 0 <= q < 0.6:
+            punch = max(punch, 0.07 * math.exp(-q * 7))
+    if lt < 0.6:
+        punch = max(punch, 0.09 * math.exp(-lt * 6))
+    z = 1.07 + punch
+    ang = math.radians(0.5 * math.sin(t * 0.9) + (0.8 * math.sin(lt * 25) * math.exp(-lt * 8) if lt < 0.5 else 0))
+    ca, sa = math.cos(ang) / z, math.sin(ang) / z
+    cx, cy = W / 2, H / 2
+    fr = fr.transform((W, H), Image.AFFINE, (ca, -sa, cx - ca * cx + sa * cy - ox / z,
+                                             sa, ca, cy - sa * cx - ca * cy - oy / z), resample=Image.BILINEAR)
+    # entrada de escena: barrido lateral con desenfoque de movimiento
+    if lt < 0.22 and scn["n"] > 1:
+        q = lt / 0.22
+        sh = int(W * 0.35 * (1 - q) ** 2)
+        a = np.asarray(fr).astype(np.uint16)
+        a = np.roll(a, -sh, axis=1)
+        acc = sum(np.roll(a, k * max(1, sh // 6), axis=1) for k in range(6)) // 6
+        fr = Image.fromarray(acc.astype(np.uint8))
     return fr
 
 
@@ -656,6 +738,8 @@ def build_audio(path):
     for s in SCENES:
         if s["n"] > 1:
             add(s["t0"], "whoosh", 0.45)
+        for tc in s["cuts"]:
+            add(tc, "whoosh", 0.22)
         for t_on, _, _, _ in s["pops"]:
             add(t_on, "pop", 0.55)
         for ts in s["shakes"]:
