@@ -1,0 +1,87 @@
+{
+  "slug": "casero-irpf",
+  "voice_id": "XcWPJPVzbTFL09D9rQkl",
+  "voice_name": "Marco - Conversational and Warm",
+  "model_id": "eleven_multilingual_v2",
+  "character": "casero",
+  "title": ["CASERO: SUBIR EL ALQUILER", "YA TE SALE CARO"],
+  "handle": "@kurio",
+  "caption": "Casero: desde el 1 de diciembre, en los contratos nuevos la reducción del IRPF del alquiler depende de cuánto subas la renta: sin subir, 50 %; hasta un 5 %, 40 %; más de un 20 %, solo el 15 %. Ejemplo del REAF: subir 50 € al mes son 600 € al año y para ti se quedan unos 163 €. ¿Subes o congelas? (Información general, no es asesoramiento fiscal: consulta tu caso.) #casero #propietarios #alquiler #vivienda #irpf #hacienda",
+  "sources": [
+    "https://www.rankia.com/blog/mejores-hipotecas/7572443-subir-alquiler-reduccion-irpf",
+    "https://www.uhy-fay.com/blog/reducciones-irpf-alquiler-vivienda-rdl-29-2026/",
+    "https://www.articulo14.es/economia/decreto-de-vivienda-el-casero-que-suba-el-alquiler-50-euros-sera-penalizado-por-hacienda-con-437-euros-20261109.html"
+  ],
+  "segments": [
+    {
+      "id": "hook",
+      "text": "Casero: desde este mes, si subes el alquiler en un contrato nuevo, Hacienda te perdona menos.",
+      "sign": "YA CAMBIÓ TU *IRPF*",
+      "scene": "calendar",
+      "char": "left",
+      "keywords": ["contrato", "nuevo", "menos"]
+    },
+    {
+      "id": "scale",
+      "text": "Antes te perdonaba la mitad. Ahora depende de cuánto subas. Sin subir, el cincuenta por ciento. Subes hasta un cinco por ciento: el cuarenta. Y si subes más de un veinte, solo el quince.",
+      "sign": "CUANTO MÁS SUBES, *MENOS TE PERDONAN*",
+      "note": "RDL 29/2026 · ART. 23.2 LIRPF · CONTRATOS DESDE DIC-2026",
+      "scene": "bars",
+      "char": "none",
+      "keywords": ["mitad", "cincuenta", "cuarenta", "quince"]
+    },
+    {
+      "id": "lower",
+      "text": "Y si al renovar con el mismo inquilino bajas la renta, la reducción puede llegar al cien por cien.",
+      "sign": "BAJAS LA RENTA: *HASTA 100 %*",
+      "note": "AL RENOVAR CON EL MISMO INQUILINO",
+      "scene": "bars100",
+      "char": "none",
+      "keywords": ["bajas", "cien", "por", "cien."]
+    },
+    {
+      "id": "old",
+      "text": "Ojo: los contratos firmados antes de diciembre se quedan con la regla de antes. Los nuevos, con la nueva.",
+      "sign": "CONTRATO VIEJO, *REGLA VIEJA*",
+      "scene": "contracts",
+      "char": "right",
+      "keywords": ["antes", "nueva."]
+    },
+    {
+      "id": "example",
+      "text": "Ejemplo de los asesores fiscales: subes cincuenta euros al mes, son seiscientos al año. Para ti se quedan unos ciento sesenta. El resto se lo lleva Hacienda.",
+      "sign": "600 € DE SUBIDA, *163 € PARA TI*",
+      "note": "EJEMPLO DEL REAF · ASALARIADO CON 40.000 € BRUTOS",
+      "scene": "money",
+      "char": "right",
+      "keywords": ["cincuenta", "seiscientos", "sesenta.", "Hacienda."]
+    },
+    {
+      "id": "numbers",
+      "text": "Así que antes de subir el alquiler, haz números. A veces congelar sale casi igual.",
+      "sign": "ANTES DE SUBIR, *HAZ NÚMEROS*",
+      "scene": "calc",
+      "char": "left",
+      "keywords": ["números.", "congelar"]
+    },
+    {
+      "id": "cta",
+      "text": "Envíaselo a ese casero que está pensando en subir, y síguenos.",
+      "sign": "",
+      "cta_title": ["ENVÍASELO A", "ESE CASERO"],
+      "scene": "cta",
+      "char": "none",
+      "keywords": ["casero", "síguenos."]
+    },
+    {
+      "id": "poll",
+      "text": "¿Y tú? ¿Subes o congelas? Una palabra en comentarios.",
+      "sign": "¿SUBES O *CONGELAS*?",
+      "options": ["SUBO", "CONGELO"],
+      "option_words": ["Subes", "congelas"],
+      "scene": "poll",
+      "char": "center",
+      "keywords": ["Subes", "congelas?"]
+    }
+  ]
+}

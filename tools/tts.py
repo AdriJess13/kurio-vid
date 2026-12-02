@@ -137,5 +137,6 @@ for f in range(int(total * FPS) + 1):
     env.append(round(min(1.0, rms * 7), 3))
 
 json.dump({"fps": FPS, "duration": total, "title": cfg["title"], "handle": cfg["handle"],
+           "character": cfg.get("character", "kurio"),
            "segments": segments, "env": env}, open(os.path.join(bdir, "timeline.json"), "w"), ensure_ascii=False)
 print(f"voice ready: {total:.1f}s, {len(segments)} segments")
