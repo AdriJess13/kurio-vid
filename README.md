@@ -16,6 +16,10 @@ subtítulos, obstáculos simbólicos, cuenta atrás, barra de progreso, música 
 | `queja`      | QUEJA vs GRATITUD        | La queja ve lo que falta. La gratitud ve lo que tiene.             |
 | `opinion`    | OPINIÓN AJENA vs AUTOESTIMA | Si vives pendiente de lo que dirán, nunca sabrás hasta dónde llegas. |
 | `prisa`      | PRISA vs PACIENCIA       | La prisa quiere llegar rápido. La paciencia quiere llegar.         |
+| `pereza`     | PEREZA vs CONSTANCIA     | La pereza siempre dice 'luego'. La constancia dice 'hoy'.          |
+| `rencor`     | RENCOR vs PERDÓN         | Guardar rencor es cargar un peso. Perdonar es soltarlo.            |
+| `comodidad`  | COMODIDAD vs CRECIMIENTO | La comodidad te protege... pero también te encierra.               |
+| `ansiedad`   | ANSIEDAD vs CALMA        | La ansiedad vive en el 'y si...'. La calma vive en el ahora.       |
 
 ## Uso
 
@@ -51,9 +55,10 @@ Añade una función en `stickrace/scenarios.py` y regístrala en `ALL`. Cada cor
 segmentos `(acción, duración, {opciones})`:
 
 - Acciones: `ready`, `run`, `walk`, `stand`, `fall`, `lie`, `crash`, `lie_back`, `getup`, `sit`,
-  `sofa`, `sulk`, `brag`, `point`, `celebrate`, `tremble`.
+  `sofa`, `sulk`, `brag`, `point`, `celebrate`, `tremble`, `jump`, `breathe`.
 - Opciones: `speed` (px/s, 100 px = 1 m), `look` (`fwd`/`back`/`cam`), `mouth`
   (`smile`/`frown`/`o`/`flat`), `sfx` (`fail`, `powerup`, `powerdown`, `boing`…), `blend`.
-- Accesorios: `crown`, `flame` (con `energy`), `headband`, `glasses`, `cape`, `raincloud`, `sparkles`.
+- Accesorios: `crown`, `flame` (con `energy`), `headband`, `glasses`, `cape`, `raincloud`, `sparkles`, `sack` (saco "PASADO", se suelta con `lose_acc_at`),
+  `thoughts` ("¿y si...?" girando). Atributo `sleep` para Zzz.
 - Obstáculos: `hurdle`, `wall`, `rock`, `sofa`, `sign`, `crowd` (grada que critica), colocados con `at=(corredor, segundo, dx)`
   para que coincidan con el momento del tropiezo.

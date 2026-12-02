@@ -412,6 +412,202 @@ def prisa_vs_paciencia():
     )
 
 
+def pereza_vs_constancia():
+    per = Runner(
+        "PEREZA", "#b39ddb", dark_text=True,
+        script=[
+            ("ready", 1.8),
+            ("walk", 4.5, {"speed": 150, "mouth": "o"}),
+            ("lie_back", 6.3, {"dizzy": False, "sleep": True, "mouth": "o", "blend": 0.6,
+                               "sfx": "boing", "sfx_gain": 0.4}),
+            ("stand", 0.6, {"look": "cam", "mouth": "o", "blend": 0.3}),
+            ("run", 2.4, {"speed": 650, "mouth": "o"}),
+            ("walk", 1.2, {"speed": 120}),
+            ("lie_back", 40, {"dizzy": False, "sleep": True, "mouth": "o", "blend": 0.6,
+                              "sfx": "fail", "sfx_delay": 0.4}),
+        ],
+        bubbles=[
+            (4.0, 6.2, "Uf... ¿y si descanso cinco minutitos?"),
+            (12.7, 13.7, "¡Ay! ¿Qué hora es?"),
+            (17.0, 18.4, "Mañana lo recupero..."),
+        ],
+    )
+    con = Runner(
+        "CONSTANCIA", "#26c6da", dark_text=True,
+        script=[("ready", 1.8), ("run", 40, {"speed": 430})],
+        bubbles=[
+            (6.4, 8.0, "Un paso más. Todos los días."),
+            (10.8, 12.2, "Hoy toca, aunque cueste."),
+        ],
+    )
+    return Race(
+        "09_pereza_vs_constancia", "PEREZA", "CONSTANCIA", per, con, finish=8500,
+        hook="¿Cuántas veces has dicho 'luego'?",
+        captions=[
+            (2.0, 3.8, "La pereza sale... a su ritmo."),
+            (8.2, 10.6, "La constancia no es rápida, es imparable."),
+            (13.9, 16.0, "La pereza siempre cree que hay tiempo."),
+            (18.6, 20.5, "Pero el tiempo no espera a nadie."),
+        ],
+        obstacles=[dict(lane=0, kind="sign", label="SIESTA", at=(0, 6.3, 170), color="#7e57c2")],
+        moral=[
+            ("La pereza siempre dice 'luego'.", "a"),
+            ("La constancia dice 'hoy'.", "b"),
+            "Y los 'hoy' suman.",
+        ],
+    )
+
+
+def rencor_vs_perdon():
+    ren = Runner(
+        "RENCOR", "#e57373", accessory="sack",
+        script=[
+            ("ready", 1.8),
+            ("run", 11.7, {"speed": 280, "mouth": "frown"}),
+            ("walk", 1.5, {"speed": 120}),
+            ("sulk", 40, {"blend": 0.5, "sfx": "fail", "sfx_delay": 3.0}),
+        ],
+        bubbles=[
+            (4.3, 6.2, "¡No pienso olvidar lo que me hizo!"),
+            (13.4, 14.9, "¿Por qué él va tan ligero?"),
+            (18.0, 19.3, "Yo no perdono. Nunca."),
+        ],
+    )
+    per = Runner(
+        "PERDÓN", "#81c784", accessory="sack", lose_acc_at=10.0, dark_text=True,
+        script=[
+            ("ready", 1.8),
+            ("run", 5.8, {"speed": 280}),
+            ("breathe", 2.4, {"blend": 0.3, "mouth": "flat"}),
+            ("stand", 0.4, {"look": "cam", "mouth": "smile", "sfx": "thud", "sfx_gain": 0.8}),
+            ("run", 40, {"speed": 530, "mouth": "smile", "blend": 0.3}),
+        ],
+        bubbles=[
+            (6.4, 7.7, "Esto pesa demasiado..."),
+            (9.9, 11.5, "Te perdono. Y me libero."),
+        ],
+    )
+    return Race(
+        "10_rencor_vs_perdon", "RENCOR", "PERDÓN", ren, per, finish=7300,
+        hook="¿Qué llevas cargando todavía?",
+        captions=[
+            (2.0, 4.1, "Los dos cargan con algo del pasado."),
+            (7.9, 9.7, "El perdón no es para el otro..."),
+            (11.7, 13.2, "...es para poder avanzar."),
+            (15.1, 17.8, "El rencor es una mochila que solo te frena a ti."),
+        ],
+        moral=[
+            ("Guardar rencor es cargar un peso que no te deja correr.", "a"),
+            ("Perdonar es soltarlo.", "b"),
+        ],
+    )
+
+
+def comodidad_vs_crecimiento():
+    com = Runner(
+        "COMODIDAD", "#ffab91", dark_text=True,
+        script=[
+            ("ready", 1.8),
+            ("run", 3.2, {"speed": 420}),
+            ("stand", 2.8, {"look": "cam", "mouth": "o", "blend": 0.3}),
+            ("walk", 1.0, {"speed": 60}),
+            ("sofa", 40, {"blend": 0.5}),
+        ],
+        bubbles=[
+            (5.0, 6.4, "¿Saltar eso? Ni de broma."),
+            (10.0, 11.5, "Aquí se está tan a gusto..."),
+            (17.8, 19.2, "Bueno... mañana lo intento."),
+        ],
+    )
+    cre = Runner(
+        "CRECIMIENTO", "#43a047",
+        script=[
+            ("ready", 1.8),
+            ("run", 4.7, {"speed": 430}),
+            ("fall", 0.5),
+            ("lie", 0.6),
+            ("getup", 0.6, {"blend": 0.5}),
+            ("run", 4.8, {"speed": 470, "blend": 0.3}),
+            ("jump", 0.7, {"speed": 500, "sfx": "boing", "sfx_gain": 0.6}),
+            ("run", 40, {"speed": 490, "mouth": "smile"}),
+        ],
+        bubbles=[
+            (6.6, 7.9, "¡Au! Vale... otra vez."),
+            (14.3, 15.2, "¡Lo conseguí!"),
+        ],
+    )
+    return Race(
+        "11_comodidad_vs_crecimiento", "COMODIDAD", "CRECIMIENTO", com, cre, finish=8700,
+        hook="¿Qué haces cuando algo cuesta?",
+        captions=[
+            (2.0, 4.0, "Los dos se encuentran el mismo reto."),
+            (8.1, 9.8, "La comodidad elige lo fácil..."),
+            (11.7, 14.1, "...el crecimiento elige lo que le hace mejor."),
+            (15.4, 17.6, "Lo que hoy cuesta, mañana es tu fuerza."),
+        ],
+        obstacles=[
+            dict(lane=0, kind="hurdle", label="RETO", at=(0, 5.0, 230)),
+            dict(lane=0, kind="sofa", label="ZONA DE CONFORT", at=(0, 8.6, 10)),
+            dict(lane=1, kind="hurdle", label="RETO", at=(1, 6.5, 40), hit_t=6.5),
+            dict(lane=1, kind="hurdle", label="RETO MAYOR", at=(1, 13.35, -30)),
+        ],
+        moral=[
+            ("La comodidad te protege...", "a"),
+            ("...pero también te encierra.", "a"),
+            ("Crecer duele. Quedarse quieto, más.", "b"),
+        ],
+    )
+
+
+def ansiedad_vs_calma():
+    ans = Runner(
+        "ANSIEDAD", "#fdd835", accessory="thoughts", dark_text=True,
+        script=[
+            ("ready", 1.8),
+            ("run", 2.0, {"speed": 800, "acc": 2600, "mouth": "o"}),
+            ("tremble", 2.7, {"blend": 0.2}),
+            ("run", 1.7, {"speed": 820, "acc": 2600, "mouth": "o", "look": "back"}),
+            ("fall", 0.6),
+            ("lie", 0.8),
+            ("tremble", 6.0, {"blend": 0.4}),
+            ("walk", 40, {"speed": 160}),
+        ],
+        bubbles=[
+            (4.6, 6.5, "¿Y si no llego? ¿Y si me caigo?"),
+            (8.4, 10.0, "¡Lo sabía! ¡Todo me sale mal!"),
+            (15.7, 17.1, "Es que pienso demasiado..."),
+        ],
+    )
+    cal = Runner(
+        "CALMA", "#80cbc4", dark_text=True,
+        script=[
+            ("ready", 1.8),
+            ("run", 10.0, {"speed": 420, "mouth": "smile"}),
+            ("breathe", 3.0, {"blend": 0.3}),
+            ("run", 40, {"speed": 440, "mouth": "smile", "blend": 0.3}),
+        ],
+        bubbles=[
+            (6.7, 8.0, "Un paso. Y luego otro."),
+            (12.2, 13.7, "Inhala... exhala."),
+        ],
+    )
+    return Race(
+        "12_ansiedad_vs_calma", "ANSIEDAD", "CALMA", ans, cal, finish=7700,
+        hook="¿Quién lleva el volante en tu cabeza?",
+        captions=[
+            (2.0, 4.4, "La ansiedad corre... sin saber hacia dónde."),
+            (10.2, 12.0, "La calma también siente miedo..."),
+            (13.9, 15.5, "...pero no deja que conduzca."),
+            (17.3, 19.2, "No todo lo que piensas va a pasar."),
+        ],
+        obstacles=[dict(lane=0, kind="rock", label="¿Y SI...?", at=(0, 8.2, 45))],
+        moral=[
+            ("La ansiedad vive en el 'y si...'.", "a"),
+            ("La calma vive en el ahora.", "b"),
+        ],
+    )
+
+
 ALL = {
     "ego": ego_vs_humildad,
     "motivacion": motivacion_vs_disciplina,
@@ -421,4 +617,8 @@ ALL = {
     "queja": queja_vs_gratitud,
     "opinion": opinion_vs_autoestima,
     "prisa": prisa_vs_paciencia,
+    "pereza": pereza_vs_constancia,
+    "rencor": rencor_vs_perdon,
+    "comodidad": comodidad_vs_crecimiento,
+    "ansiedad": ansiedad_vs_calma,
 }

@@ -273,6 +273,20 @@ def p_tremble(lt, ph, v, P):
                 elR=2.2, tilt=0.05, jx=3.0 * math.sin(lt * 75))
 
 
+def p_jump(lt, ph, v, P):
+    d = P.get("_dur", 0.6)
+    u = clamp(lt / d, 0, 1)
+    base = p_run(lt, ph, v, P)
+    return dict(base, lift=150 * math.sin(math.pi * u), thR=1.2, knR=1.6, thL=-0.5, knL=1.4,
+                shR=2.4, elR=0.3, shL=-0.9, elL=0.5, lean=0.35)
+
+
+def p_breathe(lt, ph, v, P):
+    u = 0.5 - 0.5 * math.cos(lt * 2.4)
+    return dict(BASE, lean=-0.05 * u, shL=0.3 + 1.6 * u, elL=0.3, shR=0.2 + 1.6 * u, elR=0.3,
+                tilt=-0.25 * u)
+
+
 POSES = {
     "stand": (p_stand, dict(look="fwd", mouth="flat")),
     "ready": (p_ready, dict(look="fwd", mouth="flat")),
@@ -290,8 +304,10 @@ POSES = {
     "point": (p_point, dict(look="fwd", mouth="o")),
     "celebrate": (p_celebrate, dict(look="cam", mouth="smile")),
     "tremble": (p_tremble, dict(look="cam", mouth="o", sweat=True)),
+    "jump": (p_jump, dict(look="fwd", mouth="o")),
+    "breathe": (p_breathe, dict(look="cam", mouth="smile")),
 }
-MOVING = {"run", "walk"}
+MOVING = {"run", "walk", "jump"}
 
 
 # ------------------------------------------------------------------- runner
@@ -312,6 +328,7 @@ class Runner:
             P = dict(POSES[kind][1])
             if len(item) > 2:
                 P.update(item[2])
+            P["_dur"] = dur
             self.segs.append((t, dur, kind, P))
             t += dur
 
@@ -460,6 +477,9 @@ def draw_stick(ctx, runner, fr, sx, ground, t):
 
     if runner.accessory == "cape":
         draw_cape(ctx, G, fr, t)
+    if runner.accessory == "sack" and not (runner.lose_acc_at is not None and t >= runner.lose_acc_at):
+        sx_, sy_ = G["sh"]
+        draw_sack(ctx, sx_ - 38, sy_ + 18, P["lean"] + P["rot"], t)
 
     def limb(pts, c, w):
         ctx.move_to(*pts[0])
@@ -506,7 +526,40 @@ def draw_stick(ctx, runner, fr, sx, ground, t):
             draw_drop(ctx, hx - 30 - i * 12, hy - 12 + ph * 40, 1 - ph)
     if attrs.get("angry"):
         draw_anger(ctx, hx + 24, hy - 30, t)
+    if attrs.get("sleep"):
+        for i in range(3):
+            ph = (t * 0.6 + i / 3) % 1
+            text(ctx, "z" if i % 2 else "Z", hx + 20 + ph * 50 + math.sin(ph * 6) * 8, hy - 30 - ph * 90,
+                 22 + 14 * ph, (FG[0], FG[1], FG[2], 1 - ph) if STYLE == "cuaderno" else (1, 1, 1, 1 - ph))
+    if runner.accessory == "thoughts":
+        for i in range(3):
+            a = t * 1.8 + i * 2.09
+            c = (FG[0], FG[1], FG[2], 0.85)
+            text(ctx, "¿y si...?", hx + math.cos(a) * 85, hy - 20 + math.sin(a) * 45, 26, c)
     return G
+
+
+def draw_sack(ctx, x, y, ang, t):
+    ctx.save()
+    ctx.translate(x, y)
+    ctx.rotate(ang * 0.6 + math.sin(t * 9) * 0.04)
+    ctx.move_to(-6, -52)
+    ctx.curve_to(-46, -50, -52, 30, -10, 40)
+    ctx.curve_to(30, 46, 40, -20, 10, -50)
+    ctx.close_path()
+    ctx.set_line_width(5)
+    rgba(ctx, PENCIL if STYLE == "cuaderno" else INK)
+    ctx.stroke_preserve()
+    rgba(ctx, hexc("#9c6b3f"))
+    ctx.fill()
+    ctx.set_line_width(4)
+    rgba(ctx, hexc("#5d3b1e"))
+    ctx.move_to(-10, -50)
+    ctx.line_to(14, -56)
+    ctx.stroke()
+    ctx.rotate(-0.15)
+    text(ctx, "PASADO", -6, 4, 15, (1, 0.95, 0.85, 1))
+    ctx.restore()
 
 
 def draw_face(ctx, hx, hy, ang, attrs, t):
@@ -1126,6 +1179,12 @@ class Race:
                 cy = ground - 8
                 ang = 0.25
             draw_crown(ctx, PX0 + cx - cam, cy, ang, 0.9)
+        if r.lose_acc_at is not None and t >= r.lose_acc_at and r.accessory == "sack":
+            lf = int(r.lose_acc_at * FPS)
+            dt_ = min(t - r.lose_acc_at, 0.35)
+            cy = ground - 175 + 0.5 * 2600 * dt_ * dt_
+            cy = min(cy, ground - 42)
+            draw_sack(ctx, PX0 + r.frames[lf]["x"] - 60 - cam, cy, 1.3 * min(1, dt_ / 0.35), t * 0)
         G = draw_stick(ctx, r, fr, rx, ground, t)
         # etiqueta + energía
         tag_y = ground - 335

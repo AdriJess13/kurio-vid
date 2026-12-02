@@ -32,6 +32,14 @@ VOCES = {
     "AUTOESTIMA": "Wi5NZQRxyOb3Jx4r0hrI",  # Gala - fresca
     "PRISA": "tJNYzithcM5IvpNI2MIK",  # Hank - acelerado
     "PACIENCIA": "EGuq18jUC3ilTnuBn2wj",  # Ezequiel - sabio
+    "PEREZA": "D7I2HwFziMijSEmGmxxN",  # Damián - ronco
+    "CONSTANCIA": "XcWPJPVzbTFL09D9rQkl",  # Marco - sólido
+    "RENCOR": "5IDdqnXnlsZ1FCxoOFYg",  # Jesús - firme y grave
+    "PERDÓN": "FM3ChNOHGKKULNhmx5m2",  # Lola Jaén - serena
+    "COMODIDAD": "851ejYcv2BoNPjrkw93G",  # Tony - espontáneo
+    "CRECIMIENTO": "RwzBDEn5f6FIgpAjH9YN",  # Gabriel Blanco - enérgico
+    "ANSIEDAD": "7QQzpAyzlKTVrRzQJmTE",  # Dani - acelerado
+    "CALMA": "gD1IexrzCvsXPHUuT0s3",  # Sara Martín - reflexiva
 }
 SETTINGS_NARRADOR = dict(stability=0.5, similarity_boost=0.8, style=0.25, use_speaker_boost=True, speed=1.1)
 SETTINGS_PERSONAJE = dict(stability=0.35, similarity_boost=0.8, style=0.55, use_speaker_boost=True, speed=1.1)
