@@ -15,6 +15,7 @@ import sys
 import wave
 from multiprocessing import Pool
 
+import cv2
 import numpy as np
 from PIL import Image, ImageDraw, ImageEnhance, ImageFilter, ImageFont
 
@@ -172,6 +173,14 @@ class KB:
         self.src = img.resize((W, H), Image.LANCZOS) if img.size != (W, H) else img
         self.z0, self.z1, self.c0, self.c1 = z0, z1, c0, c1 or c0
 
+    def box(self, u):
+        e = u * u * (3 - 2 * u)
+        z = self.z0 + (self.z1 - self.z0) * e
+        cx = self.c0[0] + (self.c1[0] - self.c0[0]) * e
+        cy = self.c0[1] + (self.c1[1] - self.c0[1]) * e
+        w, h = W / z, H / z
+        return min(max(cx * W - w / 2, 0), W - w), min(max(cy * H - h / 2, 0), H - h), w, h
+
     def __call__(self, u, punch=0.0):
         e = u * u * (3 - 2 * u)
         z = self.z0 + (self.z1 - self.z0) * e + punch
@@ -183,11 +192,15 @@ class KB:
         return self.src.resize((W, H), Image.BILINEAR, box=(x0, y0, x0 + w, y0 + h))
 
 
-class Shots:
-    """Varios planos dentro de una misma ilustración (corte seco entre ellos, como un montaje)."""
+AMPL = {"07": 0.45, "08": 0.8, "09": 1.0}  # cuánto se mueve el personaje en cada ilustración
 
-    def __init__(self, img, n, specs):
-        src = img.resize((W, H), Image.LANCZOS)
+
+class Shots:
+    """Varios planos dentro de una ilustración. Si existe capas/NN_pj.png el personaje va en una capa
+    aparte que se anima (respira, se balancea, gira en perspectiva, salta) con paralaje: efecto 2.5D."""
+
+    def __init__(self, name, n, specs):
+        src = load(f"{name}.png").resize((W, H), Image.LANCZOS)
         self.t0 = STARTS[n - 1]
         self.shots = []
         for cue, z0, z1, c0, *c1 in specs:
@@ -195,12 +208,69 @@ class Shots:
             self.shots.append((ts, KB(src, z0, z1, c0, c1[0] if c1 else None)))
         self.ends = [x[0] for x in self.shots[1:]] + [ENDS[n - 1] - self.t0]
         self.cuts = [self.t0 + x[0] for x in self.shots[1:]]
+        self.bounces = []
+        self.amp = AMPL.get(name, 1.0)
+        self.rig = os.path.exists(f"capas/{name}_pj.png")
+        if self.rig:
+            bg = cv2.cvtColor(cv2.imread(f"capas/{name}_fondo.png"), cv2.COLOR_BGR2RGB)
+            self.bg = cv2.GaussianBlur(cv2.resize(bg, (W, H), interpolation=cv2.INTER_AREA), (0, 0), 1.6)
+            pj = cv2.cvtColor(cv2.imread(f"capas/{name}_pj.png", cv2.IMREAD_UNCHANGED), cv2.COLOR_BGRA2RGBA)
+            self.pj = cv2.resize(pj, (W, H), interpolation=cv2.INTER_AREA)
+            ys, xs = np.nonzero(self.pj[..., 3] > 128)
+            self.bb = (xs.min(), ys.min(), xs.max(), ys.max())
 
-    def __call__(self, t, u):
+    def shot(self, t):
         for (ts, kb), te in zip(reversed(self.shots), reversed(self.ends)):
             if t >= ts:
-                return kb(min(1, (t - ts) / max(0.5, te - ts))).convert("RGBA")
-        return self.shots[0][1](0).convert("RGBA")
+                return kb, min(1, (t - ts) / max(0.5, te - ts)), ts
+        return self.shots[0][1], 0.0, 0.0
+
+    def anim(self, t):
+        """Homografía del personaje en coordenadas de la ilustración."""
+        x0, y0, x1, y1 = self.bb
+        A = self.amp
+        px, py = (x0 + x1) / 2, y1  # pivote: los pies
+        hgt = y1 - y0
+        jump, sq = 0.0, 0.0
+        for tb in self.bounces:
+            q = t - tb
+            if 0 <= q < 0.36:
+                jump = max(jump, math.sin(math.pi * q / 0.36) * 0.07 * hgt)
+                sq = -0.05 * math.sin(math.pi * q / 0.36)  # se estira en el aire
+            elif 0.36 <= q < 0.8:
+                sq = 0.09 * math.exp(-(q - 0.36) * 9) * math.cos((q - 0.36) * 25)  # aplasta al caer
+        breath = 0.018 * math.sin(t * 2.6)
+        sy = 1 + (breath - sq) * A
+        sx = 1 + (-0.5 * breath + sq) * A
+        rot = math.radians(2.2 * A * math.sin(t * 1.25) + 1.2 * A * math.sin(t * 0.55 + 1))
+        turn = 0.07 * A * math.sin(t * 0.8 + 0.5)  # giro en Y (perspectiva)
+        cx = (x0 + x1) / 2
+        src = np.float32([[x0, y0], [x1, y0], [x1, y1], [x0, y1]])
+        hw = (x1 - x0) / 2 * (1 - abs(turn) * 0.6)
+        lk, rk = 1 + turn, 1 - turn
+        dst = np.float32([[cx - hw, y1 - hgt * lk], [cx + hw, y1 - hgt * rk], [cx + hw, y1], [cx - hw, y1]])
+        P = cv2.getPerspectiveTransform(src, dst)
+        c, s_ = math.cos(rot), math.sin(rot)
+        T = np.array([[sx * c, -sy * s_, 0], [sx * s_, sy * c, 0], [0, 0, 1]])
+        M = np.array([[1, 0, px], [0, 1, py - jump * A], [0, 0, 1]]) @ T @ np.array([[1, 0, -px], [0, 1, -py], [0, 0, 1]])
+        return M @ P
+
+    def __call__(self, t, u):
+        kb, uu, ts = self.shot(t)
+        if not self.rig:
+            return kb(uu).convert("RGBA")
+        bx, by, bw, bh = kb.box(uu)
+        k = W / bw
+        cam = np.array([[k, 0, -bx * k], [0, k, -by * k], [0, 0, 1]])
+        # paralaje: el personaje (más cerca) se desplaza más que el fondo durante el plano
+        lt = t - ts
+        par = np.array([[1, 0, 26 * math.sin(lt * 0.9) + 40 * (uu - 0.5)],
+                        [0, 1, 10 * math.sin(lt * 1.3)], [0, 0, 1]])
+        bgc = cv2.warpAffine(self.bg, cam[:2], (W, H), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_REFLECT)
+        fg = cv2.warpPerspective(self.pj, par @ cam @ self.anim(t), (W, H), flags=cv2.INTER_LINEAR)
+        a = fg[..., 3:4].astype(np.float32) / 255
+        out = (bgc.astype(np.float32) * (1 - a) + fg[..., :3].astype(np.float32) * a).astype(np.uint8)
+        return Image.fromarray(out).convert("RGBA")
 
 
 # ----------------------------------------------------------------- escenas especiales
@@ -423,12 +493,11 @@ def scene_machine():
 
 
 def scene_wake():
-    base = load("01.png").resize((W, H), Image.LANCZOS)
-    warm = Image.blend(base, Image.new("RGB", (W, H), (255, 170, 90)), 0.12)
-    kb = KB(warm, 1.15, 1.0, (0.35, 0.4))
+    sh = Shots("01", 16, [(None, 1.35, 1.0, (.42, .32), (.45, .45))])
+    sh.bounces = [0.4, wt(16, "curiosidad") - STARTS[15]]
 
     def f(t, u):
-        fr = kb(u).convert("RGBA")
+        fr = sh(t, u)
         q = min(1, t / 3.0)
         e = 1 - (1 - q) ** 2
         x = W + 100 - (W + 100 - 820) * e + 60 * math.sin(t * 2.3)
@@ -506,6 +575,8 @@ def build_scenes():
     S = []
 
     def sc(n, base, pops=(), shakes=(), day=None):
+        if hasattr(base, "bounces"):
+            base.bounces = [p[0] - STARTS[n - 1] for p in pops][::2] + [x - STARTS[n - 1] for x in shakes]
         S.append(dict(n=n, t0=STARTS[n - 1], t1=ENDS[n - 1], base=base, pops=list(pops), shakes=list(shakes), day=day,
                       cuts=getattr(base, "cuts", [])))
 
@@ -513,39 +584,39 @@ def build_scenes():
         return wt(n, word, nth) + d
 
     L = lambda s, k="ok", strike=False: label_sprite(s, k, 72, strike)  # noqa: E731
-    sc(1, Shots(load("01.png"), 1, [(None, 1.0, 1.1, (.5, .5)), ("Sin", 1.55, 1.65, (.42, .33), (.4, .3)), ("Pero", 1.15, 1.05, (.45, .4)), ("infinito", 1.6, 1.35, (.42, .2), (.42, .28))]), pops=[
+    sc(1, Shots("01", 1, [(None, 1.0, 1.1, (.5, .5)), ("Sin", 1.55, 1.65, (.42, .33), (.4, .3)), ("Pero", 1.15, 1.05, (.45, .4)), ("infinito", 1.6, 1.35, (.42, .2), (.42, .28))]), pops=[
         (at(1, "Sin"), at(1, "Pero"), L("SIN COMIDA", "no"), (1260, 330)),
         (at(1, "sin móvil"), at(1, "Pero"), L("SIN MÓVIL", "no"), (1260, 450)),
         (at(1, "sin nadie"), at(1, "Pero"), L("SIN NADIE", "no"), (1260, 570)),
         (at(1, "infinito"), None, iq_sprite(), (980, 360))], shakes=[at(1, "infinito")])
-    sc(2, Shots(load("02.png"), 2, [(None, 1.0, 1.1, (.5, .5)), ("Tú miras", 1.6, 1.7, (.3, .28)), ("latitud", 1.35, 1.25, (.72, .35), (.62, .4))]), pops=[
+    sc(2, Shots("02", 2, [(None, 1.0, 1.1, (.5, .5)), ("Tú miras", 1.6, 1.7, (.3, .28)), ("latitud", 1.35, 1.25, (.72, .35), (.62, .4))]), pops=[
         (at(2, "latitud"), None, L("LATITUD"), (1150, 560)),
         (at(2, "longitud"), None, L("LONGITUD"), (1150, 680)),
         (at(2, "hora"), None, L("HORA EXACTA"), (1150, 800))])
-    sc(3, Shots(load("03.png"), 3, [(None, 1.4, 1.5, (.3, .25)), ("Pasa", 1.7, 1.8, (.53, .33)), ("Calculas", 1.2, 1.3, (.45, .35)), ("atrapas", 1.5, 1.35, (.42, .25))]), pops=[
+    sc(3, Shots("03", 3, [(None, 1.4, 1.5, (.3, .25)), ("Pasa", 1.7, 1.8, (.53, .33)), ("Calculas", 1.2, 1.3, (.45, .35)), ("atrapas", 1.5, 1.35, (.42, .25))]), pops=[
         (at(3, "velocidad"), at(3, "y lo"), L("VELOCIDAD"), (80, 520)),
         (at(3, "trayectoria"), at(3, "y lo"), L("TRAYECTORIA"), (80, 640)),
         (at(3, "estado"), at(3, "y lo"), L("ESTADO DE ÁNIMO"), (80, 760)),
         (at(3, "atrapas"), None, text_sprite("¡ZAS!", 200), (1180, 560))], shakes=[at(3, "atrapas")])
-    sc(4, Shots(load("04.png"), 4, [(None, 1.55, 1.6, (.28, .3)), ("Con hojas", 1.1, 1.2, (.6, .5), (.45, .5)), ("grifo", 1.7, 1.55, (.5, .42))]), pops=[
+    sc(4, Shots("04", 4, [(None, 1.55, 1.6, (.28, .3)), ("Con hojas", 1.1, 1.2, (.6, .5), (.45, .5)), ("grifo", 1.7, 1.55, (.5, .42))]), pops=[
         (at(4, "grifo", d=-0.3), None, text_sprite("MÁS QUE UN GRIFO", 110), (820, 80))])
-    sc(5, Shots(load("05.png"), 5, [(None, 1.5, 1.6, (.27, .3)), ("Fundes", 1.6, 1.7, (.55, .22)), ("dos segundos", 1.3, 1.0, (.8, .6), (.5, .5))]), pops=[
+    sc(5, Shots("05", 5, [(None, 1.5, 1.6, (.27, .3)), ("Fundes", 1.6, 1.7, (.55, .22)), ("dos segundos", 1.3, 1.0, (.8, .6), (.5, .5))]), pops=[
         (at(5, "aficionado"), at(5, "Fundes"), L("FROTAR PALITOS", "no", True), (980, 120)),
         (at(5, "dos segundos"), None, text_sprite("2 SEGUNDOS", 150), (980, 110))],
         shakes=[at(5, "dos segundos")])
-    sc(6, Shots(load("06.png"), 6, [(None, 1.0, 1.1, (.5, .5)), ("ventilación", 1.6, 1.7, (.45, .42)), ("todavía", 1.3, 1.2, (.5, .5))]), pops=[
+    sc(6, Shots("06", 6, [(None, 1.0, 1.1, (.5, .5)), ("ventilación", 1.6, 1.7, (.45, .42)), ("todavía", 1.3, 1.2, (.5, .5))]), pops=[
         (at(6, "ventilación"), None, L("VENTILACIÓN"), (60, 120)),
         (at(6, "persianas"), None, L("PERSIANAS"), (60, 240)),
         (at(6, "wifi"), None, L("WIFI"), (60, 360)),
         (at(6, "todavía"), None, L("WIFI", "no", True), (60, 360))], day="DÍA 1")
-    sc(7, Shots(load("07.png"), 7, [(None, 1.5, 1.6, (.28, .3)), ("unes", 1.6, 1.7, (.3, .75)), ("batería", 1.15, 1.2, (.4, .5)), ("radio", 1.6, 1.7, (.85, .55))]), pops=[
+    sc(7, Shots("07", 7, [(None, 1.5, 1.6, (.28, .3)), ("unes", 1.6, 1.7, (.3, .75)), ("batería", 1.15, 1.2, (.4, .5)), ("radio", 1.6, 1.7, (.85, .55))]), pops=[
         (at(7, "batería"), None, text_sprite("BATERÍA DE COCOS", 100), (1100, 60)),
         (at(7, "radio"), None, text_sprite("+ RADIO", 130, fill=WHITE), (1350, 250))], day="DÍA 2")
-    sc(8, Shots(load("08.png"), 8, [(None, 1.0, 1.08, (.5, .5)), ("barco", 1.75, 1.85, (.78, .33)), ("piensas", 1.6, 1.7, (.27, .3)), ("atascos", 1.1, 1.15, (.45, .45))]), pops=[
+    sc(8, Shots("08", 8, [(None, 1.0, 1.08, (.5, .5)), ("barco", 1.75, 1.85, (.78, .33)), ("piensas", 1.6, 1.7, (.27, .3)), ("atascos", 1.1, 1.15, (.45, .45))]), pops=[
         (at(8, "atascos"), None, L("ATASCOS", "no", True), (1180, 120)),
         (at(8, "facturas"), None, L("FACTURAS", "no", True), (1180, 240)),
         (at(8, "reuniones"), None, L("REUNIONES", "no", True), (1180, 360))])
-    sc(9, Shots(load("09.png"), 9, [(None, 1.0, 1.1, (.5, .4)), ("aburres", 1.7, 1.8, (.45, .25)), ("palo", 1.5, 1.35, (.47, .38), (.47, .45)), ("millón", 1.1, 1.0, (.5, .5))]), pops=[
+    sc(9, Shots("09", 9, [(None, 1.0, 1.1, (.5, .4)), ("aburres", 1.7, 1.8, (.45, .25)), ("palo", 1.5, 1.35, (.47, .38), (.47, .45)), ("millón", 1.1, 1.0, (.5, .5))]), pops=[
         (at(9, "millón"), None, text_sprite("$1.000.000 C/U", 130), (520, 70))], day="DÍA 3")
     sc(10, scene_wave(), pops=[
         (at(10, "Millones"), at(10, "Te da"), text_sprite("-$$$$$$$", 190, fill=RED), (600, 110)),
