@@ -259,6 +259,86 @@ def draw_icon(ctx, name, cx, cy, s, t, bg=(1, 1, 1, 1)):
         ctx.curve_to(-s * 1.4, -s * 0.2, -s * 0.6, -s * 1.2, 0, -s * 0.45)
         ctx.curve_to(s * 0.6, -s * 1.2, s * 1.4, -s * 0.2, 0, s * 0.8)
         _fs(ctx, hexc("#ff5a7a"))
+    elif name == "fire":
+        fl = math.sin(t * 9) * 0.08
+        for k, (col, sc) in enumerate((("#ff5a3d", 1.0), ("#ff9a3d", 0.72), ("#ffe066", 0.42))):
+            w = s * 0.75 * sc
+            top = -s * (1.05 + fl * (k + 1)) * sc
+            ctx.move_to(0, s * 0.55)
+            ctx.curve_to(-w * 1.3, s * 0.4, -w * 0.9, -s * 0.2 * sc, -w * 0.15, top * 0.55)
+            ctx.curve_to(-w * 0.1, top * 0.8, w * 0.2 + fl * s, top, w * 0.1 + fl * s, top)
+            ctx.curve_to(w * 0.9, -s * 0.2 * sc, w * 1.3, s * 0.4, 0, s * 0.55)
+            ctx.close_path()
+            _fs(ctx, hexc(col), 4 if k == 0 else 3)
+        for a in (-0.35, 0.35):
+            ctx.save()
+            ctx.translate(0, s * 0.75)
+            ctx.rotate(a)
+            rrect(ctx, -s * 0.85, -s * 0.12, s * 1.7, s * 0.24, 8)
+            _fs(ctx, hexc("#9b6a3c"), 4)
+            ctx.restore()
+    elif name == "battery":
+        for k in range(3):
+            cx = -s * 0.85 + k * s * 0.85
+            ctx.arc(cx, 0, s * 0.38, 0, math.pi)
+            ctx.close_path()
+            _fs(ctx, hexc("#8a5a33"))
+            ctx.save()
+            ctx.scale(1, 0.32)
+            ctx.arc(cx, 0, s * 0.38, 0, 2 * math.pi)
+            ctx.restore()
+            _fs(ctx, hexc("#f4efe2"), 3)
+        _pen(ctx, 5)
+        rgba(ctx, hexc("#d9822b"))
+        ctx.move_to(-s * 0.85, -s * 0.05)
+        ctx.curve_to(-s * 0.6, -s * 0.7, -s * 0.25, -s * 0.7, 0, -s * 0.05)
+        ctx.move_to(0, -s * 0.05)
+        ctx.curve_to(s * 0.25, -s * 0.7, s * 0.6, -s * 0.7, s * 0.85, -s * 0.05)
+        ctx.stroke()
+        on = 0.5 + 0.5 * math.sin(t * 8)
+        ctx.move_to(s * 0.15, -s * 1.25)
+        ctx.line_to(-s * 0.12, -s * 0.85)
+        ctx.line_to(s * 0.08, -s * 0.85)
+        ctx.line_to(-s * 0.15, -s * 0.45)
+        ctx.line_to(s * 0.25, -s * 0.95)
+        ctx.line_to(s * 0.03, -s * 0.95)
+        ctx.close_path()
+        _fs(ctx, (1, 0.85, 0.2, 0.6 + 0.4 * on), 3)
+    elif name == "island":
+        for k, col in enumerate(("#9fd3ff", "#6fb7ff")):
+            y = s * 0.35 + k * s * 0.3
+            ctx.move_to(-s * 1.3, y + s * 0.4)
+            for q in range(27):
+                x = -s * 1.3 + q * s * 0.1
+                ctx.line_to(x, y + math.sin(q * 0.6 + t * 3 + k) * s * 0.07)
+            ctx.line_to(s * 1.3, y + s * 0.4)
+            ctx.close_path()
+            _fs(ctx, hexc(col), 3)
+        ctx.save()
+        ctx.scale(1, 0.38)
+        ctx.arc(0, s * 1.0, s * 0.85, math.pi, 2 * math.pi)
+        ctx.restore()
+        ctx.close_path()
+        _fs(ctx, hexc("#f2d28b"), 4)
+        sw = math.sin(t * 2.5) * 0.06
+        _pen(ctx, 9)
+        rgba(ctx, hexc("#9b6a3c"))
+        ctx.move_to(-s * 0.1, s * 0.3)
+        ctx.curve_to(-s * 0.05, -s * 0.2, s * 0.15, -s * 0.55, s * 0.12 + sw * s, -s * 0.8)
+        ctx.stroke()
+        for a in (-2.6, -1.9, -1.2, -0.5, 0.2):
+            a += sw
+            tx, ty = s * 0.12 + sw * s, -s * 0.8
+            ctx.move_to(tx, ty)
+            ctx.curve_to(tx + math.cos(a) * s * 0.4, ty + math.sin(a) * s * 0.4 - s * 0.15,
+                         tx + math.cos(a) * s * 0.7, ty + math.sin(a) * s * 0.7,
+                         tx + math.cos(a) * s * 0.85, ty + math.sin(a) * s * 0.85 + s * 0.2)
+            ctx.curve_to(tx + math.cos(a) * s * 0.5, ty + math.sin(a) * s * 0.5 + s * 0.05,
+                         tx + math.cos(a) * s * 0.3, ty + math.sin(a) * s * 0.3,
+                         tx, ty)
+            _fs(ctx, hexc("#4fbf6a"), 3)
+        ctx.arc(-s * 0.85, -s * 0.85, s * 0.22, 0, 2 * math.pi)
+        _fs(ctx, hexc("#ffd23f"), 3)
     ctx.restore()
 
 

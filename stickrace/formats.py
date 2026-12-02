@@ -267,6 +267,54 @@ def zeigarnik():
         ])
 
 
+def isla_iq():
+    return Story(
+        "21_que_pasaria_iq_infinito_isla", "¿QUÉ PASARÍA SI...?",
+        "¿Qué pasaría si tuvieras un IQ infinito en una isla desierta?",
+        series_color="#7a5cff", narrator=ENZO, scenes=[
+            dict(say="¿Qué pasaría si tuvieras un coeficiente intelectual infinito... en una isla desierta?",
+                 line="¿Dónde estoy? ...Vale, ya lo sé.", pose="point",
+                 card=dict(icon="island", big="¿IQ infinito?", color="#7a5cff")),
+            dict(say="En un segundo sabes exactamente dónde estás. Solo mirando el sol y las olas.",
+                 pose="stand",
+                 card=dict(icon="earth", big="1 segundo", small="Tu posición exacta, mirando el sol",
+                           color="#3f8fe0")),
+            dict(say="No pruebas frutas al azar: sabes cuáles se pueden comer solo por su forma y su color.",
+                 line="Esta sí. Esta, ni loco.", pose="point",
+                 card=dict(icon="eye", big="Sin probar", small="Sabes cuáles son comestibles", color="#38b27a")),
+            dict(say="Primer día: fuego, agua potable y un refugio perfecto.",
+                 pose=("run", {"speed": 380}),
+                 card=dict(icon="fire", big="Día 1", small="Fuego, agua y refugio", color="#ff8a3d")),
+            dict(say="Segundo día: con cocos, cobre y agua salada fabricas una batería. Y luego, una radio.",
+                 line="¡Bip, bip! Funciona.", pose="brag",
+                 card=dict(k="d2", icon="battery", big="Día 2", small="Batería de cocos y una radio",
+                           color="#e0a800")),
+            dict(say="Pero no pides ayuda.", pose=("sit", {"mouth": "flat"}),
+                 card=dict(k="d2", icon="battery", big="Día 2", small="...pero no pides ayuda", color="#e0a800")),
+            dict(say="Tercer día: resuelves en la arena todos los problemas de las matemáticas. Y la marea los borra.",
+                 line="¡Eh! ¡Mis ecuaciones!", pose="tremble",
+                 card=dict(icon="wave", big="Día 3", small="Todas las mates, borradas por la marea",
+                           color="#3f8fe0")),
+            dict(say="Séptimo día: entiendes el universo entero. Cada átomo. Cada estrella.",
+                 pose="breathe", dark=True,
+                 card=dict(icon="brain", big="Día 7", small="Lo entiendes TODO", color="#b07cff")),
+            dict(say="Y te das cuenta de algo inquietante: si lo sabes todo, nada puede sorprenderte.",
+                 line="...¿Y ahora qué?", pose="sulk", dark=True,
+                 card=dict(k="isla", icon="question", big="Nada nuevo", small="Ya no queda nada por descubrir",
+                           color="#7a7a8c")),
+            dict(say="Y esa... es la verdadera isla.", pose=("sit", {"mouth": "frown"}), dark=True,
+                 card=dict(k="isla", icon="island", big="La verdadera isla", small="Saberlo todo te deja solo",
+                           color="#7a7a8c")),
+            dict(say="Así que haces lo más inteligente que existe: lo olvidas todo. Solo para volver a sentir curiosidad.",
+                 line="¡Oh! ¿Y eso qué es?", pose="jump",
+                 card=dict(icon="bulb", big="Olvidarlo todo", small="para volver a sentir curiosidad",
+                           color="#e0a800")),
+            dict(say="¿Y tú? ¿Qué harías con un cerebro infinito? Dímelo en comentarios.",
+                 pose="celebrate", hold=1.6,
+                 card=dict(icon="question", big="¿Y tú?", small="Dímelo en comentarios")),
+        ])
+
+
 FORMATS = {
     "suenyo": suenyo,
     "luna": luna,
@@ -276,4 +324,5 @@ FORMATS = {
     "girar": tierra_parada,
     "test2": test2,
     "zeigarnik": zeigarnik,
+    "isla": isla_iq,
 }
