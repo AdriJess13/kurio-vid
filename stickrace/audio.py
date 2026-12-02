@@ -174,7 +174,22 @@ def sfx_powerup():
     return np.sign(np.sin(2 * np.pi * np.cumsum(f) / SR)) * np.exp(-t * 3) * 0.12
 
 
+def sfx_tick():
+    t = _t(0.05)
+    return np.sin(2 * np.pi * 1800 * t) * np.exp(-t * 90) * 0.5
+
+
+def sfx_correct():
+    parts = []
+    for n, d in ((76, 0.1), (83, 0.35)):
+        t = _t(d)
+        parts.append(np.sin(2 * np.pi * mfreq(n) * t) * np.exp(-t * 6) * 0.35)
+    return np.concatenate(parts)
+
+
 SFX = {
+    "tick": sfx_tick,
+    "correct": sfx_correct,
     "beep": lambda: sfx_beep(False),
     "go": lambda: sfx_beep(True),
     "pop": sfx_pop,

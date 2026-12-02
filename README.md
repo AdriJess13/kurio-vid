@@ -62,3 +62,22 @@ segmentos `(acción, duración, {opciones})`:
   `thoughts` ("¿y si...?" girando). Atributo `sleep` para Zzz.
 - Obstáculos: `hurdle`, `wall`, `rock`, `sofa`, `sign`, `crowd` (grada que critica), colocados con `at=(corredor, segundo, dx)`
   para que coincidan con el momento del tropiezo.
+
+
+## Formatos nuevos (con KURIO, la mascota)
+
+Un solo escenario: KURIO actúa lo que cuenta el narrador, con tarjetas dibujadas encima
+(icono + dato, barras o test con opciones) y subtítulos sincronizados en trozos cortos.
+Motor en `stickrace/story.py`, guiones en `stickrace/formats.py`. Salida en `output/formatos/`.
+
+| Clave | Formato | Vídeo |
+|---|---|---|
+| `suenyo` | Curiosidades | ¿Qué le pasa a tu cuerpo si no duermes? |
+| `luna` | ¿Qué pasaría si...? | ¿Qué pasaría si la Luna desapareciera? |
+| `test` | Test con cuenta atrás | 3 preguntas que casi todo el mundo falla |
+| `dunning` | Psicología | El efecto Dunning-Kruger |
+
+```bash
+python render.py suenyo luna test dunning
+python render.py --report test   # tiempos de cada frase
+```

@@ -80,6 +80,12 @@ def load(path):
     return x
 
 
+def speak_id(voice_id, text, narrator=True):
+    """Como speak, pero con un id de voz concreto."""
+    x = load(tts(voice_id, text, SETTINGS_NARRADOR if narrator else SETTINGS_PERSONAJE))
+    return x, len(x) / SR
+
+
 def speak(who, text):
     """who: nombre del personaje o 'narrador'. Devuelve (array, duración)."""
     if who == "narrador":
