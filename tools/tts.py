@@ -1,0 +1,141 @@
+"""Generate the voiceover for a video with ElevenLabs and build its timeline.
+
+Usage: python3 tools/tts.py videos/<slug>
+
+Writes into videos/<slug>/build/:
+  seg_XX.mp3        one take per segment (cached: delete to regenerate)
+  voice.wav         all segments joined with short pauses
+  timeline.json     segment + word timings and a per-frame loudness envelope
+The ElevenLabs key is injected by the session proxy; the header value is a dummy.
+"""
+import base64, json, os, re, subprocess, sys, urllib.request
+
+FPS = 30
+GAP = 0.18      # pause between segments (s)
+LEAD_IN = 0.15  # silence before the first word (s)
+
+vdir = sys.argv[1]
+cfg = json.load(open(os.path.join(vdir, "script.json")))
+bdir = os.path.join(vdir, "build")
+os.makedirs(bdir, exist_ok=True)
+
+
+def tts(text, out_mp3, out_json):
+    if os.path.exists(out_mp3) and os.path.exists(out_json):
+        return json.load(open(out_json))
+    req = urllib.request.Request(
+        f"https://api.elevenlabs.io/v1/text-to-speech/{cfg['voice_id']}/with-timestamps",
+        data=json.dumps({
+            "text": text,
+            "model_id": cfg["model_id"],
+            "voice_settings": {"stability": 0.45, "similarity_boost": 0.8, "style": 0.25, "speed": 1.08},
+        }).encode(),
+        headers={"xi-api-key": "dummy", "Content-Type": "application/json"},
+    )
+    d = json.load(urllib.request.urlopen(req, timeout=120))
+    open(out_mp3, "wb").write(base64.b64decode(d["audio_base64"]))
+    json.dump(d["alignment"], open(out_json, "w"))
+    return d["alignment"]
+
+
+def duration(path):
+    return float(subprocess.check_output(
+        ["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", path]).strip())
+
+
+def words_from_alignment(al):
+    chars, st, en = al["characters"], al["character_start_times_seconds"], al["character_end_times_seconds"]
+    words, cur = [], None
+    for c, s, e in zip(chars, st, en):
+        if c.isspace():
+            if cur: words.append(cur); cur = None
+            continue
+        if cur is None:
+            cur = {"w": "", "s": s, "e": e}
+        cur["w"] += c
+        cur["e"] = e
+    if cur: words.append(cur)
+    return words
+
+
+MAX_PAUSE = 0.32  # longest pause kept inside a segment (s)
+
+
+def tighten(mp3, words):
+    """Cut long silences between words so the pace stays snappy."""
+    cuts = []  # (start, end) of audio to remove
+    for a, b in zip(words, words[1:]):
+        gap = b["s"] - a["e"]
+        if gap > MAX_PAUSE:
+            mid = a["e"] + 0.12
+            cuts.append((mid, mid + gap - MAX_PAUSE))
+    out = mp3.replace(".mp3", ".tight.wav")
+    if cuts:
+        keep, last = [], 0.0
+        for cs, ce in cuts:
+            keep.append((last, cs)); last = ce
+        keep.append((last, None))
+        expr = "+".join(f"between(t,{ks:.3f},{ke:.3f})" if ke else f"gte(t,{ks:.3f})" for ks, ke in keep)
+        subprocess.check_call(["ffmpeg", "-loglevel", "error", "-y", "-i", mp3, "-af",
+                               f"aselect='{expr}',asetpts=N/SR/TB", out])
+    else:
+        subprocess.check_call(["ffmpeg", "-loglevel", "error", "-y", "-i", mp3, out])
+    for w in words:
+        shift = sum(ce - cs for cs, ce in cuts if ce <= w["s"] + 1e-6)
+        w["s"] -= shift; w["e"] -= shift
+    return out, words
+
+
+def norm(s):
+    return re.sub(r"[^\wáéíóúñü+/]", "", s.lower())
+
+
+segments, parts, t = [], [], LEAD_IN
+for i, seg in enumerate(cfg["segments"]):
+    mp3 = os.path.join(bdir, f"seg_{i:02d}.mp3")
+    al = tts(seg["text"], mp3, os.path.join(bdir, f"seg_{i:02d}.align.json"))
+    words = words_from_alignment(al)
+    mp3, words = tighten(mp3, words)
+    d = duration(mp3)
+    # mark keyword words (keywords may be multi-word phrases)
+    kw = [[norm(x) for x in k.split()] for k in seg.get("keywords", [])]
+    nw = [norm(w["w"]) for w in words]
+    hot = set()
+    for k in kw:
+        for j in range(len(nw) - len(k) + 1):
+            if nw[j:j + len(k)] == k:
+                hot.update(range(j, j + len(k)))
+    for j, w in enumerate(words):
+        w["s"] += t; w["e"] += t; w["k"] = j in hot
+    speech_end = t + (words[-1]["e"] - t if words else d)
+    segments.append({**seg, "start": t, "end": t + d, "speech_end": speech_end, "words": words})
+    parts.append((mp3, t))
+    t += d + GAP
+
+total = t + 0.6
+
+# join: place each take at its start time over silence
+inputs, filters = [], []
+for k, (mp3, start) in enumerate(parts):
+    inputs += ["-i", mp3]
+    filters.append(f"[{k}:a]aresample=44100,adelay={int(start*1000)}|{int(start*1000)}[a{k}]")
+mix = "".join(f"[a{k}]" for k in range(len(parts)))
+filters.append(f"{mix}amix=inputs={len(parts)}:normalize=0,apad,atrim=0:{total:.3f}[out]")
+voice = os.path.join(bdir, "voice.wav")
+subprocess.check_call(["ffmpeg", "-loglevel", "error", "-y", *inputs, "-filter_complex", ";".join(filters),
+                       "-map", "[out]", "-ac", "1", "-ar", "44100", voice])
+
+# loudness envelope per frame (drives the character's mouth)
+raw = subprocess.check_output(["ffmpeg", "-loglevel", "error", "-i", voice, "-f", "s16le", "-ac", "1", "-ar", "12000", "-"])
+import array, math
+a = array.array("h", raw)
+step = 12000 // FPS
+env = []
+for f in range(int(total * FPS) + 1):
+    chunk = a[f * step:(f + 1) * step]
+    rms = math.sqrt(sum(x * x for x in chunk) / len(chunk)) / 32768 if chunk else 0
+    env.append(round(min(1.0, rms * 7), 3))
+
+json.dump({"fps": FPS, "duration": total, "title": cfg["title"], "handle": cfg["handle"],
+           "segments": segments, "env": env}, open(os.path.join(bdir, "timeline.json"), "w"), ensure_ascii=False)
+print(f"voice ready: {total:.1f}s, {len(segments)} segments")

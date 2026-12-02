@@ -1,0 +1,520 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<style>
+@font-face { font-family: Lucky; src: url(../assets/fonts/luckiest-guy-latin-400-normal.woff2) format("woff2"); }
+@font-face { font-family: Nun; font-weight: 900; src: url(../assets/fonts/nunito-latin-900-normal.woff2) format("woff2"); }
+@font-face { font-family: Nun; font-weight: 800; src: url(../assets/fonts/nunito-latin-800-normal.woff2) format("woff2"); }
+html, body { margin: 0; width: 1080px; height: 1920px; overflow: hidden; background: #0b1618; }
+svg { display: block; }
+</style>
+</head>
+<body>
+<svg id="stage" width="1080" height="1920" viewBox="0 0 1080 1920" xmlns="http://www.w3.org/2000/svg"></svg>
+<script>
+// ---------- helpers ----------
+const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
+const lerp = (a, b, t) => a + (b - a) * t;
+const easeOut = t => 1 - Math.pow(1 - clamp(t), 3);
+const easeInOut = t => { t = clamp(t); return t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; };
+// overshoot pop 0→1
+const pop = t => { t = clamp(t); if (t === 1) return 1; const c = 1.9; return 1 + (c + 1) * Math.pow(t - 1, 3) + c * Math.pow(t - 1, 2); };
+const esc = s => s.replace(/&/g, "&amp;").replace(/</g, "&lt;");
+// deterministic pseudo random
+const rnd = i => { const x = Math.sin(i * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
+
+const C = {
+  yellow: "#FFD23F", white: "#FFFFFF", ink: "#14181a", card: "#c8a46a", cardDark: "#8f6d3c",
+  red: "#e0443e", green: "#3fbf6a", blue: "#4c7bd9", skin: "#f3c49d", skinDark: "#d99f78",
+  hoodie: "#2fa57a", hoodieDark: "#1f7d5b", jeans: "#2b3a55", beer: "#f2b134", foam: "#fff6dc",
+};
+
+let TL = null;
+const T = {}; // per-frame globals
+
+// ---------- static layers ----------
+function background(t) {
+  let dust = "";
+  for (let i = 0; i < 38; i++) {
+    const x = rnd(i) * 1080, y0 = rnd(i + 99) * 1920;
+    const y = (y0 - t * (8 + rnd(i + 7) * 14)) % 1920; const yy = y < 0 ? y + 1920 : y;
+    const a = 0.15 + 0.35 * (0.5 + 0.5 * Math.sin(t * 1.3 + i));
+    dust += `<circle cx="${(x + Math.sin(t * .4 + i) * 12).toFixed(1)}" cy="${yy.toFixed(1)}" r="${(1.5 + rnd(i + 3) * 2.5).toFixed(1)}" fill="#fff" opacity="${a.toFixed(2)}"/>`;
+  }
+  return `
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="42%" r="75%">
+      <stop offset="0" stop-color="#2a4b50"/><stop offset=".55" stop-color="#16292d"/><stop offset="1" stop-color="#091214"/>
+    </radialGradient>
+    <linearGradient id="cone" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fff" stop-opacity=".16"/><stop offset="1" stop-color="#fff" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="floor" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2a2119"/><stop offset="1" stop-color="#0d0a08"/>
+    </linearGradient>
+    <radialGradient id="pool" cx="50%" cy="50%" r="50%">
+      <stop offset="0" stop-color="#fff2c6" stop-opacity=".22"/><stop offset="1" stop-color="#fff2c6" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="soft" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="14"/></filter>
+    <filter id="shadow" x="-20%" y="-20%" width="140%" height="160%"><feDropShadow dx="0" dy="10" stdDeviation="10" flood-color="#000" flood-opacity=".45"/></filter>
+    <pattern id="grain" width="6" height="6" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r=".9" fill="#7a5a2c" opacity=".35"/><circle cx="4" cy="4" r=".7" fill="#e6c48a" opacity=".3"/></pattern>
+  </defs>
+  <rect width="1080" height="1920" fill="url(#bg)"/>
+  <path d="M390 -40 L690 -40 L1040 1620 L40 1620 Z" fill="url(#cone)" filter="url(#soft)"/>
+  <rect x="0" y="1480" width="1080" height="440" fill="url(#floor)"/>
+  <path d="M0 1480 Q540 1440 1080 1480" stroke="#3a2e22" stroke-width="6" fill="none"/>
+  <ellipse cx="540" cy="1560" rx="470" ry="90" fill="url(#pool)"/>
+  ${dust}`;
+}
+
+function header() {
+  const [l1, l2] = TL.title;
+  return `<g font-family="Lucky" text-anchor="middle" paint-order="stroke" stroke="${C.ink}" stroke-width="16" stroke-linejoin="round">
+    <text x="540" y="150" font-size="84" fill="${C.yellow}">${esc(l1)}</text>
+    <text x="540" y="245" font-size="84" fill="${C.white}">${esc(l2)}</text>
+  </g>`;
+}
+
+// cardboard sign; *word* = highlighted
+function sign(text, k, y = 300) {
+  if (!text) return "";
+  const s = pop(k * 1.4);
+  const parts = text.split("*");
+  let tspans = parts.map((p, i) => `<tspan fill="${i % 2 ? C.yellow : C.white}">${esc(p)}</tspan>`).join("");
+  const len = text.replace(/\*/g, "").length;
+  const fs = len > 24 ? 58 : len > 18 ? 64 : 72;
+  const w = Math.min(980, Math.max(620, len * fs * 0.62 + 120));
+  return `<g transform="translate(540 ${y + 80}) rotate(-1.4) scale(${s.toFixed(3)})" filter="url(#shadow)">
+    <path d="M${-w / 2} -78 L${w / 2 - 14} -84 L${w / 2} 70 L${-w / 2 + 10} 80 Z" fill="${C.card}"/>
+    <path d="M${-w / 2} -78 L${w / 2 - 14} -84 L${w / 2} 70 L${-w / 2 + 10} 80 Z" fill="url(#grain)"/>
+    <path d="M${-w / 2} -78 L${w / 2 - 14} -84 L${w / 2} 70 L${-w / 2 + 10} 80 Z" fill="none" stroke="${C.cardDark}" stroke-width="6"/>
+    <text x="0" y="${fs * 0.36}" font-family="Lucky" font-size="${fs}" text-anchor="middle" paint-order="stroke" stroke="${C.ink}" stroke-width="12" stroke-linejoin="round">${tspans}</text>
+  </g>`;
+}
+
+// ---------- character (original "Kurio" guy) ----------
+function character(x, y, scale, t, talk, flip, look = 0) {
+  const bob = Math.sin(t * 2.2) * 6;
+  const blink = (t % 3.4) > 3.25 ? 0.12 : 1;
+  const mouthH = 6 + talk * 46;
+  const arm = Math.sin(t * 3.1) * 8 * (talk > 0.1 ? 1 : 0.2) - 10 * talk;
+  const px = 6 * look;
+  return `<g transform="translate(${x} ${y + bob}) scale(${flip ? -scale : scale} ${scale})" filter="url(#shadow)">
+    <!-- legs -->
+    <rect x="-70" y="250" width="62" height="250" rx="22" fill="${C.jeans}"/>
+    <rect x="10" y="250" width="62" height="250" rx="22" fill="${C.jeans}"/>
+    <ellipse cx="-42" cy="505" rx="52" ry="22" fill="#222"/><ellipse cx="44" cy="505" rx="52" ry="22" fill="#222"/>
+    <!-- back arm -->
+    <g transform="translate(95 40) rotate(${-8 + arm * 0.4})"><rect x="-26" y="0" width="52" height="210" rx="26" fill="${C.hoodieDark}"/><circle cx="0" cy="214" r="26" fill="${C.skin}"/></g>
+    <!-- body / hoodie -->
+    <path d="M-110 20 Q-120 -10 -80 -24 L80 -24 Q120 -10 110 20 L120 280 Q0 300 -120 280 Z" fill="${C.hoodie}"/>
+    <path d="M-60 -24 Q0 40 60 -24" fill="${C.hoodieDark}"/>
+    <path d="M-80 200 L80 200 L70 262 L-70 262 Z" fill="${C.hoodieDark}" opacity=".55"/>
+    <line x1="-22" y1="10" x2="-26" y2="110" stroke="#f4f4f4" stroke-width="7" stroke-linecap="round"/>
+    <line x1="22" y1="10" x2="26" y2="110" stroke="#f4f4f4" stroke-width="7" stroke-linecap="round"/>
+    <text x="0" y="175" font-family="Lucky" font-size="54" text-anchor="middle" fill="${C.yellow}" transform="${flip ? "scale(-1 1)" : ""}">K</text>
+    <!-- front arm (gestures) -->
+    <g transform="translate(-100 40) rotate(${12 + arm})"><rect x="-27" y="0" width="54" height="200" rx="27" fill="${C.hoodie}"/><circle cx="0" cy="206" r="28" fill="${C.skin}"/></g>
+    <!-- neck + head -->
+    <rect x="-28" y="-60" width="56" height="50" fill="${C.skinDark}"/>
+    <g transform="translate(0 -170)">
+      <ellipse cx="-118" cy="10" rx="26" ry="34" fill="${C.skinDark}"/><ellipse cx="118" cy="10" rx="26" ry="34" fill="${C.skinDark}"/>
+      <ellipse cx="0" cy="0" rx="120" ry="130" fill="${C.skin}"/>
+      <!-- hair -->
+      <path d="M-122 -10 Q-130 -120 -20 -138 Q90 -150 124 -40 Q110 -80 60 -86 Q70 -60 40 -70 Q20 -96 -10 -80 Q-40 -100 -70 -76 Q-100 -66 -122 -10 Z" fill="#3a2418"/>
+      <path d="M-10 -136 Q10 -178 46 -170 Q20 -160 14 -132 Z" fill="#3a2418"/>
+      <!-- brows -->
+      <path d="M-82 -48 Q-52 ${-64 - talk * 8} -22 -48" stroke="#3a2418" stroke-width="11" fill="none" stroke-linecap="round"/>
+      <path d="M22 -48 Q52 ${-64 - talk * 8} 82 -48" stroke="#3a2418" stroke-width="11" fill="none" stroke-linecap="round"/>
+      <!-- eyes -->
+      <g transform="translate(-52 -4) scale(1 ${blink})"><ellipse rx="30" ry="36" fill="#fff"/><circle cx="${px}" cy="4" r="14" fill="${C.ink}"/><circle cx="${px + 5}" cy="-2" r="5" fill="#fff"/></g>
+      <g transform="translate(52 -4) scale(1 ${blink})"><ellipse rx="30" ry="36" fill="#fff"/><circle cx="${px}" cy="4" r="14" fill="${C.ink}"/><circle cx="${px + 5}" cy="-2" r="5" fill="#fff"/></g>
+      <!-- glasses -->
+      <circle cx="-52" cy="-4" r="44" fill="none" stroke="${C.ink}" stroke-width="8"/>
+      <circle cx="52" cy="-4" r="44" fill="none" stroke="${C.ink}" stroke-width="8"/>
+      <line x1="-8" y1="-8" x2="8" y2="-8" stroke="${C.ink}" stroke-width="8"/>
+      <!-- nose, cheeks, mouth -->
+      <path d="M0 22 Q14 48 -4 54" stroke="${C.skinDark}" stroke-width="8" fill="none" stroke-linecap="round"/>
+      <ellipse cx="-80" cy="52" rx="20" ry="11" fill="#ef9a8a" opacity=".55"/><ellipse cx="80" cy="52" rx="20" ry="11" fill="#ef9a8a" opacity=".55"/>
+      <g transform="translate(0 82)">
+        <ellipse rx="${30 - talk * 6}" ry="${mouthH / 2}" fill="#5a1d1d"/>
+        <ellipse cy="${mouthH / 2 - 6}" rx="${16 - talk * 3}" ry="${Math.max(0, mouthH / 4)}" fill="#e0675f"/>
+      </g>
+    </g>
+  </g>`;
+}
+
+// ---------- props ----------
+function beerMug(x, y, s, fill = 1, t = 0) {
+  const h = 200 * clamp(fill);
+  let bub = "";
+  for (let i = 0; i < 6; i++) {
+    const by = 240 - ((t * 90 + i * 40) % Math.max(20, h));
+    bub += `<circle cx="${30 + rnd(i) * 100}" cy="${by}" r="${4 + rnd(i + 2) * 4}" fill="#fff" opacity=".55"/>`;
+  }
+  return `<g transform="translate(${x} ${y}) scale(${s})">
+    <path d="M150 70 Q220 70 220 140 Q220 210 150 210" stroke="#dfe9ef" stroke-width="26" fill="none"/>
+    <rect x="0" y="40" width="160" height="210" rx="14" fill="#cfe2ea" opacity=".35"/>
+    <rect x="8" y="${250 - h}" width="144" height="${h - 8}" rx="8" fill="${C.beer}"/>
+    ${fill > 0.05 ? bub : ""}
+    ${fill > 0.9 ? `<path d="M-6 52 Q10 10 50 26 Q80 -4 112 22 Q160 6 166 52 Z" fill="${C.foam}"/>` : ""}
+    <rect x="0" y="40" width="160" height="210" rx="14" fill="none" stroke="#eaf4f8" stroke-width="8"/>
+  </g>`;
+}
+
+function bed(x, y, s, t, sleeper = true, rot = 0) {
+  return `<g transform="translate(${x} ${y}) rotate(${rot}) scale(${s})">
+    <rect x="-300" y="-150" width="40" height="250" rx="10" fill="#6b4426"/>
+    <rect x="260" y="-60" width="40" height="160" rx="10" fill="#6b4426"/>
+    <rect x="-280" y="-10" width="560" height="70" rx="20" fill="#f1f1f1"/>
+    <rect x="-280" y="50" width="560" height="30" fill="#7a4e2c"/>
+    <ellipse cx="-190" cy="-28" rx="70" ry="34" fill="#fff"/>
+    ${sleeper ? `<circle cx="-170" cy="-62" r="52" fill="${C.skin}"/><path d="M-222 -70 Q-200 -130 -130 -100 Q-150 -90 -160 -110 Q-180 -100 -222 -70Z" fill="#3a2418"/>
+      <path d="M-192 -62 q10 8 20 0" stroke="${C.ink}" stroke-width="5" fill="none"/><path d="M-158 -62 q10 8 20 0" stroke="${C.ink}" stroke-width="5" fill="none"/>
+      <ellipse cx="-160" cy="-36" rx="10" ry="${6 + Math.sin(t * 2) * 3}" fill="#5a1d1d"/>` : ""}
+    <path d="M-130 -60 Q20 -100 270 -40 L270 50 L-130 50 Z" fill="${C.blue}"/>
+    <path d="M-130 -60 Q20 -100 270 -40" stroke="#3a62b8" stroke-width="10" fill="none"/>
+  </g>`;
+}
+
+function zzz(x, y, t, n = 3) {
+  let s = "";
+  for (let i = 0; i < n; i++) {
+    const p = ((t * 0.6 + i / n) % 1);
+    s += `<text x="${x + p * 90 + i * 10}" y="${y - p * 200}" font-family="Lucky" font-size="${40 + p * 50}" fill="#dfe8ff" opacity="${(1 - p).toFixed(2)}">Z</text>`;
+  }
+  return s;
+}
+
+function stamp(text, x, y, k, color = C.red, rot = -10, size = 96) {
+  if (k <= 0) return "";
+  const s = lerp(2.2, 1, easeOut(k * 3)); const o = clamp(k * 6);
+  const w = text.length * size * 0.62 + 70;
+  return `<g transform="translate(${x} ${y}) rotate(${rot}) scale(${s})" opacity="${o}">
+    <rect x="${-w / 2}" y="${-size * 0.75}" width="${w}" height="${size * 1.35}" rx="14" fill="none" stroke="${color}" stroke-width="12"/>
+    <text x="0" y="${size * 0.32}" font-family="Lucky" font-size="${size}" text-anchor="middle" fill="${color}">${esc(text)}</text>
+  </g>`;
+}
+
+function clock(x, y, r, hour, min, shake = 0) {
+  const ha = (hour % 12 + min / 60) * 30, ma = min * 6;
+  return `<g transform="translate(${x + shake} ${y})">
+    <circle r="${r}" fill="#fdfaf2" stroke="${C.red}" stroke-width="${r * 0.12}"/>
+    ${[...Array(12)].map((_, i) => `<line x1="0" y1="${-r * 0.8}" x2="0" y2="${-r * 0.68}" stroke="${C.ink}" stroke-width="${r * 0.04}" transform="rotate(${i * 30})"/>`).join("")}
+    <line x1="0" y1="0" x2="0" y2="${-r * 0.45}" stroke="${C.ink}" stroke-width="${r * 0.07}" stroke-linecap="round" transform="rotate(${ha})"/>
+    <line x1="0" y1="0" x2="0" y2="${-r * 0.68}" stroke="${C.ink}" stroke-width="${r * 0.045}" stroke-linecap="round" transform="rotate(${ma})"/>
+    <circle r="${r * 0.07}" fill="${C.red}"/>
+  </g>`;
+}
+
+function heart(x, y, s, t, bpm) {
+  const beat = 1 + 0.12 * Math.pow(Math.max(0, Math.sin(t * Math.PI * bpm / 60)), 8);
+  return `<g transform="translate(${x} ${y}) scale(${s * beat})">
+    <path d="M0 60 C-140 -30 -90 -150 0 -80 C90 -150 140 -30 0 60 Z" fill="${C.red}" stroke="#8e1f1b" stroke-width="10"/>
+    <ellipse cx="-50" cy="-60" rx="22" ry="14" fill="#fff" opacity=".45" transform="rotate(-30 -50 -60)"/>
+  </g>`;
+}
+
+function car(x, y, s, t) {
+  const shake = Math.sin(t * 40) * 2;
+  let puffs = "";
+  for (let i = 0; i < 4; i++) { const p = (t * 0.9 + i / 4) % 1; puffs += `<circle cx="${-200 - p * 140}" cy="${30 - p * 60}" r="${14 + p * 30}" fill="#9aa4a8" opacity="${(0.7 * (1 - p)).toFixed(2)}"/>`; }
+  return `<g transform="translate(${x} ${y + shake}) scale(${s})">${puffs}
+    <path d="M-190 40 L-180 -20 Q-170 -40 -120 -44 L-80 -110 Q-60 -130 60 -130 Q100 -130 130 -60 L180 -44 Q200 -36 200 0 L200 40 Z" fill="${C.red}"/>
+    <path d="M-60 -100 L50 -110 Q80 -110 100 -56 L-90 -50 Z" fill="#bfe1ee"/>
+    <rect x="-200" y="20" width="410" height="34" rx="12" fill="#8e1f1b"/>
+    <circle cx="-110" cy="56" r="44" fill="#222"/><circle cx="-110" cy="56" r="18" fill="#aaa"/>
+    <circle cx="120" cy="56" r="44" fill="#222"/><circle cx="120" cy="56" r="18" fill="#aaa"/>
+    <text x="0" y="-160" font-family="Lucky" font-size="46" text-anchor="middle" fill="${C.yellow}" paint-order="stroke" stroke="${C.ink}" stroke-width="8">MOTOR ENCENDIDO</text>
+  </g>`;
+}
+
+function liver(x, y, s, t) {
+  const chew = Math.sin(t * 6) * 4;
+  return `<g transform="translate(${x} ${y}) scale(${s})">
+    <path d="M-220 0 Q-240 -120 -60 -130 Q140 -140 230 -90 Q260 -60 200 -10 Q90 90 -60 110 Q-200 120 -220 0 Z" fill="#a8463a" stroke="#6e2a22" stroke-width="12"/>
+    <ellipse cx="-90" cy="-70" rx="70" ry="26" fill="#fff" opacity=".18"/>
+    <circle cx="-60" cy="-30" r="30" fill="#fff"/><circle cx="-54" cy="-24" r="14" fill="${C.ink}"/>
+    <circle cx="40" cy="-30" r="30" fill="#fff"/><circle cx="46" cy="-24" r="14" fill="${C.ink}"/>
+    <path d="M-50 ${40 + chew} Q-10 ${70 + chew} 30 ${40 + chew}" stroke="#4a1510" stroke-width="10" fill="none" stroke-linecap="round"/>
+    <path d="M-110 -80 L-60 -70" stroke="#4a1510" stroke-width="10" stroke-linecap="round"/><path d="M20 -70 L70 -80" stroke="#4a1510" stroke-width="10" stroke-linecap="round"/>
+  </g>`;
+}
+
+function personLying(x, y, s, side) {
+  // side=true: recovery position; false: on the back
+  if (side) return `<g transform="translate(${x} ${y}) scale(${s})">
+    <rect x="-200" y="40" width="400" height="18" rx="9" fill="#5a4636"/>
+    <circle cx="-150" cy="-6" r="42" fill="${C.skin}"/><path d="M-190 -20 Q-170 -60 -120 -40 Z" fill="#3a2418"/>
+    <path d="M-110 -30 Q0 -60 120 -20 L130 36 L-110 36 Z" fill="${C.hoodie}"/>
+    <path d="M100 -10 L180 10 L150 40" stroke="${C.jeans}" stroke-width="36" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M-60 -30 L-120 30" stroke="${C.hoodie}" stroke-width="30" stroke-linecap="round"/>
+  </g>`;
+  return `<g transform="translate(${x} ${y}) scale(${s})">
+    <rect x="-200" y="40" width="400" height="18" rx="9" fill="#5a4636"/>
+    <circle cx="-150" cy="-4" r="42" fill="${C.skin}"/><path d="M-192 0 Q-200 -40 -160 -48 Q-200 -30 -192 0Z" fill="#3a2418"/>
+    <ellipse cx="-150" cy="-30" rx="14" ry="10" fill="#5a1d1d"/>
+    <rect x="-110" y="-10" width="220" height="48" rx="20" fill="${C.hoodie}"/>
+    <rect x="100" y="0" width="110" height="36" rx="16" fill="${C.jeans}"/>
+  </g>`;
+}
+
+function card(x, y, w, h, body, okColor, mark, k) {
+  const s = pop(k * 1.6);
+  return `<g transform="translate(${x} ${y}) scale(${s})" filter="url(#shadow)">
+    <rect x="${-w / 2}" y="${-h / 2}" width="${w}" height="${h}" rx="26" fill="#f3ead8" stroke="${okColor}" stroke-width="12"/>
+    ${body}
+    <circle cx="${w / 2 - 50}" cy="${-h / 2 + 50}" r="44" fill="${okColor}"/>
+    <text x="${w / 2 - 50}" y="${-h / 2 + 72}" font-family="Lucky" font-size="66" text-anchor="middle" fill="#fff">${mark}</text>
+  </g>`;
+}
+
+function monkey(x, y, s, t) {
+  const blink = 1; // never sleeps: eyes always wide open
+  const wob = Math.sin(t * 2.4) * 4;
+  return `<g transform="translate(${x} ${y}) rotate(${wob}) scale(${s})">
+    <circle cx="-150" cy="-10" r="60" fill="#7a4b2a"/><circle cx="-150" cy="-10" r="34" fill="#e8b58a"/>
+    <circle cx="150" cy="-10" r="60" fill="#7a4b2a"/><circle cx="150" cy="-10" r="34" fill="#e8b58a"/>
+    <circle r="160" fill="#7a4b2a"/>
+    <path d="M-110 -10 Q-110 -90 -30 -80 Q0 -60 30 -80 Q110 -90 110 -10 Q120 120 0 130 Q-120 120 -110 -10 Z" fill="#e8b58a"/>
+    <g transform="scale(1 ${blink})"><circle cx="-48" cy="-26" r="40" fill="#fff"/><circle cx="48" cy="-26" r="40" fill="#fff"/>
+    <circle cx="-44" cy="-22" r="16" fill="${C.ink}"/><circle cx="44" cy="-22" r="16" fill="${C.ink}"/>
+    <path d="M-92 -52 Q-48 -82 -8 -52" stroke="#c9875b" stroke-width="6" fill="none"/><path d="M92 -52 Q48 -82 8 -52" stroke="#c9875b" stroke-width="6" fill="none"/></g>
+    <ellipse cx="-14" cy="34" rx="7" ry="5" fill="#4a2a16"/><ellipse cx="14" cy="34" rx="7" ry="5" fill="#4a2a16"/>
+    <path d="M-50 70 Q0 100 50 70" stroke="#4a2a16" stroke-width="10" fill="none" stroke-linecap="round"/>
+  </g>`;
+}
+
+function phone(x, y, s, k, t) {
+  const sc = pop(k * 1.5);
+  const tap = (t % 1.6) > 1.2;
+  return `<g transform="translate(${x} ${y}) scale(${s * sc})" filter="url(#shadow)">
+    <rect x="-170" y="-340" width="340" height="680" rx="46" fill="#111"/>
+    <rect x="-152" y="-318" width="304" height="636" rx="32" fill="#1c2226"/>
+    <text x="0" y="-250" font-family="Nun" font-weight="800" font-size="28" text-anchor="middle" fill="#fff">${esc(TL.handle)}</text>
+    <circle cx="0" cy="-160" r="64" fill="${C.hoodie}"/>
+    <text x="0" y="-136" font-family="Lucky" font-size="72" text-anchor="middle" fill="${C.yellow}">K</text>
+    <text x="0" y="-60" font-family="Nun" font-weight="900" font-size="34" text-anchor="middle" fill="#fff">Kurio</text>
+    <text x="0" y="-24" font-family="Nun" font-weight="800" font-size="20" text-anchor="middle" fill="#9fb0b6">Lo que tu cuerpo hace sin avisar</text>
+    <rect x="-110" y="0" width="220" height="62" rx="14" fill="${tap ? "#2a8a5f" : C.green}"/>
+    <text x="0" y="42" font-family="Nun" font-weight="900" font-size="30" text-anchor="middle" fill="#fff">${tap ? "Siguiendo ✓" : "Seguir"}</text>
+    ${[0, 1, 2, 3, 4, 5].map(i => `<rect x="${-140 + (i % 3) * 96}" y="${90 + Math.floor(i / 3) * 112}" width="88" height="104" rx="8" fill="${["#e0443e", "#3fbf6a", "#4c7bd9", "#f2b134", "#9b59b6", "#2fa5a5"][i]}" opacity=".85"/>`).join("")}
+    <circle cx="${tap ? 0 : 60}" cy="${tap ? 34 : 120}" r="30" fill="#fff" opacity=".35"/>
+  </g>`;
+}
+
+function board(x, y, text, k, hl) {
+  const s = pop(k * 1.6);
+  return `<g transform="translate(${x} ${y}) scale(${s})" filter="url(#shadow)">
+    <rect x="-14" y="40" width="28" height="300" fill="#6b4426"/>
+    <rect x="-200" y="-110" width="400" height="190" rx="12" fill="#efe4cc" stroke="${hl ? C.yellow : "#b89a6a"}" stroke-width="${hl ? 14 : 8}"/>
+    <text x="0" y="${text.length > 8 ? 4 : 14}" font-family="Lucky" font-size="${text.length > 8 ? 58 : 76}" text-anchor="middle" fill="${C.ink}">${esc(text)}</text>
+  </g>`;
+}
+
+// ---------- scenes: return [svg, charLook] ----------
+// lt = seconds into segment, d = segment duration, wt(word) = time a word is said (local)
+const SCENES = {
+  bed(lt, d) {
+    const k = lt / 0.5;
+    return `<g opacity="${clamp(k)}">
+      ${bed(470, 1010, 1.25 * pop(k), lt)}
+      ${zzz(330, 860, lt)}
+      <g transform="translate(700 520) rotate(${Math.sin(lt * 2) * 8})">${beerMug(0, 0, 1.05 * pop((lt - .4) / .5), 1, lt)}</g>
+    </g>`;
+  },
+  stomach(lt, d, wt) {
+    const tv = (wt("Por") ?? d * 0.6) + 0.5;
+    const p1 = clamp(1 - (lt - tv + 0.6) / 0.4);
+    const p2 = clamp((lt - tv + 0.6) / 0.4);
+    let drops = "";
+    for (let i = 0; i < 6; i++) { const p = (lt * 0.8 + i / 6) % 1; drops += `<circle cx="${lerp(560, 830, p)}" cy="${lerp(760, 820, p) - Math.sin(p * Math.PI) * 120}" r="16" fill="${C.beer}"/>`; }
+    return `<g opacity="${p1}" transform="translate(0 0) scale(1)">
+        <g transform="translate(380 800) scale(${pop(lt / .5)})">
+          <path d="M-150 -170 Q-40 -220 60 -150 Q170 -60 120 80 Q60 200 -80 170 Q-200 130 -170 20 Q-150 -40 -200 -110 Q-190 -160 -150 -170 Z" fill="#f08aa0" stroke="#b8566b" stroke-width="12"/>
+          <path d="M-150 30 Q-100 0 -40 30 Q20 60 100 20 Q110 80 60 150 Q-40 190 -110 150 Q-170 110 -150 30Z" fill="${C.beer}"/>
+          <text x="0" y="-240" font-family="Lucky" font-size="54" text-anchor="middle" fill="#fff" paint-order="stroke" stroke="${C.ink}" stroke-width="10">TRIPA</text>
+        </g>
+        ${drops}
+        <g transform="translate(860 820)"><rect x="-40" y="-220" width="80" height="440" rx="40" fill="#b3202a"/><rect x="-24" y="-200" width="48" height="400" rx="24" fill="#e0443e"/>
+          <text x="0" y="300" font-family="Lucky" font-size="54" text-anchor="middle" fill="#fff" paint-order="stroke" stroke="${C.ink}" stroke-width="10">SANGRE</text></g>
+      </g>
+      <g opacity="${p2}">
+        <g transform="translate(540 860) rotate(${(lt - tv) * 70})">
+          <circle r="330" fill="none" stroke="#ffffff22" stroke-width="40" stroke-dasharray="120 60"/>
+          ${bed(0, 40, 0.95, lt, true, 0)}
+        </g>
+      </g>`;
+  },
+  ear(lt, d, wt) {
+    const tAlc = wt("alcohol") ?? d * .3, tCork = wt("corcho") ?? d * .55, tBrain = wt("cerebro") ?? d * .7;
+    const fill = clamp((lt - tAlc) / 1.2);
+    const corkY = lt > tCork ? -Math.min(110, (lt - tCork) * 160) + Math.sin(lt * 3) * 10 : 0;
+    const brainK = clamp((lt - tBrain + .2) / .5);
+    return `<g transform="translate(540 820) scale(${pop(lt / .5) * (1 - brainK * .25)}) translate(0 ${-brainK * 90})">
+        <path d="M-230 200 A230 230 0 1 1 230 200" fill="none" stroke="#7fb6e8" stroke-width="110" stroke-linecap="round"/>
+        <path d="M-230 200 A230 230 0 1 1 230 200" fill="none" stroke="#a9d4f7" stroke-width="70" stroke-linecap="round"/>
+        <g transform="translate(-230 40)">
+          <rect x="-60" y="-80" width="120" height="160" rx="50" fill="#e6f6ff" opacity=".85" stroke="#8cc3ea" stroke-width="6"/>
+          <rect x="-56" y="${76 - 152 * fill}" width="112" height="${152 * fill}" rx="46" fill="${C.beer}" opacity=".8"/>
+          <g transform="translate(0 ${corkY})">${lt > tCork - .2 ? `<rect x="-36" y="-30" width="72" height="56" rx="12" fill="#c58a4d" stroke="#8a5a2c" stroke-width="6"/>` : ""}</g>
+        </g>
+        <text x="0" y="-300" font-family="Lucky" font-size="52" text-anchor="middle" fill="#fff" paint-order="stroke" stroke="${C.ink}" stroke-width="10">${fill > 0.5 ? "GELATINA + ALCOHOL" : "GELATINA DEL OÍDO"}</text>
+      </g>
+      <g opacity="${brainK}" transform="translate(540 1110)">
+        <g transform="rotate(${lt * 120})"><path d="M-170 0 A170 170 0 0 1 120 -120" fill="none" stroke="${C.yellow}" stroke-width="14" stroke-linecap="round"/><path d="M110 -150 L140 -110 L95 -100 Z" fill="${C.yellow}"/></g>
+        <path d="M-90 20 Q-120 -60 -50 -80 Q-20 -120 30 -90 Q90 -100 100 -40 Q130 20 70 50 Q20 80 -40 60 Q-100 70 -90 20Z" fill="#f2a5b8" stroke="#b8566b" stroke-width="8"/>
+        <text x="0" y="0" font-family="Lucky" font-size="70" text-anchor="middle" fill="${C.ink}">?</text>
+      </g>`;
+  },
+  deep(lt, d, wt) {
+    const tNo = wt("No") ?? d * .8;
+    const level = easeInOut((lt - 0.3) / 2.2);
+    return `<g transform="translate(540 820) scale(${pop(lt / .5)})">
+        <rect x="-110" y="-320" width="220" height="640" rx="40" fill="#0f2a44" stroke="#9fc4ff" stroke-width="10"/>
+        <rect x="-90" y="-300" width="180" height="${600 * level}" rx="26" fill="#3d6fd1"/>
+        ${["LIGERO", "MEDIO", "PROFUNDO"].map((l, i) => `<text x="150" y="${-200 + i * 220}" font-family="Lucky" font-size="44" fill="#cfe0ff">${l}</text>`).join("")}
+        <g transform="translate(0 ${-300 + 600 * level})">${bed(0, -40, 0.32, lt)}</g>
+        ${zzz(-40, -320, lt)}
+      </g>
+      ${stamp("NO LO ES", 540, 830, (lt - tNo) / 1.0)}`;
+  },
+  heart(lt, d, wt) {
+    const tH = (wt("corazón") ?? d * .4) - 0.3;
+    const a = clamp(1 - (lt - tH) / .4), b = clamp((lt - tH) / .4);
+    const tCar = (wt("coche") ?? d * .7) - 0.2;
+    const hose = Math.sin(lt * 5) * 30;
+    return `<g opacity="${a}" transform="translate(540 820) scale(${pop(lt / .5)})">
+        <path d="M-260 -120 C -100 ${-200 + hose} 60 ${100 - hose} 260 0" stroke="#e98a9a" stroke-width="110" fill="none" stroke-linecap="round"/>
+        <path d="M-260 -120 C -100 ${-200 + hose} 60 ${100 - hose} 260 0" stroke="#c45b6e" stroke-width="40" fill="none" stroke-linecap="round" opacity=".6"/>
+        <text x="0" y="-250" font-family="Lucky" font-size="58" text-anchor="middle" fill="#fff" paint-order="stroke" stroke="${C.ink}" stroke-width="10">GARGANTA BLANDA</text>
+        ${zzz(140, -60, lt, 4)}
+      </g>
+      <g opacity="${b}">
+        ${heart(540, 700 - clamp((lt - tCar) / .5) * 60, 1.5 * pop((lt - tH) / .5), lt, 88)}
+        <text x="${540 + 170}" y="640" font-family="Lucky" font-size="110" fill="${C.yellow}" paint-order="stroke" stroke="${C.ink}" stroke-width="14" transform="scale(${pop((lt - tH - .3) / .4)})" transform-origin="710 600">+9</text>
+        <g opacity="${clamp((lt - tCar) / .3)}">${car(540, 1080, 1.05 * pop((lt - tCar) / .5), lt)}</g>
+      </g>`;
+  },
+  liver(lt, d, wt) {
+    let glasses = "";
+    for (let i = 0; i < 5; i++) {
+      const x = 900 - ((lt * 110 + i * 150) % 750);
+      const eaten = x < 300;
+      glasses += `<g opacity="${eaten ? clamp((x - 240) / 60) : 1}">${beerMug(x, 1000, 0.45, 1, lt)}</g>`;
+    }
+    const tUna = wt("una") ?? d * .8;
+    return `${liver(470, 760, 1.15 * pop(lt / .5), lt)}
+      <rect x="150" y="1110" width="820" height="26" rx="13" fill="#555"/>
+      ${glasses}
+      ${clock(850, 620, 95, 1, (lt * 60) % 60)}
+      ${stamp("NI UNA MÁS", 560, 560, (lt - tUna) / 1, C.yellow, -6, 80)}`;
+  },
+  wake(lt, d, wt) {
+    const tMu = (wt("muelle") ?? d * .35) - .2, tPl = (wt("platos") ?? d * .65) - .2;
+    const spring = Math.abs(Math.sin((lt - tMu) * 6)) * Math.exp(-(lt - tMu) * .6);
+    return `${clock(540, 640, 150 * pop(lt / .5), 4, 0, Math.sin(lt * 50) * 6)}
+      <text x="540" y="860" font-family="Lucky" font-size="80" text-anchor="middle" fill="${C.yellow}" paint-order="stroke" stroke="${C.ink}" stroke-width="12">4:00 AM</text>
+      <g opacity="${clamp((lt - tMu) / .3) * clamp(1 - (lt - tPl) / .3)}" transform="translate(540 ${1150 - spring * 160})">
+        <path d="M-60 120 ${[...Array(8)].map((_, i) => `L${i % 2 ? 60 : -60} ${120 - (i + 1) * (28 + spring * 18)}`).join(" ")}" stroke="#c9ced4" stroke-width="16" fill="none" stroke-linejoin="round"/>
+        <path d="M-90 -40 Q-120 -150 -40 -160 Q0 -200 50 -160 Q120 -160 100 -60 Q90 0 0 -10 Q-80 0 -90 -40Z" transform="translate(0 ${-120 - spring * 150})" fill="#f2a5b8" stroke="#b8566b" stroke-width="8"/>
+      </g>
+      <g opacity="${clamp((lt - tPl) / .3)}" transform="translate(540 1130) scale(${pop((lt - tPl) / .5)})">
+        <circle cx="-120" r="100" fill="#fff" stroke="${C.ink}" stroke-width="10"/><circle cx="120" r="100" fill="#fff" stroke="${C.ink}" stroke-width="10"/>
+        <circle cx="-120" r="22" fill="${C.ink}"/><circle cx="120" r="22" fill="${C.ink}"/>
+        ${[...Array(5)].map((_, i) => `<line x1="${-60 + i * 30}" y1="150" x2="${-50 + i * 30}" y2="180" stroke="#cfa36a" stroke-width="6"/>`).join("")}
+        <path d="M-90 165 Q0 140 90 165" stroke="#a5763f" stroke-width="16" fill="none" stroke-linecap="round"/>
+      </g>`;
+  },
+  tip(lt, d, wt) {
+    const tBoca = (wt("Boca") ?? d * .6) - .2;
+    return `${card(540, 660, 760, 300, personLying(-30, 30, 1.25, true), C.green, "✓", lt / .6)}
+      <text x="540" y="862" font-family="Lucky" font-size="60" text-anchor="middle" fill="${C.green}" paint-order="stroke" stroke="${C.ink}" stroke-width="10" opacity="${clamp(lt / .6)}">DE LADO</text>
+      <g opacity="${clamp((lt - tBoca) / .3)}">${card(540, 1010, 760, 280, personLying(-30, 20, 1.25, false), C.red, "✗", (lt - tBoca) / .6)}
+      <text x="540" y="1205" font-family="Lucky" font-size="56" text-anchor="middle" fill="${C.red}" paint-order="stroke" stroke="${C.ink}" stroke-width="10">BOCA ARRIBA</text></g>`;
+  },
+  myth(lt, d, wt) {
+    const tNo = (wt("no") ?? d * .6) - .1;
+    return `${monkey(540, 820, 1.4 * pop(lt / .5), lt)}
+      ${stamp("MITO", 540, 600, (lt - (wt("mentira") ?? 1)) / 1, C.red, -12, 110)}
+      <g opacity="${clamp((lt - tNo) / .3)}"><text x="760" y="640" font-family="Lucky" font-size="90" fill="#dfe8ff" opacity=".9">Z</text>
+      <line x1="740" y1="560" x2="840" y2="660" stroke="${C.red}" stroke-width="14" stroke-linecap="round"/><line x1="840" y1="560" x2="740" y2="660" stroke="${C.red}" stroke-width="14" stroke-linecap="round"/></g>`;
+  },
+  cta(lt, d) {
+    return `<g font-family="Lucky" text-anchor="middle" paint-order="stroke" stroke="${C.ink}" stroke-width="14" stroke-linejoin="round" transform="translate(540 300) scale(${pop(lt / .5)})">
+        <text y="0" font-size="86" fill="${C.yellow}">ENVÍASELO A</text>
+        <text y="100" font-size="86" fill="${C.yellow}">ESE COLEGA</text>
+      </g>
+      ${phone(540, 900, 1.05, lt / .5, lt)}`;
+  },
+  poll(lt, d, wt) {
+    const tL = (wt("lado") ?? 1) - .2, tB = (wt("boca") ?? 1.8) - .2;
+    return `${board(320, 760, "DE LADO", (lt - tL + .4) / .6, lt > tL && lt < tB)}
+      ${board(760, 760, "BOCA ARRIBA", (lt - tB + .4) / .6, lt > tB)}`;
+  },
+};
+
+// ---------- captions ----------
+function captions(seg, t, y) {
+  const ws = seg.words;
+  if (!ws.length || t < seg.start || t > seg.speech_end + 0.25) return "";
+  // chunk words into short phrases (≤4 words, break after punctuation)
+  const chunks = []; let cur = [];
+  ws.forEach((w, i) => { cur.push(i); if (cur.length >= 4 || /[.,:;?!]$/.test(w.w)) { chunks.push(cur); cur = []; } });
+  if (cur.length) chunks.push(cur);
+  let ci = chunks.findIndex(c => t < ws[c[c.length - 1]].e + 0.08);
+  if (ci < 0) ci = chunks.length - 1;
+  const c = chunks[ci];
+  const k = clamp((t - ws[c[0]].s + 0.05) / 0.12);
+  const spans = c.map(i => {
+    const w = ws[i]; const said = t >= w.s - 0.02;
+    const col = said ? (w.k ? C.yellow : C.white) : "#ffffff80";
+    return `<tspan fill="${col}">${esc(w.w)} </tspan>`;
+  }).join("");
+  return `<text x="540" y="${y}" font-family="Nun" font-weight="900" font-size="68" text-anchor="middle" paint-order="stroke" stroke="${C.ink}" stroke-width="14" stroke-linejoin="round" opacity="${k}" transform="translate(0 ${(1 - k) * 10})">${spans}</text>`;
+}
+
+// ---------- frame ----------
+const CHAR_X = { left: 200, right: 880, center: 540, none: 1450 };
+function render(t) {
+  const segs = TL.segments;
+  let si = segs.findIndex(s => t < s.end + 0.09);
+  if (si < 0) si = segs.length - 1;
+  const seg = segs[si];
+  const lt = t - seg.start, d = seg.end - seg.start;
+  const wt = word => { const w = seg.words.find(w => w.w.replace(/[^\wáéíóúñü¿?]/gi, "").replace(/[¿?]/g, "") === word); return w ? w.s - seg.start : null; };
+  const env = TL.env[Math.min(TL.env.length - 1, Math.round(t * TL.fps))] || 0;
+
+  // character slides between positions
+  const prev = segs[si - 1];
+  const fromX = prev ? CHAR_X[prev.char] : CHAR_X[seg.char];
+  const cx = lerp(fromX, CHAR_X[seg.char], easeInOut(lt / 0.45));
+  const isCenter = seg.char === "center";
+  const charY = isCenter ? 1600 : 1640;
+  const look = seg.char === "left" ? 1 : seg.char === "right" ? -1 : 0;
+
+  // scene transition: quick fade/scale in at start
+  const sceneIn = easeOut(lt / 0.3);
+  const sceneSvg = SCENES[seg.scene](lt, d, wt);
+
+  const showHeader = seg.scene !== "cta";
+  const captionY = seg.scene === "poll" ? 1250 : seg.scene === "cta" ? 1450 : 1260;
+
+  document.getElementById("stage").innerHTML =
+    background(t) +
+    (showHeader ? header() : "") +
+    sign(seg.sign, lt) +
+    `<g opacity="${sceneIn}">${sceneSvg}</g>` +
+    (seg.char !== "none" || (prev && prev.char !== "none" && lt < .45)
+      ? character(cx, charY, isCenter ? 0.98 : 1.06, t, env, cx > 540, look) : "") +
+    captions(seg, t, captionY) +
+    // short flash between segments (the "cut" feel of the reference)
+    (lt < 0.08 && si > 0 ? `<rect width="1080" height="1920" fill="#000" opacity="${(0.35 * (1 - lt / 0.08)).toFixed(2)}"/>` : "");
+}
+
+window.setup = tl => { TL = tl; };
+window.render = render;
+</script>
+</body>
+</html>

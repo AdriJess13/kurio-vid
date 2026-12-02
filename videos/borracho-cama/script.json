@@ -1,0 +1,99 @@
+{
+  "slug": "borracho-cama",
+  "voice_id": "XcWPJPVzbTFL09D9rQkl",
+  "voice_name": "Marco - Conversational and Warm",
+  "model_id": "eleven_multilingual_v2",
+  "title": ["¿TE ACUESTAS BORRACHO?", "TU CUERPO SIGUE BEBIENDO"],
+  "handle": "@kurio",
+  "caption": "Te vas a la cama borracho y tu cuerpo sigue de fiesta 🍻 Mándaselo al colega que siempre dice «me voy a dormir la mona» 🐒 Síguenos para más cosas que hace tu cuerpo sin pedirte permiso. ¿De lado o boca arriba? #alcohol #fiesta #resaca #dormir #curiosidades #cuerpohumano",
+  "segments": [
+    {
+      "id": "hook",
+      "text": "Te vas a la cama borracho y, mientras roncas, tu cuerpo se sigue emborrachando.",
+      "sign": "DORMIR *NO* TE DESPEJA",
+      "scene": "bed",
+      "char": "right",
+      "keywords": ["borracho", "emborrachando"]
+    },
+    {
+      "id": "stomach",
+      "text": "El alcohol que queda en tu tripa sigue pasando a la sangre un buen rato. Por eso, al tumbarte, la habitación da vueltas.",
+      "sign": "LA TRIPA SIGUE *SIRVIENDO*",
+      "scene": "stomach",
+      "char": "left",
+      "keywords": ["sangre", "vueltas"]
+    },
+    {
+      "id": "ear",
+      "text": "Dentro del oído tienes una gelatina que nota cuándo giras. El alcohol la empapa, la vuelve más ligera y flota como un corcho. Tu cerebro cree que giras aunque estés quieto.",
+      "sign": "TU OÍDO SE *CONFUNDE*",
+      "scene": "ear",
+      "char": "right",
+      "keywords": ["gelatina", "corcho", "quieto"]
+    },
+    {
+      "id": "deep",
+      "text": "Primeras horas: caes como un tronco, más profundo de lo normal. Parece buen sueño. No lo es.",
+      "sign": "PARECE BUEN SUEÑO… *NO LO ES*",
+      "scene": "deep",
+      "char": "left",
+      "keywords": ["tronco", "No"]
+    },
+    {
+      "id": "heart",
+      "text": "La garganta se afloja y roncas más fuerte. Y el corazón va unos nueve latidos más por minuto, como un coche aparcado con el motor encendido.",
+      "sign": "*+9* LATIDOS POR MINUTO",
+      "scene": "heart",
+      "char": "right",
+      "keywords": ["fuerte", "nueve", "motor"]
+    },
+    {
+      "id": "liver",
+      "text": "Mientras, tu hígado limpia más o menos una caña por hora. Ni una más.",
+      "sign": "HÍGADO: *1 CAÑA / HORA*",
+      "scene": "liver",
+      "char": "left",
+      "keywords": ["hígado", "caña", "una más"]
+    },
+    {
+      "id": "wake",
+      "text": "De madrugada el alcohol baja, el cerebro rebota como un muelle y te despiertas con los ojos como platos y la boca como una lija.",
+      "sign": "LAS 4:00, *OJOS ABIERTOS*",
+      "scene": "wake",
+      "char": "right",
+      "keywords": ["muelle", "platos", "lija"]
+    },
+    {
+      "id": "tip",
+      "text": "Un consejo: al colega que se acuesta muy borracho, de lado y sin dejarlo solo. Boca arriba, si vomita, se puede ahogar.",
+      "sign": "DE LADO Y *NUNCA SOLO*",
+      "scene": "tip",
+      "char": "left",
+      "keywords": ["de lado", "solo", "ahogar"]
+    },
+    {
+      "id": "myth",
+      "text": "Así que dormir la mona es mentira. La mona no duerme.",
+      "sign": "LA MONA *NO DUERME*",
+      "scene": "myth",
+      "char": "right",
+      "keywords": ["mentira", "no duerme"]
+    },
+    {
+      "id": "cta",
+      "text": "Envíaselo al colega que siempre se va a dormir la mona, y síguenos.",
+      "sign": "",
+      "scene": "cta",
+      "char": "none",
+      "keywords": ["colega", "síguenos"]
+    },
+    {
+      "id": "poll",
+      "text": "¿Y tú? ¿De lado o boca arriba? Una palabra en comentarios.",
+      "sign": "¿DE LADO O *BOCA ARRIBA*?",
+      "scene": "poll",
+      "char": "center",
+      "keywords": ["De lado", "boca arriba"]
+    }
+  ]
+}
