@@ -421,6 +421,52 @@ function miniOn(x, topY, t, look) {
   return person(x, topY - 527 * 0.24, 0.24, t, 0, false, look);
 }
 
+
+// ---------- coffee / brain props ----------
+const COFFEE = "#6b3f22", ADEN = "#4c7bd9", CAF = "#8a5a32";
+function coffeeCup(x, y, s, fill = 1, t = 0, k = 1) {
+  const sc = s * pop(k), h = 170 * clamp(fill);
+  let steam = "";
+  if (fill > .05) for (let i = 0; i < 3; i++) { const p = (t * .5 + i / 3) % 1;
+    steam += `<path d="M${-40 + i * 40} ${-30 - p * 120} q20 -25 0 -50 q-20 -25 0 -50" stroke="#fff" stroke-width="10" fill="none" stroke-linecap="round" opacity="${(.5 * (1 - p)).toFixed(2)}"/>`; }
+  return `<g transform="translate(${x} ${y}) scale(${sc})" filter="url(#shadow)">${steam}
+    <path d="M100 30 Q170 30 170 90 Q170 150 100 150" stroke="#f4f1ea" stroke-width="26" fill="none"/>
+    <path d="M-110 -20 L110 -20 L95 180 Q0 200 -95 180 Z" fill="#f4f1ea"/>
+    <clipPath id="cupc"><path d="M-104 -10 L104 -10 L91 172 Q0 190 -91 172 Z"/></clipPath>
+    <rect x="-110" y="${180 - h}" width="220" height="${h + 20}" fill="${COFFEE}" clip-path="url(#cupc)"/>
+    <ellipse cx="0" cy="${180 - h}" rx="${100 - (1 - fill) * 8}" ry="12" fill="#8a5434" opacity="${fill > .05 ? 1 : 0}"/>
+    <path d="M-110 -20 L110 -20 L95 180 Q0 200 -95 180 Z" fill="none" stroke="#d8d2c4" stroke-width="8"/>
+    <ellipse cx="0" cy="200" rx="160" ry="22" fill="#e7e1d4"/>
+  </g>`;
+}
+function keyPiece(x, y, color, letter, rot = 0, s = 1, op = 1) {
+  return `<g transform="translate(${x} ${y}) rotate(${rot}) scale(${s})" opacity="${op}">
+    <rect x="-16" y="0" width="32" height="110" rx="8" fill="${color}"/>
+    <rect x="16" y="60" width="24" height="16" fill="${color}"/><rect x="16" y="86" width="16" height="16" fill="${color}"/>
+    <circle cx="0" cy="-20" r="46" fill="${color}" stroke="#ffffff55" stroke-width="6"/>
+    <text x="0" y="0" font-family="Lucky" font-size="54" text-anchor="middle" fill="#fff">${letter}</text>
+  </g>`;
+}
+const SLOTS = [300, 540, 780], SLOT_Y = 1110;
+function receptorBoard(glow = 0, k = 1) {
+  return `<g transform="translate(540 ${SLOT_Y}) scale(${pop(k)}) translate(-540 ${-SLOT_Y})">
+    <path d="M150 ${SLOT_Y - 300} Q140 ${SLOT_Y - 470} 330 ${SLOT_Y - 470} Q420 ${SLOT_Y - 560} 540 ${SLOT_Y - 500} Q680 ${SLOT_Y - 560} 760 ${SLOT_Y - 470} Q950 ${SLOT_Y - 460} 930 ${SLOT_Y - 300} Z" fill="#f2a5b8" stroke="#b8566b" stroke-width="10"/>
+    <path d="M300 ${SLOT_Y - 440} q40 40 0 80 M540 ${SLOT_Y - 470} q-40 50 0 100 M760 ${SLOT_Y - 430} q40 40 0 80" stroke="#b8566b" stroke-width="8" fill="none"/>
+    <text x="540" y="${SLOT_Y - 330}" font-family="Lucky" font-size="44" text-anchor="middle" fill="#7a2b3e">TU CEREBRO</text>
+    <rect x="130" y="${SLOT_Y - 300}" width="820" height="200" rx="30" fill="#e98a9a" stroke="#b8566b" stroke-width="10"/>
+    ${glow ? `<rect x="130" y="${SLOT_Y - 300}" width="820" height="200" rx="30" fill="#9fb7ff" opacity="${glow * .5}"/>` : ""}
+    ${SLOTS.map(x => `<circle cx="${x}" cy="${SLOT_Y - 220}" r="34" fill="#5a2232"/><rect x="${x - 16}" y="${SLOT_Y - 220}" width="32" height="90" rx="8" fill="#5a2232"/>`).join("")}
+  </g>`;
+}
+function battery(x, y, s, level) {
+  const col = level > .5 ? C.green : level > .2 ? C.yellow : C.red;
+  return `<g transform="translate(${x} ${y}) scale(${s})" filter="url(#shadow)">
+    <rect x="-150" y="-70" width="280" height="140" rx="20" fill="#1c2226" stroke="#e8eef0" stroke-width="12"/>
+    <rect x="132" y="-28" width="30" height="56" rx="6" fill="#e8eef0"/>
+    <rect x="-134" y="-54" width="${248 * clamp(level)}" height="108" rx="10" fill="${col}"/>
+  </g>`;
+}
+
 // ---------- scenes: return [svg, charLook] ----------
 // lt = seconds into segment, d = segment duration, wt(word) = time a word is said (local)
 const SCENES = {
@@ -635,6 +681,129 @@ const SCENES = {
         <text x="0" y="50" font-family="Lucky" font-size="150" text-anchor="middle" fill="#3d7fb0">€</text>
         <text x="0" y="210" font-family="Lucky" font-size="54" text-anchor="middle" fill="#bfe8ff" paint-order="stroke" stroke="${C.ink}" stroke-width="10">CONGELAR</text>
       </g>`;
+  },
+
+  coffee(lt, d, wt) {
+    const tE = (wt("esconde") ?? d * .8) - .2;
+    return `${coffeeCup(460, 760, 1.4, 1, lt, lt / .5)}
+      <g opacity="${clamp((lt - tE) / .3)}" transform="translate(470 880)">
+        ${zzz(-60, -40, lt, 3)}
+        <g transform="scale(${pop((lt - tE) / .5)})"><rect x="-230" y="-60" width="460" height="120" rx="20" fill="${C.card}" stroke="${C.cardDark}" stroke-width="6"/>
+        <text x="0" y="22" font-family="Lucky" font-size="58" text-anchor="middle" fill="${C.ink}">ESCONDIDO</text></g>
+      </g>`;
+  },
+  stomachCoffee(lt, d, wt) {
+    const tT = (wt("tope") ?? d * .8) - .2;
+    let drops = "";
+    for (let i = 0; i < 6; i++) { const p = (lt * .9 + i / 6) % 1; drops += `<circle cx="${lerp(500, 720, p)}" cy="${lerp(820, 760, p) - Math.sin(p * Math.PI) * 110}" r="15" fill="${COFFEE}"/>`; }
+    const level = easeInOut(lt / Math.max(.5, tT));
+    return `<g transform="translate(320 860) scale(${pop(lt / .5) * .85})">
+        <path d="M-150 -170 Q-40 -220 60 -150 Q170 -60 120 80 Q60 200 -80 170 Q-200 130 -170 20 Q-150 -40 -200 -110 Q-190 -160 -150 -170 Z" fill="#f08aa0" stroke="#b8566b" stroke-width="12"/>
+        <path d="M-150 30 Q-100 0 -40 30 Q20 60 100 20 Q110 80 60 150 Q-40 190 -110 150 Q-170 110 -150 30Z" fill="${COFFEE}"/>
+        <text x="0" y="-240" font-family="Lucky" font-size="54" text-anchor="middle" fill="#fff" paint-order="stroke" stroke="${C.ink}" stroke-width="10">TRIPA</text>
+      </g>${drops}
+      <g transform="translate(800 820)">
+        <rect x="-70" y="-300" width="140" height="520" rx="70" fill="#1c2226" stroke="#e8eef0" stroke-width="10"/>
+        <rect x="-50" y="${200 - 480 * level}" width="100" height="${480 * level}" rx="50" fill="${C.red}"/>
+        <text x="0" y="300" font-family="Lucky" font-size="44" text-anchor="middle" fill="#fff" paint-order="stroke" stroke="${C.ink}" stroke-width="10">SANGRE</text>
+      </g>
+      ${stamp("A TOPE", 760, 600, (lt - tT) / 1, C.yellow, -8, 70)}`;
+  },
+  locks(lt, d, wt) {
+    const tAc = (wt("acumula") ?? 1.6) - .2, tEn = (wt("Encaja") ?? 5) - .1, tS = (wt("sueño") ?? 4.2);
+    const n = Math.floor(clamp((lt - tAc) / 2.5) * 7);
+    let keys = "";
+    for (let i = 0; i < n; i++) {
+      const hx = 220 + rnd(i) * 640, hy = SLOT_Y - 470 + rnd(i + 9) * 70;
+      if (i < 3) { // these three go into the slots
+        const k = easeInOut((lt - tEn - i * .25) / .6);
+        keys += keyPiece(lerp(hx, SLOTS[i], k), lerp(hy, SLOT_Y - 260, k) + Math.sin(lt * 2 + i) * 8 * (1 - k), ADEN, "A", lerp(rnd(i + 3) * 60 - 30, 0, k), .8);
+      } else keys += keyPiece(hx, hy + Math.sin(lt * 2 + i) * 8, ADEN, "A", rnd(i + 3) * 60 - 30, .7);
+    }
+    const glow = clamp((lt - tEn - .9) / .5);
+    return `${receptorBoard(glow, lt / .5)}${keys}
+      <text x="540" y="${SLOT_Y + 0}" font-family="Lucky" font-size="46" text-anchor="middle" fill="${ADEN}" paint-order="stroke" stroke="#fff" stroke-width="8" opacity="${clamp((lt - tAc) / .3)}">ADENOSINA</text>
+      ${glow > 0 ? zzz(860, SLOT_Y - 420, lt, 3) : ""}`;
+  },
+  locksBlock(lt, d, wt) {
+    const tMe = (wt("mete") ?? 2.4) - .3, tNo = (wt("puede") ?? 4.3) - .3, tCa = (wt("cansancio") ?? 5.6) - .2, tNota = (wt("nota") ?? 8.4) - .5;
+    let svg = receptorBoard(0, 1);
+    // caffeine keys arrive first and take the slots
+    SLOTS.forEach((x, i) => { const k = easeInOut((lt - tMe - i * .2) / .6); svg += keyPiece(lerp(x + (i - 1) * 120, x, k), lerp(SLOT_Y - 450, SLOT_Y - 260, k), CAF, "C", 0, .8, clamp(lt / .3)); });
+    // adenosine keys bounce off
+    const pile = clamp((lt - tCa) / 2) * 6;
+    for (let i = 0; i < 3 + pile; i++) {
+      const base = i < 3 ? SLOT_Y - 450 : SLOT_Y - 470 - (i - 3) * 14;
+      const b = i < 3 ? Math.abs(Math.sin(clamp((lt - tNo) / 1.2) * Math.PI * 2)) * 50 * (1 - clamp((lt - tNo) / 1.2)) : 0;
+      const x = i < 3 ? SLOTS[i] + 70 : 240 + ((i * 97) % 600);
+      svg += keyPiece(x, base - b, ADEN, "A", 20 + i * 7, .62, clamp((lt - tNo + .3) / .3));
+      if (i < 3 && lt > tNo + .2 && lt < tCa) svg += `<g transform="translate(${x + 50} ${SLOT_Y - 520})"><line x1="-24" y1="-24" x2="24" y2="24" stroke="${C.red}" stroke-width="12" stroke-linecap="round"/><line x1="24" y1="-24" x2="-24" y2="24" stroke="${C.red}" stroke-width="12" stroke-linecap="round"/></g>`;
+    }
+    if (lt > tCa) svg += `<text x="540" y="${SLOT_Y + 0}" font-family="Lucky" font-size="46" text-anchor="middle" fill="${ADEN}" paint-order="stroke" stroke="#fff" stroke-width="8">CANSANCIO EN ESPERA</text>`;
+    svg += stamp("NI SE ENTERA", 540, SLOT_Y - 150, (lt - tNota) / 1, C.yellow, -6, 64);
+    return svg;
+  },
+  halflife(lt, d, wt) {
+    const tCafe = (wt("Café") ?? 3.7) - .3, tDiez = (wt("diez") ?? 5.9) - .3, tMed = (wt("medio") ?? 7.2) - .3;
+    if (lt < tCafe) {
+      const k = easeInOut((lt - .3) / 2.4);
+      return `${coffeeCup(440, 860, 1.25, 1 - .5 * k, lt, lt / .5)}
+        ${clock(800, 680, 120, 5 + 5 * k, (k * 300) % 60)}
+        <text x="800" y="880" font-family="Lucky" font-size="80" text-anchor="middle" fill="${C.yellow}" paint-order="stroke" stroke="${C.ink}" stroke-width="12">+${Math.round(5 * k)} H</text>
+        <text x="440" y="1140" font-family="Lucky" font-size="70" text-anchor="middle" fill="#fff" paint-order="stroke" stroke="${C.ink}" stroke-width="12" opacity="${clamp((k - .7) / .3)}">−50 %</text>`;
+    }
+    const kR = clamp((lt - tDiez) / .4);
+    return `${clock(300, 650, 110, 5, 0)}
+      <text x="300" y="830" font-family="Lucky" font-size="56" text-anchor="middle" fill="#fff" paint-order="stroke" stroke="${C.ink}" stroke-width="10">17:00</text>
+      ${coffeeCup(300, 960, .7, 1, lt, (lt - tCafe) / .5)}
+      <g opacity="${kR}">${clock(780, 650, 110, 10, 0)}
+      <text x="780" y="830" font-family="Lucky" font-size="56" text-anchor="middle" fill="#fff" paint-order="stroke" stroke="${C.ink}" stroke-width="10">22:00</text>
+      ${coffeeCup(780, 960, .7, .5, lt, (lt - tDiez) / .5)}</g>
+      <path d="M420 700 L640 700" stroke="${C.yellow}" stroke-width="12" stroke-dasharray="20 16" opacity="${kR}"/><path d="M640 680 L670 700 L640 720 Z" fill="${C.yellow}" opacity="${kR}"/>
+      ${stamp("MEDIO CAFÉ", 780, 1130, (lt - tMed) / 1, C.yellow, -6, 54)}`;
+  },
+  sleepLoss(lt, d, wt) {
+    const t4 = (wt("cuatro") ?? 2.3) - .2, t6 = (wt("seis") ?? 3.3) - .2, tQ = (wt("quitó") ?? 4.9) - .2, tN = (wt("notó") ?? 7.7) - .4;
+    let cups = "";
+    for (let i = 0; i < 4; i++) cups += coffeeCup(240 + i * 120, 640, .38, 1, lt + i, (lt - t4 - i * .12) / .4);
+    const cut = easeOut((lt - tQ) / .6);
+    return `${lt > t4 ? cups : ""}
+      ${lt > t6 ? `<g transform="translate(860 640) scale(${pop((lt - t6) / .5)})">${clock(0, 0, 90, 4, 0)}<text x="0" y="150" font-family="Lucky" font-size="50" text-anchor="middle" fill="#fff" paint-order="stroke" stroke="${C.ink}" stroke-width="10">6 H ANTES</text></g>` : ""}
+      ${bed(540, 1000, .9, lt)}${zzz(420, 900, lt)}
+      <g transform="translate(540 1120)">
+        <rect x="-400" y="-30" width="${800 - 100 * cut}" height="60" rx="30" fill="#3d6fd1"/>
+        <text x="-380" y="16" font-family="Lucky" font-size="40" fill="#fff">SUEÑO</text>
+        ${cut > 0 ? `<g transform="translate(${300 - cut * 20} ${cut * 40}) rotate(${cut * 14})"><rect x="0" y="-30" width="100" height="60" rx="20" fill="${C.red}"/><text x="50" y="-50" font-family="Lucky" font-size="54" text-anchor="middle" fill="${C.red}" paint-order="stroke" stroke="#fff" stroke-width="8">−1 H</text></g>` : ""}
+      </g>
+      ${lt > tN ? `<text x="${540 - 200}" y="870" font-family="Lucky" font-size="110" fill="${C.yellow}" paint-order="stroke" stroke="${C.ink}" stroke-width="12" transform="rotate(-8 340 870)">?</text>` : ""}`;
+  },
+  crash(lt, d, wt) {
+    const tVa = (wt("va") ?? 1) - .2, tG = (wt("golpe") ?? 3.3) - .6, tB = (wt("bajón") ?? 4.7) - .3;
+    let svg = receptorBoard(clamp((lt - tG - .4) / .4), 1);
+    SLOTS.forEach((x, i) => { const k = easeInOut((lt - tVa - i * .1) / .7); svg += keyPiece(x + k * (i - 1) * 260, SLOT_Y - 260 - k * 300, CAF, "C", k * 90 * (i - 1), .8, 1 - k); });
+    for (let i = 0; i < 9; i++) {
+      const k = easeInOut((lt - tG - (i % 3) * .08) / .5);
+      const tx = i < 3 ? SLOTS[i] : 220 + ((i * 113) % 640), ty = i < 3 ? SLOT_Y - 260 : SLOT_Y - 460 - (i - 3) * 10;
+      svg += keyPiece(lerp(tx + (rnd(i) - .5) * 900, tx, k), lerp(SLOT_Y - 620, ty, k), ADEN, "A", i < 3 ? 0 : rnd(i + 5) * 60 - 30, i < 3 ? .8 : .6, clamp((lt - tG) / .2));
+    }
+    const lev = 1 - easeInOut((lt - tB) / .8) * .9;
+    return svg + `<g opacity="${clamp((lt - tG - .2) / .3)}">${battery(540, SLOT_Y + 40, .62, lt > tB ? lev : 1)}</g>`;
+  },
+  postpone(lt, d, wt) {
+    const tA = (wt("aplaza") ?? 2.5) - .3;
+    const k = easeInOut((lt - tA) / .6);
+    return `<g transform="translate(540 ${lerp(680, 900, k)}) scale(${lerp(1, .55, k) * pop(lt / .5)})">
+        <path d="M-200 60 Q-260 -40 -160 -80 Q-140 -170 -30 -150 Q40 -220 130 -150 Q240 -150 230 -40 Q290 40 190 80 Z" fill="#dfe8ff" stroke="#9fb3e0" stroke-width="10"/>
+        <text x="0" y="20" font-family="Lucky" font-size="120" text-anchor="middle" fill="#4c63a8">Zzz</text>
+      </g>
+      <g transform="translate(540 1040) scale(${pop((lt - tA + .4) / .5)})" filter="url(#shadow)">
+        <path d="M-260 -60 L260 -60 L230 160 L-230 160 Z" fill="${C.card}" stroke="${C.cardDark}" stroke-width="8"/>
+        <path d="M-260 -60 L260 -60 L230 160 L-230 160 Z" fill="url(#grain)"/>
+        <path d="M-260 -60 L${-260 - 60 * (1 - k)} ${-160 + 100 * k} L0 ${-160 + 100 * k} Z" fill="#b38d55"/>
+        <path d="M260 -60 L${260 + 60 * (1 - k)} ${-160 + 100 * k} L0 ${-160 + 100 * k} Z" fill="#b38d55"/>
+        <text x="0" y="80" font-family="Lucky" font-size="60" text-anchor="middle" fill="${C.ink}">PARA LUEGO</text>
+      </g>
+      ${stamp("APLAZADO", 540, 640, (lt - tA - .6) / 1, C.red, -10, 80)}`;
   },
   cta(lt, d) {
     return `<g font-family="Lucky" text-anchor="middle" paint-order="stroke" stroke="${C.ink}" stroke-width="14" stroke-linejoin="round" transform="translate(540 300) scale(${pop(lt / .5)})">

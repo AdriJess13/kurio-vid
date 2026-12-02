@@ -20,4 +20,5 @@ Opciones extra en `script.json`:
 - `cta_title` (escena `cta`) y `options` + `option_words` (escena `poll`).
 
 Vídeos: `borracho-cama` (escenas bed, stomach, ear, deep, heart, liver, wake, tip, myth) y
-`casero-irpf` (calendar, bars, bars100, contracts, money, calc).
+`casero-irpf` (calendar, bars, bars100, contracts, money, calc) y
+`cafe-sueno` (coffee, stomachCoffee, locks, locksBlock, halflife, sleepLoss, crash, postpone).

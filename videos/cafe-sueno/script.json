@@ -1,0 +1,100 @@
+{
+  "slug": "cafe-sueno",
+  "voice_id": "XcWPJPVzbTFL09D9rQkl",
+  "voice_name": "Marco - Conversational and Warm",
+  "model_id": "eleven_multilingual_v2",
+  "character": "kurio",
+  "title": ["¿TE TOMAS UN CAFÉ?", "NO TE QUITA EL SUEÑO"],
+  "handle": "@kurio",
+  "caption": "El café no te quita el sueño: te lo esconde ☕ La cafeína tapa las «cerraduras» del cansancio en tu cerebro, pero el cansancio sigue ahí. Mándaselo a ese amigo que vive a base de cafés. ¿Tu último café: antes o después de las 5? #cafe #cafeina #sueño #cerebro #curiosidades #cuerpohumano",
+  "sources": [
+    "https://pmc.ncbi.nlm.nih.gov/articles/PMC3805807",
+    "https://aasm.org/late-afternoon-and-early-evening-caffeine-can-disrupt-sleep-at-night/"
+  ],
+  "segments": [
+    {
+      "id": "hook",
+      "text": "Te tomas un café para despertarte, pero en realidad no te quita el sueño. Te lo esconde.",
+      "sign": "EL CAFÉ *NO* TE DESPIERTA",
+      "scene": "coffee",
+      "char": "right",
+      "keywords": ["café", "esconde."]
+    },
+    {
+      "id": "absorb",
+      "text": "En menos de una hora, la cafeína ya está en tu sangre a tope.",
+      "sign": "EN 1 HORA: *CAFEÍNA A TOPE*",
+      "scene": "stomachCoffee",
+      "char": "left",
+      "keywords": ["una", "hora,", "sangre", "tope."]
+    },
+    {
+      "id": "adenosine",
+      "text": "Mientras estás despierto, tu cerebro acumula adenosina, una molécula que te da sueño. Encaja en unas cerraduras de tu cerebro, como una llave.",
+      "sign": "ADENOSINA = *SUEÑO*",
+      "scene": "locks",
+      "char": "right",
+      "keywords": ["adenosina,", "sueño.", "llave."]
+    },
+    {
+      "id": "block",
+      "text": "La cafeína tiene casi la misma forma. Se mete en esas cerraduras y la adenosina no puede entrar. El cansancio sigue ahí, pero tu cerebro no lo nota.",
+      "sign": "LA CAFEÍNA *TAPA LA CERRADURA*",
+      "scene": "locksBlock",
+      "char": "left",
+      "keywords": ["misma", "forma.", "no", "puede", "nota."]
+    },
+    {
+      "id": "halflife",
+      "text": "Y tarda en irse: unas cinco horas en bajar a la mitad. Café a las cinco de la tarde, y a las diez de la noche aún llevas medio café dentro.",
+      "sign": "5 HORAS DESPUÉS: *LA MITAD*",
+      "scene": "halflife",
+      "char": "right",
+      "keywords": ["mitad.", "cinco", "diez", "medio"]
+    },
+    {
+      "id": "study",
+      "text": "En un estudio, una dosis alta, como cuatro cafés, seis horas antes de dormir, quitó casi una hora de sueño. Y la gente ni lo notó.",
+      "sign": "6 H ANTES: *−1 H DE SUEÑO*",
+      "note": "DRAKE ET AL. · J CLIN SLEEP MED, 2013 · 400 MG",
+      "scene": "sleepLoss",
+      "char": "left",
+      "keywords": ["cuatro", "seis", "hora", "notó."]
+    },
+    {
+      "id": "crash",
+      "text": "Y cuando la cafeína se va, toda la adenosina que esperaba entra de golpe. Ahí llega el bajón.",
+      "sign": "Y LUEGO, *EL BAJÓN*",
+      "scene": "crash",
+      "char": "right",
+      "keywords": ["golpe.", "bajón."]
+    },
+    {
+      "id": "myth",
+      "text": "Así que el café no te quita el sueño. Te lo aplaza.",
+      "sign": "NO TE LO QUITA, *TE LO APLAZA*",
+      "scene": "postpone",
+      "char": "left",
+      "keywords": ["aplaza."]
+    },
+    {
+      "id": "cta",
+      "text": "Envíaselo a ese amigo que vive a base de cafés, y síguenos.",
+      "sign": "",
+      "cta_title": ["ENVÍASELO A", "ESE CAFETERO"],
+      "scene": "cta",
+      "char": "none",
+      "keywords": ["cafés,", "síguenos."]
+    },
+    {
+      "id": "poll",
+      "text": "¿Y tú? ¿Tu último café, antes o después de las cinco? Una palabra en comentarios.",
+      "sign": "ÚLTIMO CAFÉ: ¿ANTES O *DESPUÉS* DE LAS 5?",
+      "options": ["ANTES", "DESPUÉS"],
+      "option_words": ["antes", "después"],
+      "scene": "poll",
+      "char": "center",
+      "keywords": ["antes", "después"]
+    }
+  ]
+}
