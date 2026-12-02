@@ -534,9 +534,8 @@ def scene_head(cut):
         ax = cx + 40 + 120 * math.cos(math.radians(ang))
         ay = wy - 200 + 70 * math.sin(math.radians(ang)) + 30
         di.line((cx + 40, wy - 200, ax, ay), fill=(60, 170, 80), width=26)
-    tiny = cut["front"]
-    tiny = tiny.resize((int(tiny.width * 120 / tiny.height), 120), Image.LANCZOS)
-    inner.alpha_composite(tiny, (int(cx - 90), int(wy - 125)))
+    tiny, (tox, toy), _ = M.draw(M.pose("saludo"), 0.4, 1.25)
+    comp(inner, tiny, cx - 40 - tox, wy - 5 - 36 * 1.25 - toy)
     full = Image.fromarray((alpha * 255).astype(np.uint8))
     pad = 30
     big = Image.new("L", (head.width + pad * 2, head.height + pad * 2), 0)
@@ -799,6 +798,12 @@ def PJ(n):
                     (tp, M.pose("ofrecer", aR1=40, aR2=20, lookx=1, looky=1, mouth="open", open=0.6)),
                     (tp + 0.5, M.pose("idle", lid=0.85, mouth="flat", head=14))]
         return Pj(n, (720, 720), 8.5, keys, clip=800)
+    if n == 6:
+        rl = dict(aL1=-150, aL2=-120, aR1=150, aR2=120)
+        keys = [(None, relax("idle", mouth="grin", lid=0.3, **rl)),
+                ("ventilación", relax("senalar", aR1=150, looky=-1)), ("persianas", relax("senalar_izq", aL1=-140)),
+                ("wifi", relax("brazos_arriba", mouth="grin")), ("todavía", relax("encoger", mouth="frown"))]
+        return Pj(n, (980, 505), 6, keys, rot=72)
     if n == 8:
         keys = [(None, relax("idle", aL1=-150, aL2=-120, aR1=150, aR2=120, mouth="grin", lid=0.4, propR=None)),
                 ("barco", relax("visera", lookx=-1)), ("ayuda", relax("saludo")),
@@ -873,7 +878,7 @@ def build_scenes():
         (at(5, "aficionado"), at(5, "Fundes"), L("FROTAR PALITOS", "no", True), (980, 120)),
         (at(5, "dos segundos"), None, text_sprite("2 SEGUNDOS", 150), (980, 110))],
         shakes=[at(5, "dos segundos")])
-    sc(6, Shots("06", 6, [(None, 1.0, 1.1, (.5, .5)), ("ventilación", 1.6, 1.7, (.45, .42)), ("todavía", 1.3, 1.2, (.5, .5))]), pops=[
+    sc(6, Shots("06", 6, [(None, 1.0, 1.1, (.5, .5)), ("ventilación", 1.6, 1.7, (.45, .42)), ("todavía", 1.3, 1.2, (.5, .5))], pj=PJ(6)), pops=[
         (at(6, "ventilación"), None, L("VENTILACIÓN"), (60, 120)),
         (at(6, "persianas"), None, L("PERSIANAS"), (60, 240)),
         (at(6, "wifi"), None, L("WIFI"), (60, 360)),
@@ -1043,7 +1048,7 @@ def render_scene(i):
     f0, f1 = round(scn["t0"] * FPS), round(scn["t1"] * FPS)
     p = subprocess.Popen(["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24",
                           "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-", "-c:v", "libx264", "-preset", "medium",
-                          "-crf", "18", "-pix_fmt", "yuv420p", out], stdin=subprocess.PIPE)
+                          "-crf", "21", "-pix_fmt", "yuv420p", out], stdin=subprocess.PIPE)
     for f in range(f0, f1):
         p.stdin.write(render_frame(scn, f / FPS, SCENES).tobytes())
     p.stdin.close()

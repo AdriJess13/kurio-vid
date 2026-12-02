@@ -9,8 +9,12 @@ import random
 from PIL import Image, ImageDraw
 
 INK = (8, 8, 10, 255)
-SKIN = (24, 24, 30, 255)
-SKIN_HI = (70, 70, 86, 255)
+SKIN = (255, 208, 168, 255)
+SKIN_HI = (255, 230, 205, 255)
+HAIR = (26, 22, 24, 255)
+HAIR_HI = (80, 72, 78, 255)
+LIP = (120, 50, 50, 255)
+BLUSH = (250, 150, 140, 255)
 SHIRT = (246, 242, 232, 255)
 JEANS = (80, 120, 190, 255)
 JEANS_D = (50, 82, 140, 255)
@@ -98,7 +102,7 @@ def _limb(d, pts, w, color, out):
         r = (w + 2 * out) / 2
         d.ellipse((x - r, y - r, x + r, y + r), fill=INK)
     d.line(pts, fill=color, width=int(w), joint="curve")
-    for x, y in (pts[1],):
+    for x, y in pts:
         r = w / 2
         d.ellipse((x - r, y - r, x + r, y + r), fill=color)
 
@@ -227,13 +231,13 @@ def draw(p, t, s, seed=1, flip=False):
             d.polygon(pts, fill=INK, outline=INK, width=int(out * 2))
     for kind, pts, rr in tufts:
         if kind == "c":
-            d.ellipse((pts[0] - rr, pts[1] - rr, pts[0] + rr, pts[1] + rr), fill=SKIN)
+            d.ellipse((pts[0] - rr, pts[1] - rr, pts[0] + rr, pts[1] + rr), fill=HAIR)
         else:
-            d.polygon(pts, fill=SKIN)
+            d.polygon(pts, fill=HAIR)
     for j in range(7):  # brillos del pelo
         a = math.radians(-70 + j * 22)
         d.line((H(math.sin(a) * 17, -math.cos(a) * 17 - 1), H(math.sin(a + 0.15) * 21, -math.cos(a + 0.15) * 21 - 1)),
-               fill=SKIN_HI, width=int(1.0 * k))
+               fill=HAIR_HI, width=int(1.0 * k))
     _limb(d, [P(0, -27, ang=lean), H(0, 8)], 5.5 * k, SKIN, out)
     hx, hy = hc
     r = 15 * k
@@ -243,7 +247,7 @@ def draw(p, t, s, seed=1, flip=False):
     for j in range(6):
         x0 = -11 + j * 4.4
         d.polygon([H(x0 - 3.2, -15), H(x0 + 3.2, -15), H(x0 + 1.8 * math.sin(j * 2.1), -5.5 - 1.5 * (j % 2))],
-                  fill=SKIN, outline=INK, width=int(out * 0.6))
+                  fill=HAIR, outline=INK, width=int(out * 0.6))
     # pañuelo
     band = [H(-15, -9), H(-6, -12.5), H(6, -12.5), H(15, -9), H(15.3, -4), H(6, -7), H(-6, -7), H(-15.3, -4)]
     d.polygon(band, fill=BAND, outline=INK, width=int(out))
@@ -276,6 +280,11 @@ def draw(p, t, s, seed=1, flip=False):
             phi = math.degrees(math.asin(max(-1, min(1, 1 - 2 * f))))
             d.chord((box[0] - 1, box[1] - 1, box[2] + 1, box[3] + 1), 180 + phi, 360 - phi, fill=SKIN, outline=INK,
                     width=int(out))
+    # mejillas y nariz
+    for ex in (-9.5, 9.5):
+        a_, b_ = H(ex - 3, 3), H(ex + 3, 6.5)
+        d.ellipse((min(a_[0], b_[0]), min(a_[1], b_[1]), max(a_[0], b_[0]), max(a_[1], b_[1])), fill=BLUSH)
+    d.arc((*H(-1.8, 1), *H(1.8, 4.5)), 20, 160, fill=(200, 130, 100, 255), width=int(1.1 * k))
     # boca
     m, op = p["mouth"], p["open"]
     mc = H(0, 7)
@@ -288,19 +297,19 @@ def draw(p, t, s, seed=1, flip=False):
         w, h = 4.2 + 1.2 * op, 2 + 4.5 * op
         a, b = H(-w, 7 - h * 0.4), H(w, 7 + h)
         bx = (min(a[0], b[0]), min(a[1], b[1]), max(a[0], b[0]), max(a[1], b[1]))
-        d.ellipse(bx, fill=MOUTH, outline=(255, 255, 255, 255), width=int(out * 0.9))
+        d.ellipse(bx, fill=MOUTH, outline=INK, width=int(out * 0.9))
         d.ellipse((bx[0] + (bx[2] - bx[0]) * 0.25, bx[1] + (bx[3] - bx[1]) * 0.55, bx[2] - (bx[2] - bx[0]) * 0.25,
                    bx[3] - out), fill=TONGUE)
     elif m == "smile":
         a, b = H(-5, 3), H(5, 10)
         bx = (min(a[0], b[0]), min(a[1], b[1]), max(a[0], b[0]), max(a[1], b[1]))
-        d.arc(bx, 20, 160, fill=(235, 235, 235, 255), width=int(1.6 * k))
+        d.arc(bx, 20, 160, fill=LIP, width=int(1.6 * k))
     elif m == "flat":
-        d.line((H(-4, 8), H(4, 7.4)), fill=(200, 200, 200, 255), width=int(1.6 * k))
+        d.line((H(-4, 8), H(4, 7.4)), fill=LIP, width=int(1.6 * k))
     elif m == "frown":
         a, b = H(-5, 7), H(5, 13)
         bx = (min(a[0], b[0]), min(a[1], b[1]), max(a[0], b[0]), max(a[1], b[1]))
-        d.arc(bx, 200, 340, fill=(220, 220, 220, 255), width=int(1.6 * k))
+        d.arc(bx, 200, 340, fill=LIP, width=int(1.6 * k))
     del mc
     # brazos encima (el derecho al final)
     draw_arm("L")

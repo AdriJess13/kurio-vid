@@ -12,7 +12,7 @@ from scipy import ndimage
 os.chdir(os.path.dirname(os.path.abspath(__file__)))
 CAJAS = {  # caja del personaje en fracciones (x0, y0, x1, y1)
     "01": (0.27, 0.12, 0.76, 0.88), "02": (0.06, 0.06, 0.46, 1.0), "03": (0.16, 0.0, 0.62, 0.96),
-    "04": (0.14, 0.08, 0.49, 1.0), "05": (0.04, 0.04, 0.63, 1.0), "07": (0.19, 0.0, 0.56, 0.98),
+    "04": (0.14, 0.08, 0.49, 1.0), "06": (0.33, 0.27, 0.66, 0.57), "05": (0.04, 0.04, 0.63, 1.0), "07": (0.19, 0.0, 0.56, 0.98),
     "08": (0.07, 0.08, 0.92, 0.97), "09": (0.37, 0.1, 0.53, 0.57),
 }
 
@@ -61,8 +61,23 @@ def recorta(n, box):
     cv2.imwrite(f"capas/{n}_fondo.png", bg)
 
 
+def limpia_restos(n, caja):
+    """Borra restos oscuros del personaje que GrabCut no separó (p. ej. bajo la hamaca de 06)."""
+    p = f"capas/{n}_fondo.png"
+    im = cv2.imread(p)
+    h, w = im.shape[:2]
+    m = np.zeros((h, w), bool)
+    x0, y0, x1, y1 = int(caja[0] * w), int(caja[1] * h), int(caja[2] * w), int(caja[3] * h)
+    m[y0:y1, x0:x1] = im[y0:y1, x0:x1].max(axis=2) < 70
+    m = ndimage.binary_dilation(m, iterations=8).astype(np.uint8) * 255
+    cv2.imwrite(p, cv2.inpaint(im, m, 9, cv2.INPAINT_TELEA))
+
+
 if __name__ == "__main__":
     for n, b in CAJAS.items():
         if len(sys.argv) == 1 or n in sys.argv[1:]:
             recorta(n, b)
+            if n == "06":
+                limpia_restos(n, (0.42, 0.45, 0.66, 0.66))
             print("ok", n)
+
