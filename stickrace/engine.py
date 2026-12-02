@@ -12,7 +12,46 @@ from . import audio
 W, H, FPS = 1080, 1920, 30
 DT = 1 / FPS
 FONT = "DejaVu Sans"
+FONT_TITLE = "DejaVu Sans"
+FONT_SCALE = 1.0
 INK = (0.04, 0.04, 0.08)
+STYLE = "noche"  # "noche" | "cuaderno"
+PAPER = (0.984, 0.969, 0.925, 1.0)
+PENCIL = (0.16, 0.16, 0.21, 1.0)
+FG = (1, 1, 1, 1)  # color de texto principal según estilo
+
+
+def set_style(name):
+    """Cambia el estilo visual global ("noche" o "cuaderno")."""
+    global STYLE, FONT, FONT_TITLE, FONT_SCALE, FG
+    STYLE = name
+    if name == "cuaderno":
+        _ensure_fonts()
+        FONT, FONT_TITLE, FONT_SCALE, FG = "Patrick Hand", "Permanent Marker", 1.3, PENCIL
+    else:
+        FONT, FONT_TITLE, FONT_SCALE, FG = "DejaVu Sans", "DejaVu Sans", 1.0, (1, 1, 1, 1)
+
+
+def _ensure_fonts():
+    """Instala las fuentes manuscritas del repo en ~/.fonts si no están."""
+    have = subprocess.run(["fc-list"], capture_output=True, text=True).stdout
+    if "Patrick Hand" in have and "Permanent Marker" in have:
+        return
+    import shutil
+    src = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "fonts")
+    dst = os.path.expanduser("~/.fonts")
+    os.makedirs(dst, exist_ok=True)
+    for f in os.listdir(src):
+        shutil.copy(os.path.join(src, f), dst)
+    subprocess.run(["fc-cache", "-f"], capture_output=True)
+
+
+def wob(i, t, amp=1.8):
+    """Desplazamiento 'tembloroso' de dibujo a mano, cambia 8 veces por segundo."""
+    if STYLE != "cuaderno":
+        return 0.0, 0.0
+    k = int(t * 8)
+    return amp * math.sin(i * 12.99 + k * 78.23), amp * math.sin(i * 39.35 + k * 11.13)
 
 # Layout
 PX0, PW = 30, 1020
@@ -69,9 +108,15 @@ def rrect(ctx, x, y, w, h, r):
     ctx.close_path()
 
 
-def font(ctx, size, bold=True):
-    ctx.select_font_face(FONT, cairo.FONT_SLANT_NORMAL, cairo.FONT_WEIGHT_BOLD if bold else cairo.FONT_WEIGHT_NORMAL)
-    ctx.set_font_size(size)
+def font(ctx, size, bold=True, title=False):
+    if STYLE == "cuaderno":
+        ctx.select_font_face(FONT_TITLE if title else FONT, cairo.FONT_SLANT_NORMAL, cairo.FONT_WEIGHT_NORMAL)
+        ctx.set_font_size(size * (0.82 if title else FONT_SCALE))
+        return
+    else:
+        ctx.select_font_face(FONT, cairo.FONT_SLANT_NORMAL,
+                             cairo.FONT_WEIGHT_BOLD if bold else cairo.FONT_WEIGHT_NORMAL)
+    ctx.set_font_size(size * FONT_SCALE)
 
 
 def wrap(ctx, text, size, maxw):
@@ -90,8 +135,8 @@ def wrap(ctx, text, size, maxw):
     return lines
 
 
-def text(ctx, s, x, y, size, color, align="center", stroke=None, sw=0, bold=True):
-    font(ctx, size, bold)
+def text(ctx, s, x, y, size, color, align="center", stroke=None, sw=0, bold=True, title=False):
+    font(ctx, size, bold, title)
     ext = ctx.text_extents(s)
     if align == "center":
         x -= ext.x_advance / 2
@@ -336,56 +381,6 @@ class Runner:
             if self.win_t is None and finish is not None and x >= finish:
                 self.win_t = t
 
-    def plan_voice(self):
-        """Coloca cada frase hablada sin solapes y ajusta bocadillos/subtítulos al audio."""
-        from . import voice
-        lines = []
-        for ri, r in enumerate(self.runners):
-            for k, (t0, t1, s) in enumerate(r.bubbles):
-                lines.append((t0, 1, ri, k, s))
-        for k, (t0, t1, s) in enumerate(self.captions):
-            lines.append((t0, 0, "n", k, s))
-        lines.sort()
-        cursor = 0.0
-        self.speech, self.shifts = [], []
-        new_b = [list(r.bubbles) for r in self.runners]
-        cap_start = {}
-        for t0, _, who, k, s in lines:
-            name = "narrador" if who == "n" else self.runners[who].name
-            x, d = voice.speak(name, s)
-            st = max(t0, cursor)
-            cursor = st + d + 0.15
-            self.speech.append((st, x))
-            self.shifts.append((t0, st, d, name, s))
-            if who == "n":
-                cap_start[k] = (st, d)
-            else:
-                new_b[who][k] = (st - 0.05, st + max(d + 0.5, 1.3), s)
-        for ri, r in enumerate(self.runners):
-            r.bubbles = new_b[ri]
-        caps = []
-        order = sorted(cap_start)
-        for i, k in enumerate(order):
-            st, d = cap_start[k]
-            end = st + d + 0.7
-            if i + 1 < len(order):
-                end = min(end, cap_start[order[i + 1]][0])
-            caps.append((st, max(end, st + d + 0.1), self.captions[k][2]))
-        self.captions = caps
-        # moraleja: cada bloque aparece cuando el narrador lo dice
-        self.moral_t = max(self.moral_t, cursor + 0.2)
-        mt = self.moral_t + 0.5
-        self.moral_reveal = []
-        for item in self.moral:
-            s = item[0] if isinstance(item, tuple) else item
-            x, d = voice.speak("narrador", s)
-            self.speech.append((mt, x))
-            self.moral_reveal.append(mt - self.moral_t)
-            mt += d + 0.35
-        self.cta_t = mt - self.moral_t + 0.1
-        self.dur = mt + 2.2
-        self.n = int(self.dur * FPS)
-
     def events(self):
         ev = []
         for start, dur, kind, P in self.segs:
@@ -429,9 +424,16 @@ def draw_stick(ctx, runner, fr, sx, ground, t):
     low = max(max(p[1] for k, p in J.items() if k != "head"), J["head"][1] + HEAD_R)
     oy = ground - low - P["lift"] + P["sink"]
     ox = sx + P["jx"]
-    G = {k: (ox + p[0], oy + p[1]) for k, p in J.items()}
+    G = {}
+    for i, (k, p) in enumerate(J.items()):
+        dx, dy = wob(i + 7 * id(runner) % 13, t)
+        G[k] = (ox + p[0] + dx, oy + p[1] + dy)
     col = runner.color
     far = mix(col, INK, 0.38)
+    if STYLE == "cuaderno":
+        col_body, far = PENCIL, mix(PENCIL, (1, 1, 1, 1), 0.35)
+    else:
+        col_body = col
     attrs = fr["P"]
 
     # sombra
@@ -451,7 +453,7 @@ def draw_stick(ctx, runner, fr, sx, ground, t):
         for i, dy in enumerate((-160, -110, -60)):
             ln = 70 + 40 * ((i * 37 + int(t * 20)) % 3)
             ctx.set_line_width(5)
-            rgba(ctx, col, a)
+            rgba(ctx, PENCIL if STYLE == "cuaderno" else col, a)
             ctx.move_to(ox - 70 - i * 15, ground + dy)
             ctx.line_to(ox - 70 - i * 15 - ln, ground + dy)
             ctx.stroke()
@@ -463,6 +465,11 @@ def draw_stick(ctx, runner, fr, sx, ground, t):
         ctx.move_to(*pts[0])
         for p in pts[1:]:
             ctx.line_to(*p)
+        if STYLE == "cuaderno":
+            ctx.set_line_width(w - 2)
+            rgba(ctx, c)
+            ctx.stroke()
+            return
         ctx.set_line_width(w + 7)
         rgba(ctx, INK)
         ctx.stroke_preserve()
@@ -474,21 +481,21 @@ def draw_stick(ctx, runner, fr, sx, ground, t):
     ctx.set_line_join(cairo.LINE_JOIN_ROUND)
     limb([G["sh"], G["elbowL"], G["handL"]], far, LIMB_W)
     limb([G["hip"], G["kneeL"], G["footL"]], far, LIMB_W)
-    limb([G["hip"], G["neck"]], col, LIMB_W + 3)
-    limb([G["hip"], G["kneeR"], G["footR"]], col, LIMB_W)
+    limb([G["hip"], G["neck"]], col_body, LIMB_W + 3)
+    limb([G["hip"], G["kneeR"], G["footR"]], col_body, LIMB_W)
     if runner.accessory == "headband":
         pass
     # cabeza
     hx, hy = G["head"]
     ctx.arc(hx, hy, HEAD_R + 3.5, 0, 2 * math.pi)
-    rgba(ctx, INK)
+    rgba(ctx, PENCIL if STYLE == "cuaderno" else INK)
     ctx.fill()
     ctx.arc(hx, hy, HEAD_R, 0, 2 * math.pi)
     rgba(ctx, col)
     ctx.fill()
     draw_face(ctx, hx, hy, head_ang, attrs, t)
     draw_accessory(ctx, runner, hx, hy, head_ang, fr, t)
-    limb([G["sh"], G["elbowR"], G["handR"]], col, LIMB_W)
+    limb([G["sh"], G["elbowR"], G["handR"]], col_body, LIMB_W)
     if attrs.get("dizzy"):
         for i in range(3):
             a = t * 5 + i * 2.09
@@ -995,8 +1002,22 @@ class Race:
     # --------------------------------------------------------------- render
     def draw_frame(self, ctx, f):
         t = f * DT
-        rgba(ctx, hexc("#0b0b16"))
-        ctx.paint()
+        if STYLE == "cuaderno":
+            rgba(ctx, mix(PAPER, (0.9, 0.85, 0.75, 1), 0.25))
+            ctx.paint()
+            ctx.set_line_width(2)
+            rgba(ctx, (0.45, 0.62, 0.88, 0.35))
+            for yy in range(60, H, 46):
+                ctx.move_to(0, yy)
+                ctx.line_to(W, yy)
+            ctx.stroke()
+            rgba(ctx, (0.9, 0.35, 0.35, 0.5))
+            ctx.move_to(18, 0)
+            ctx.line_to(18, H)
+            ctx.stroke()
+        else:
+            rgba(ctx, hexc("#0b0b16"))
+            ctx.paint()
         self.draw_header(ctx, f, t)
         for li, r in enumerate(self.runners):
             self.draw_lane(ctx, li, r, f, t, self.cams[li][f])
@@ -1011,14 +1032,14 @@ class Race:
         a, b = self.runners
         # gancho
         if self.hook:
-            text(ctx, self.hook, W / 2, 92, 40, (1, 1, 1, 0.85))
+            text(ctx, self.hook, W / 2, 92, 40, (FG[0], FG[1], FG[2], 0.85))
         # título A vs B (auto-ajuste)
         size = 96
         while True:
-            font(ctx, size)
+            font(ctx, size, title=True)
             wa = ctx.text_extents(a.name).x_advance
             wb = ctx.text_extents(b.name).x_advance
-            font(ctx, size * 0.55)
+            font(ctx, size * 0.55, title=True)
             wv = ctx.text_extents(" vs ").x_advance
             if wa + wb + wv < 990 or size < 40:
                 break
@@ -1028,18 +1049,25 @@ class Race:
         ctx.translate(W / 2, 205)
         ctx.scale(pulse, pulse)
         x = -(wa + wb + wv) / 2
-        text(ctx, a.name, x, 0, size, a.color, align="left", stroke=INK, sw=10)
-        text(ctx, " vs ", x + wa, -size * 0.12, size * 0.55, (1, 1, 1, 1), align="left", stroke=INK, sw=8)
-        text(ctx, b.name, x + wa + wv, 0, size, b.color, align="left", stroke=INK, sw=10)
+        sw_ = 7 if STYLE == "cuaderno" else 10
+        sk = PENCIL if STYLE == "cuaderno" else INK
+        text(ctx, a.name, x, 0, size, a.color, align="left", stroke=sk, sw=sw_, title=True)
+        if STYLE == "cuaderno":
+            text(ctx, " vs ", x + wa, -size * 0.12, size * 0.55, PENCIL, align="left", title=True)
+        else:
+            text(ctx, " vs ", x + wa, -size * 0.12, size * 0.55, (1, 1, 1, 1), align="left", stroke=INK, sw=8)
+        text(ctx, b.name, x + wa + wv, 0, size, b.color, align="left", stroke=sk, sw=sw_, title=True)
         ctx.restore()
         # barra de progreso
         y = 305
         x0, x1 = 110, 930
         ctx.set_line_cap(cairo.LINE_CAP_ROUND)
-        ctx.set_line_width(12)
-        rgba(ctx, (1, 1, 1, 0.13))
+        ctx.set_line_width(12 if STYLE != "cuaderno" else 4)
+        rgba(ctx, (1, 1, 1, 0.13) if STYLE != "cuaderno" else PENCIL)
         ctx.move_to(x0, y)
-        ctx.line_to(x1, y)
+        for i in range(1, 21):
+            dx, dy = wob(100 + i, t, 1.2)
+            ctx.line_to(x0 + (x1 - x0) * i / 20, y + dy)
         ctx.stroke()
         # bandera
         for i in range(3):
@@ -1048,7 +1076,7 @@ class Race:
                 rgba(ctx, (1, 1, 1, 1) if (i + j) % 2 == 0 else INK)
                 ctx.fill()
         ctx.set_line_width(4)
-        rgba(ctx, (1, 1, 1, 1))
+        rgba(ctx, FG)
         ctx.move_to(x1 + 22, y - 22)
         ctx.line_to(x1 + 22, y + 18)
         ctx.stroke()
@@ -1071,6 +1099,72 @@ class Race:
         ctx.save()
         rrect(ctx, PX0, y0, PW, y1 - y0, 30)
         ctx.clip()
+        if STYLE == "cuaderno":
+            self.draw_lane_paper(ctx, li, col, ground, y0, y1, cam, t)
+        else:
+            self.draw_lane_night(ctx, li, col, ground, y0, y1, cam, t)
+        # obstáculos de este carril
+        for ob in self.obstacles:
+            if ob["lane"] == li:
+                ox = PX0 + ob["x"] - cam
+                if -300 < ox < W + 300:
+                    draw_obstacle(ctx, ob, ox, ground, t, col)
+        fr = r.frames[f]
+        rx = PX0 + fr["x"] - cam
+        # accesorio perdido (corona que sale volando)
+        if r.lose_acc_at is not None and t >= r.lose_acc_at and r.accessory == "crown":
+            lf = int(r.lose_acc_at * FPS)
+            x0w = r.frames[lf]["x"] + 30
+            dt_ = t - r.lose_acc_at
+            vx, vy, gg = 320, -620, 2000
+            tl = (-vy) / gg * 2 * 0.86
+            tt = min(dt_, tl)
+            cx = x0w + vx * tt
+            cy = ground - 230 + vy * tt + 0.5 * gg * tt * tt
+            ang = 9 * tt if dt_ < tl else 9 * tl
+            if dt_ >= tl:
+                cy = ground - 8
+                ang = 0.25
+            draw_crown(ctx, PX0 + cx - cam, cy, ang, 0.9)
+        G = draw_stick(ctx, r, fr, rx, ground, t)
+        # etiqueta + energía
+        tag_y = ground - 335
+        if -200 < rx < W + 200:
+            tw = badge(ctx, r.name, clamp(rx, PX0 + 140, PX0 + PW - 140), tag_y, 28, col,
+                       INK if r.dark_text else (1, 1, 1, 1))
+            e = r.energy_at(t)
+            if e is not None:
+                self.draw_battery(ctx, clamp(rx, PX0 + 140, PX0 + PW - 140) + tw / 2 + 50, tag_y, e)
+        # bocadillos
+        for t0, t1, s in r.bubbles:
+            if t0 <= t < t1:
+                self.draw_bubble(ctx, s, rx, tag_y - 34, t - t0, t1 - t, y0)
+        # distancia respecto al rival
+        other = self.runners[1 - li].frames[f]["x"]
+        d = (fr["x"] - other) / 100
+        if abs(d) >= 1 and t > 2.2 and -200 < rx < W + 200:
+            tx = clamp(rx, PX0 + 140, PX0 + PW - 140) - tw / 2 - 16
+            lab = f"{'+' if d > 0 else '-'}{abs(d):.0f} m"
+            font(ctx, 26)
+            bw = ctx.text_extents(lab).x_advance + 26
+            badge(ctx, lab, tx - bw / 2, tag_y, 26, hexc("#38e09b") if d > 0 else hexc("#ff4d5e"),
+                  INK if d > 0 else (1, 1, 1, 1))
+        ctx.restore()
+        # borde del panel
+        rrect(ctx, PX0, y0, PW, y1 - y0, 30)
+        if STYLE == "cuaderno":
+            ctx.set_line_width(7)
+            rgba(ctx, col, 0.9)
+            ctx.stroke_preserve()
+            ctx.set_line_width(2.5)
+            rgba(ctx, PENCIL)
+            ctx.stroke()
+        else:
+            ctx.set_line_width(5)
+            rgba(ctx, col, 0.85)
+            ctx.stroke()
+
+    def draw_lane_night(self, ctx, li, col, ground, y0, y1, cam, t):
         # cielo
         g = cairo.LinearGradient(0, y0, 0, ground)
         top = mix(hexc("#0f1030"), col, 0.12)
@@ -1161,58 +1255,131 @@ class Race:
                     rgba(ctx, (1, 1, 1, 1) if (i + j) % 2 == 0 else INK)
                     ctx.fill()
             badge(ctx, "META", fx + 68, ground - 370, 30, hexc("#ffd23f"), INK)
-        # obstáculos de este carril
-        for ob in self.obstacles:
-            if ob["lane"] == li:
-                ox = PX0 + ob["x"] - cam
-                if -300 < ox < W + 300:
-                    draw_obstacle(ctx, ob, ox, ground, t, col)
-        fr = r.frames[f]
-        rx = PX0 + fr["x"] - cam
-        # accesorio perdido (corona que sale volando)
-        if r.lose_acc_at is not None and t >= r.lose_acc_at and r.accessory == "crown":
-            lf = int(r.lose_acc_at * FPS)
-            x0w = r.frames[lf]["x"] + 30
-            dt_ = t - r.lose_acc_at
-            vx, vy, gg = 320, -620, 2000
-            tl = (-vy) / gg * 2 * 0.86
-            tt = min(dt_, tl)
-            cx = x0w + vx * tt
-            cy = ground - 230 + vy * tt + 0.5 * gg * tt * tt
-            ang = 9 * tt if dt_ < tl else 9 * tl
-            if dt_ >= tl:
-                cy = ground - 8
-                ang = 0.25
-            draw_crown(ctx, PX0 + cx - cam, cy, ang, 0.9)
-        G = draw_stick(ctx, r, fr, rx, ground, t)
-        # etiqueta + energía
-        tag_y = ground - 335
-        if -200 < rx < W + 200:
-            tw = badge(ctx, r.name, clamp(rx, PX0 + 140, PX0 + PW - 140), tag_y, 28, col,
-                       INK if r.dark_text else (1, 1, 1, 1))
-            e = r.energy_at(t)
-            if e is not None:
-                self.draw_battery(ctx, clamp(rx, PX0 + 140, PX0 + PW - 140) + tw / 2 + 50, tag_y, e)
-        # bocadillos
-        for t0, t1, s in r.bubbles:
-            if t0 <= t < t1:
-                self.draw_bubble(ctx, s, rx, tag_y - 34, t - t0, t1 - t, y0)
-        # distancia respecto al rival
-        other = self.runners[1 - li].frames[f]["x"]
-        d = (fr["x"] - other) / 100
-        if abs(d) >= 1 and t > 2.2 and -200 < rx < W + 200:
-            tx = clamp(rx, PX0 + 140, PX0 + PW - 140) - tw / 2 - 16
-            lab = f"{'+' if d > 0 else '-'}{abs(d):.0f} m"
-            font(ctx, 26)
-            bw = ctx.text_extents(lab).x_advance + 26
-            badge(ctx, lab, tx - bw / 2, tag_y, 26, hexc("#38e09b") if d > 0 else hexc("#ff4d5e"),
-                  INK if d > 0 else (1, 1, 1, 1))
-        ctx.restore()
-        # borde del panel
-        rrect(ctx, PX0, y0, PW, y1 - y0, 30)
-        ctx.set_line_width(5)
-        rgba(ctx, col, 0.85)
+
+    def draw_lane_paper(self, ctx, li, col, ground, y0, y1, cam, t):
+        paper = mix(PAPER, col, 0.07)
+        rgba(ctx, paper)
+        ctx.paint()
+        ctx.set_line_width(2)
+        rgba(ctx, (0.45, 0.62, 0.88, 0.3))
+        for yy in range(y0 + 40, y1, 46):
+            ctx.move_to(PX0, yy)
+            ctx.line_to(PX0 + PW, yy)
         ctx.stroke()
+        ctx.set_line_cap(cairo.LINE_CAP_ROUND)
+        ctx.set_line_join(cairo.LINE_JOIN_ROUND)
+        # sol garabateado
+        sx, sy = PX0 + PW - 120, y0 + 95
+        ctx.arc(sx, sy, 34, 0, 2 * math.pi)
+        rgba(ctx, (1.0, 0.85, 0.25, 0.75))
+        ctx.fill_preserve()
+        ctx.set_line_width(3.5)
+        rgba(ctx, PENCIL)
+        ctx.stroke()
+        for k in range(10):
+            a = k * math.pi / 5 + t * 0.4
+            ctx.move_to(sx + math.cos(a) * 44, sy + math.sin(a) * 44)
+            ctx.line_to(sx + math.cos(a) * 60, sy + math.sin(a) * 60)
+        ctx.stroke()
+        # nubes (parallax)
+        sp = 560
+        k0 = int((cam * 0.15) // sp) - 1
+        for k in range(k0, k0 + PW // sp + 3):
+            cx = PX0 + k * sp + (k * 131 % 200) - cam * 0.15
+            cy = y0 + 70 + (k * 71 % 80)
+            for dx, dy, r in ((-34, 6, 22), (0, -8, 30), (36, 6, 22)):
+                ctx.new_sub_path()
+                ctx.arc(cx + dx, cy + dy, r, 0, 2 * math.pi)
+            rgba(ctx, (1, 1, 1, 0.95))
+            ctx.fill_preserve()
+            ctx.set_line_width(3)
+            rgba(ctx, PENCIL, 0.7)
+            ctx.stroke()
+        # colinas (sólo trazo)
+        ctx.set_line_width(3)
+        rgba(ctx, PENCIL, 0.45)
+        for sx_ in range(0, PW + 21, 20):
+            wx = sx_ + cam * 0.35
+            yy = ground - 70 - ridge(wx, 2.3 + li, 50) - 25
+            (ctx.move_to if sx_ == 0 else ctx.line_to)(PX0 + sx_, yy)
+        ctx.stroke()
+        # árboles garabato
+        sp = 430
+        k0 = int((cam * 0.7) // sp) - 1
+        for k in range(k0, k0 + PW // sp + 3):
+            tx = PX0 + k * sp + (k * 97 % 150) - cam * 0.7
+            h = 70 + (k * 53 % 50)
+            ctx.set_line_width(5)
+            rgba(ctx, PENCIL, 0.75)
+            ctx.move_to(tx, ground)
+            ctx.line_to(tx, ground - h)
+            ctx.stroke()
+            r = 34 + (k * 31 % 14)
+            ctx.new_path()
+            for q in range(0, 37):
+                a = q * math.pi / 18
+                rr = r + 5 * math.sin(a * 5 + k)
+                (ctx.move_to if q == 0 else ctx.line_to)(tx + math.cos(a) * rr, ground - h - 22 + math.sin(a) * rr)
+            rgba(ctx, (0.45, 0.8, 0.45, 0.45))
+            ctx.fill_preserve()
+            ctx.set_line_width(3)
+            rgba(ctx, PENCIL, 0.75)
+            ctx.stroke()
+        # suelo: línea a lápiz + rayado
+        ctx.set_line_width(5)
+        rgba(ctx, PENCIL)
+        for i in range(0, PW // 40 + 2):
+            dx, dy = wob(200 + i, t, 1.5)
+            (ctx.move_to if i == 0 else ctx.line_to)(PX0 + i * 40, ground + dy)
+        ctx.stroke()
+        ctx.set_line_width(2.5)
+        rgba(ctx, PENCIL, 0.35)
+        k0 = int(cam // 34) - 1
+        for k in range(k0, k0 + PW // 34 + 3):
+            hx = PX0 + k * 34 - cam
+            ctx.move_to(hx, ground + 12)
+            ctx.line_to(hx - 16, ground + 30)
+        ctx.stroke()
+        # marcas de distancia
+        k0 = int(cam // 1000) - 1
+        for k in range(k0, k0 + 3):
+            mx = PX0 + k * 1000 - cam
+            if 0 < k * 1000 < self.finish:
+                text(ctx, f"{k * 10} m", mx, ground + 66, 24, PENCIL)
+        # salida (línea discontinua)
+        sx = PX0 - cam
+        if -50 < sx < W:
+            ctx.set_line_width(5)
+            rgba(ctx, PENCIL)
+            ctx.set_dash([14, 10])
+            ctx.move_to(sx, ground - 40)
+            ctx.line_to(sx, y1)
+            ctx.stroke()
+            ctx.set_dash([])
+            text(ctx, "SALIDA", sx, ground + 66, 24, PENCIL)
+        # meta
+        fx = PX0 + self.finish - cam
+        if -100 < fx < W + 100:
+            for i in range(int((y1 - ground) / 14) + 1):
+                for j in range(2):
+                    if (i + j) % 2:
+                        ctx.rectangle(fx - 14 + j * 14, ground + i * 14, 14, 14)
+            rgba(ctx, PENCIL)
+            ctx.fill()
+            ctx.set_line_width(6)
+            ctx.move_to(fx + 20, ground)
+            ctx.line_to(fx + 20, ground - 330)
+            ctx.stroke()
+            wave = math.sin(t * 6) * 6
+            ctx.set_line_width(3)
+            ctx.rectangle(fx + 24, ground - 330 + wave * 0.3, 88, 66)
+            ctx.stroke()
+            for i in range(4):
+                for j in range(3):
+                    if (i + j) % 2:
+                        ctx.rectangle(fx + 24 + i * 22, ground - 330 + j * 22 + wave * (i / 4), 22, 22)
+            ctx.fill()
+            badge(ctx, "META", fx + 68, ground - 370, 30, hexc("#ffd23f"), INK)
 
     def draw_battery(self, ctx, x, y, e):
         w, h = 74, 34
@@ -1287,7 +1454,20 @@ class Race:
                 ctx.translate(-W / 2, -cy)
                 start = cy - (len(lines) - 1) * 33 + 18
                 for i, l in enumerate(lines):
-                    text(ctx, l, W / 2, start + i * 66, 56, (1, 1, 1, a), stroke=(0, 0, 0, a), sw=12)
+                    if STYLE == "cuaderno":
+                        font(ctx, 56)
+                        lw = ctx.text_extents(l).x_advance
+                        yy = start + i * 66
+                        ctx.move_to(W / 2 - lw / 2 - 18, yy - 44)
+                        ctx.line_to(W / 2 + lw / 2 + 14, yy - 48)
+                        ctx.line_to(W / 2 + lw / 2 + 18, yy + 12)
+                        ctx.line_to(W / 2 - lw / 2 - 14, yy + 16)
+                        ctx.close_path()
+                        rgba(ctx, (1.0, 0.9, 0.2, 0.7 * a))
+                        ctx.fill()
+                        text(ctx, l, W / 2, yy, 56, (PENCIL[0], PENCIL[1], PENCIL[2], a))
+                    else:
+                        text(ctx, l, W / 2, start + i * 66, 56, (1, 1, 1, a), stroke=(0, 0, 0, a), sw=12)
                 ctx.restore()
 
     def draw_countdown(self, ctx, t):
@@ -1324,14 +1504,17 @@ class Race:
 
     def draw_moral(self, ctx, age):
         a = smooth(age / 0.5)
-        rgba(ctx, (0.03, 0.03, 0.07, 0.9 * a))
+        if STYLE == "cuaderno":
+            rgba(ctx, (PAPER[0], PAPER[1], PAPER[2], 0.96 * a))
+        else:
+            rgba(ctx, (0.03, 0.03, 0.07, 0.9 * a))
         ctx.paint()
         win = self.runners[self.winner]
         lose = self.runners[1 - self.winner]
         blocks = []
         for item in self.moral:
             s, who = item if isinstance(item, tuple) else (item, None)
-            c = {"a": self.runners[0].color, "b": self.runners[1].color, None: (1, 1, 1, 1)}.get(who, (1, 1, 1, 1))
+            c = {"a": self.runners[0].color, "b": self.runners[1].color}.get(who, FG)
             blocks.append((wrap(ctx, s, 66, 920), c))
         total = sum(len(ls) * 82 + 50 for ls, _ in blocks)
         y = H / 2 - total / 2 + 40
@@ -1340,7 +1523,9 @@ class Race:
             u = smooth((age - t0) / 0.35)
             if u > 0:
                 for l in ls:
-                    text(ctx, l, W / 2, y + (1 - u) * 30, 66, (c[0], c[1], c[2], u), stroke=(0, 0, 0, u), sw=8)
+                    sk = (PENCIL[0], PENCIL[1], PENCIL[2], u) if STYLE == "cuaderno" else (0, 0, 0, u)
+                    text(ctx, l, W / 2, y + (1 - u) * 30, 66, (c[0], c[1], c[2], u), stroke=sk,
+                         sw=(5 if c != FG else 0) if STYLE == "cuaderno" else 8, title=STYLE == "cuaderno")
                     y += 82
             else:
                 y += 82 * len(ls)
@@ -1357,7 +1542,8 @@ class Race:
         _ = lose
 
     # --------------------------------------------------------------- salida
-    def render(self, out_dir, preview_frames=None):
+    def render(self, out_dir, preview_frames=None, style="noche"):
+        set_style(style)
         self.prepare()
         os.makedirs(out_dir, exist_ok=True)
         surf = cairo.ImageSurface(cairo.FORMAT_ARGB32, W, H)

@@ -27,6 +27,14 @@ python render.py --preview ego # PNGs de fotogramas clave en output/preview/
 python render.py --report ego  # quién gana, cuándo y posiciones (para ajustar guiones)
 ```
 
+## Estilos
+
+- `noche` (por defecto): pista de atletismo nocturna, colores planos. Salida en `output/`.
+- `cuaderno`: dibujado a mano en papel de libreta, trazo a lápiz que tiembla, subtítulos con
+  fosforito y letra manuscrita. `python render.py --cuaderno [vídeos]`. Salida en `output/cuaderno/`.
+  Usa las fuentes de `fonts/` (Patrick Hand y Permanent Marker, licencias OFL/Apache), que se
+  instalan solas en `~/.fonts` si faltan.
+
 ## Voces
 
 Cada frase (bocadillos de los personajes, subtítulos y moraleja del narrador) se locuta con

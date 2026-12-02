@@ -6,6 +6,7 @@ Uso:
     python render.py ego miedo       # sólo algunos
     python render.py --report ego    # tiempos/posiciones (para ajustar guiones)
     python render.py --preview ego   # PNGs de fotogramas clave
+    python render.py --cuaderno ego  # estilo cuaderno dibujado a mano (en output/cuaderno/)
 """
 import sys
 from concurrent.futures import ProcessPoolExecutor
@@ -15,11 +16,16 @@ from stickrace.scenarios import ALL
 OUT = "output"
 
 
-def _render(key):
-    return ALL[key]().render(OUT)
+def _render(job):
+    key, style = job
+    return ALL[key]().render(OUT if style == "noche" else f"{OUT}/{style}", style=style)
 
 
 def main(argv):
+    style = "noche"
+    if "--cuaderno" in argv:
+        style = "cuaderno"
+        argv = [a for a in argv if a != "--cuaderno"]
     mode = None
     if argv and argv[0].startswith("--"):
         mode, argv = argv[0], argv[1:]
@@ -32,11 +38,12 @@ def main(argv):
             ALL[k]().report()
     elif mode == "--preview":
         for k in keys:
-            for p in ALL[k]().render(OUT + "/preview", preview_frames=[1.0, 4, 7, 11, 13, 15, 18, 21, 25]):
+            for p in ALL[k]().render(OUT + "/preview", preview_frames=[1.0, 4, 7, 11, 13, 15, 18, 21, 25],
+                                     style=style):
                 print(p)
     else:
         with ProcessPoolExecutor() as ex:
-            for path in ex.map(_render, keys):
+            for path in ex.map(_render, [(k, style) for k in keys]):
                 print("OK", path)
 
 
