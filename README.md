@@ -21,6 +21,10 @@ The same scene is rendered in a neutral base version and ten styles:
 | `09-LegoStyle` | Glossy toy bricks with studs, minifigure (rigid legs swing from the hip), tiled floor, soft shadows, blurred background | Three.js, MeshPhysicalMaterial clearcoat + RoomEnvironment |
 | `10-Explainer3D` | Pastel peach & mint clay world, close low 3/4 camera, blurred background layer, sharp worker with contact shadow | Three.js, two layered canvases |
 
+## Rendered videos
+
+Ready-made renders are in [`renders/`](renders) (H.264, CRF 18), with a contact sheet of every style at 3.1 s.
+
 ## Run
 
 ```bash
