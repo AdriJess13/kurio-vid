@@ -32,6 +32,7 @@ CARMELO = "5egO01tkUjEzu7xSSE8M"  # narrador psicología
 STAGE = (40, 330, 1000, 1290)  # x, y, w, h  (y1 = 1620)
 GROUND = 1545
 HX, HS = 330, 1.45  # posición y escala del protagonista
+HX2 = 760  # posición del rival (si lo hay), mirando hacia la izquierda
 CARD_Y, CARD_W = 372, 880
 GREEN, RED, ORANGE = hexc("#38c98a"), hexc("#ff5a5f"), hexc("#ff8a3d")
 
@@ -254,6 +255,66 @@ def draw_icon(ctx, name, cx, cy, s, t, bg=(1, 1, 1, 1)):
         ctx.stroke()
         text(ctx, "?", s * 0.45, s * 0.85, s * 1.1, RED, title=True)
         ctx.restore()
+    elif name == "fridge":
+        rrect(ctx, -s * 0.65, -s * 1.0, s * 1.3, s * 2.0, 14)
+        _fs(ctx, hexc("#dff1ff"))
+        _pen(ctx, 5)
+        ctx.move_to(-s * 0.65, -s * 0.3)
+        ctx.line_to(s * 0.65, -s * 0.3)
+        ctx.move_to(s * 0.45, -s * 0.75)
+        ctx.line_to(s * 0.45, -s * 0.5)
+        ctx.move_to(s * 0.45, -s * 0.05)
+        ctx.line_to(s * 0.45, s * 0.35)
+        ctx.stroke()
+        text(ctx, "?", -s * 1.05, -s * 0.3 + math.sin(t * 4) * 8, 60, RED, title=True)
+    elif name == "tv":
+        _pen(ctx, 5)
+        ctx.move_to(-s * 0.4, -s * 1.05)
+        ctx.line_to(0, -s * 0.7)
+        ctx.line_to(s * 0.4, -s * 1.05)
+        ctx.stroke()
+        rrect(ctx, -s * 1.2, -s * 0.7, s * 2.4, s * 1.5, 16)
+        _fs(ctx, hexc("#555a6e"))
+        rrect(ctx, -s * 1.02, -s * 0.54, s * 2.04, s * 1.18, 10)
+        k = int(t * 2) % 3
+        _fs(ctx, hexc(("#ff8a3d", "#6fb7ff", "#b07cff")[k]), 3)
+        ctx.move_to(-s * 0.2, -s * 0.25)
+        ctx.line_to(s * 0.3, 0.05 * s)
+        ctx.line_to(-s * 0.2, s * 0.35)
+        ctx.close_path()
+        rgba(ctx, (1, 1, 1, 0.9))
+        ctx.fill()
+    elif name == "snow":
+        _pen(ctx, 7)
+        rgba(ctx, hexc("#3f8fe0"))
+        ctx.rotate(t * 0.6)
+        for k in range(6):
+            a = k * math.pi / 3
+            ca, sa = math.cos(a), math.sin(a)
+            ctx.move_to(0, 0)
+            ctx.line_to(ca * s, sa * s)
+            for d in (0.55, 0.8):
+                px, py = ca * s * d, sa * s * d
+                for side in (-1, 1):
+                    b = a + side * 0.7
+                    ctx.move_to(px, py)
+                    ctx.line_to(px + math.cos(b) * s * 0.25, py + math.sin(b) * s * 0.25)
+        ctx.stroke()
+    elif name == "sneeze":
+        k = 1 + 0.08 * math.sin(t * 9)
+        ctx.scale(k, k)
+        ctx.new_path()
+        for q in range(25):
+            a = q * 2 * math.pi / 24
+            rr = s * (1.05 if q % 2 else 0.75)
+            (ctx.move_to if q == 0 else ctx.line_to)(math.cos(a) * rr * 1.3, math.sin(a) * rr)
+        ctx.close_path()
+        _fs(ctx, hexc("#ffd23f"))
+        text(ctx, "¡ACHÍS!", 0, 16, 46, E.PENCIL, title=True)
+    elif name == "vs":
+        ctx.arc(0, 0, s, 0, 2 * math.pi)
+        _fs(ctx, hexc("#ffd23f"))
+        text(ctx, "VS", 0, s * 0.35, s * 1.1, E.PENCIL, title=True)
     elif name == "heart":
         ctx.move_to(0, s * 0.8)
         ctx.curve_to(-s * 1.4, -s * 0.2, -s * 0.6, -s * 1.2, 0, -s * 0.45)
@@ -295,7 +356,10 @@ class Story:
     finish = 0  # para reutilizar Race.draw_lane_paper (sin salida ni meta)
 
     def __init__(self, slug, series, title, scenes, narrator=ENZO, hero_voice=KAITO, hero_color="#ff8a3d",
-                 series_color="#3fa7ff"):
+                 series_color="#3fa7ff", hero_name="KURIO", rival=None):
+        """rival: dict(name, color, voice) para un segundo personaje (escenas con line2 / pose2 / score)."""
+        self.hero_name = hero_name
+        self.rival = rival
         self.slug = slug
         self.series = series
         self.title = title
@@ -311,10 +375,13 @@ class Story:
         t = 0.5
         self.speech, self.caps, self.bubbles, self.cards = [], [], [], []
         self.sfx, self.countdowns, self.spans, self.log = [], [], [], []
-        script, prev_k, appear = [], None, 0.0
+        script, script2, prev_k, appear = [], [], None, 0.0
+        self.scores = []
         for i, sc in enumerate(self.scenes):
             s0 = t
-            order = ["line", "say"] if sc.get("line_first") else ["say", "line"]
+            order = sc.get("order") or (["line", "say"] if sc.get("line_first") else ["say", "line", "line2"])
+            if "score" in sc:
+                self.scores.append((s0 + 0.2, sc["score"]))
             card = sc.get("card")
             if card is not None:
                 k = card.get("k", id(card))
@@ -331,9 +398,11 @@ class Story:
                 if not s:
                     continue
                 narr = kind == "say"
-                x, d = voice.speak_id(self.narrator if narr else self.hero_voice, s, narrator=narr)
+                vid = {"say": self.narrator, "line": self.hero_voice}.get(kind) or self.rival["voice"]
+                x, d = voice.speak_id(vid, s, narrator=narr)
                 self.speech.append((t, x))
-                self.log.append((t, d, "NARRADOR" if narr else "KURIO", s))
+                who = "NARRADOR" if narr else (self.hero_name if kind == "line" else self.rival["name"])
+                self.log.append((t, d, who, s))
                 if narr:
                     chunks = chunk_caption(s)
                     tot = sum(len(c) for c in chunks)
@@ -343,7 +412,7 @@ class Story:
                         self.caps.append((cs, cs + cd + 0.15, c))
                         cs += cd
                 else:
-                    self.bubbles.append((t - 0.05, t + max(d + 0.45, 1.3), s))
+                    self.bubbles.append((t - 0.05, t + max(d + 0.45, 1.3), s, 0 if kind == "line" else 1))
                     self.sfx.append((t - 0.05, "pop", 0.8))
                 t += d + 0.25
             if sc.get("countdown"):
@@ -361,10 +430,17 @@ class Story:
             kind, opts = (pose, {}) if isinstance(pose, str) else pose
             dur = t - (0.0 if i == 0 else s0)
             script.append((kind, dur, dict(opts)))
+            pose2 = sc.get("pose2", "stand")
+            kind2, opts2 = (pose2, {}) if isinstance(pose2, str) else pose2
+            script2.append((kind2, dur, dict(opts2)))
         self.dur = t + 0.4
         self.n = int(self.dur * FPS)
-        self.hero = Runner("KURIO", self.hero_color, script)
+        self.hero = Runner(self.hero_name, self.hero_color, script)
         self.hero.simulate(self.n + 2, None)
+        self.rival_r = None
+        if self.rival:
+            self.rival_r = Runner(self.rival["name"], hexc(self.rival["color"]), script2)
+            self.rival_r.simulate(self.n + 2, None)
         rnd = random.Random(5)
         self.night_stars = [(rnd.uniform(60, 1020), rnd.uniform(350, 1150), rnd.uniform(5, 11), rnd.uniform(0, 6))
                             for _ in range(28)]
@@ -414,16 +490,42 @@ class Story:
         ctx.translate(-HX, -GROUND)
         G = draw_stick(ctx, self.hero, fr, HX, GROUND, t)
         ctx.restore()
-        badge(ctx, "KURIO", HX, GROUND + 50, 26, self.hero_color, E.INK)
+        heads = [(HX + (G["head"][0] - HX) * HS, GROUND + (G["head"][1] - GROUND) * HS)]
+        score = None
+        for ts, sc_ in self.scores:
+            if t >= ts:
+                score = sc_
+        if self.rival_r is not None:
+            fr2 = self.rival_r.frames[min(f, len(self.rival_r.frames) - 1)]
+            ctx.save()
+            ctx.translate(HX2, GROUND)
+            ctx.scale(-HS, HS)
+            ctx.translate(-HX2, -GROUND)
+            G2 = draw_stick(ctx, self.rival_r, fr2, HX2, GROUND, t)
+            ctx.restore()
+            heads.append((HX2 - (G2["head"][0] - HX2) * HS, GROUND + (G2["head"][1] - GROUND) * HS))
+            if score is not None:
+                cx_ = (HX + HX2) / 2
+                bump = 1 + 0.35 * max(0.0, 1 - (t - max(ts for ts, _ in self.scores if ts <= t)) / 0.4)
+                ctx.save()
+                ctx.translate(cx_, GROUND - 230)
+                ctx.scale(bump, bump)
+                rrect(ctx, -110, -62, 220, 100, 22)
+                _fs(ctx, (1, 1, 1, 1), 5)
+                text(ctx, f"{score[0]} - {score[1]}", 0, 14, 84, E.PENCIL, title=True)
+                ctx.restore()
+            badge(ctx, self.rival["name"], HX2, GROUND + 50, 26, self.rival_r.color, E.INK)
+        badge(ctx, self.hero_name, HX, GROUND + 50, 26, self.hero_color, E.INK)
         ctx.restore()
         rrect(ctx, x, y, w, h, 30)
         _pen(ctx, 6)
         ctx.stroke()
-        head = (HX + (G["head"][0] - HX) * HS, GROUND + (G["head"][1] - GROUND) * HS)
         self.draw_card(ctx, t)
-        for t0, t1, s in self.bubbles:
+        for t0, t1, s, who in self.bubbles:
             if t0 <= t < t1:
-                Race.draw_bubble(self, ctx, s, head[0] + 70, head[1] - E.HEAD_R * HS - 18, t - t0, t1 - t, y)
+                hx_, hy_ = heads[who]
+                Race.draw_bubble(self, ctx, s, hx_ + (70 if who == 0 else -70), hy_ - E.HEAD_R * HS - 18,
+                                 t - t0, t1 - t, y)
         self.draw_timer(ctx, t)
         self.draw_caption(ctx, t)
         # barra de progreso
@@ -621,7 +723,7 @@ class Story:
             text(ctx, opt, W / 2 + 20, y + 60, 50, E.PENCIL)
             if state in ("pick", "reveal") and i == card.get("pick"):
                 if state == "pick":
-                    badge(ctx, "KURIO", ox + ow - 80, y + oh / 2, 24, ORANGE, E.INK)
+                    badge(ctx, self.hero_name, ox + ow - 80, y + oh / 2, 24, ORANGE, E.INK)
                 else:
                     draw_cross(ctx, ox + ow - 50, y + oh / 2, 44, RED)
             if state == "reveal" and i == card["answer"]:

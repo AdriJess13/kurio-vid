@@ -267,6 +267,60 @@ def zeigarnik():
         ])
 
 
+CHICO = "#3fa7ff"
+CHICA = "#ff6fae"
+
+
+def _ronda(n, icon, tema, intro, lines, result, punto, color, score, poses, poses_res, order=None, sfx="correct"):
+    k = f"r{n}"
+    a = dict(say=intro, card=dict(k=k, icon=icon, big=f"Ronda {n}", small=tema), pose=poses[0], pose2=poses[1],
+             score=score[0], **lines)
+    if order:
+        a["order"] = order
+    b = dict(say=result, card=dict(k=k, icon=icon, big=punto, small=tema, color=color), pose=poses_res[0],
+             pose2=poses_res[1], score=score[1], sfx=[sfx])
+    return [a, b]
+
+
+def chicos_chicas():
+    return Story(
+        "21_chicos_vs_chicas", "CHICOS VS CHICAS", "¿Quién gana? Chicos contra chicas",
+        series_color="#b07cff", narrator=ENZO, hero_name="CHICO", hero_color=CHICO,
+        rival=dict(name="CHICA", color=CHICA, voice="Wi5NZQRxyOb3Jx4r0hrI"), scenes=[
+            dict(say="Chicos contra chicas. Cinco rondas. ¿Quién gana?",
+                 line="¡Esto lo gano yo!", line2="Ya veremos...", pose="brag", pose2=("stand", {"mouth": "smile"}),
+                 score=(0, 0), card=dict(icon="vs", big="5 rondas", small="Chicos contra chicas")),
+            *_ronda(1, "fridge", "Encontrar algo en la nevera", "Ronda uno: encontrar algo en la nevera.",
+                    dict(line="¡Mamá, no hay ketchup!", line2="Está delante de tus narices."),
+                    "Punto para las chicas.", "Punto: CHICAS", CHICA, ((0, 0), (0, 1)),
+                    ("point", ("stand", {"mouth": "flat"})), ("sulk", "celebrate")),
+            *_ronda(2, "tv", "Dormirse viendo una peli", "Ronda dos: dormirse en el sofá viendo una peli.",
+                    dict(line2="¿Ponemos otra peli?"),
+                    "Punto para los chicos: dormido en dos minutos.", "Punto: CHICOS", CHICO, ((0, 1), (1, 1)),
+                    (("sofa", {"sleep": True, "mouth": "o"}), "point"),
+                    (("sofa", {"sleep": True, "mouth": "smile"}), ("stand", {"mouth": "frown"}))),
+            *_ronda(3, "clock", "Elegir qué ver en Netflix", "Ronda tres: elegir qué ver en Netflix.",
+                    dict(line="¿Y esta?", line2="Esa ya la vimos."),
+                    "Cuarenta minutos después... nadie ha elegido nada. Empate.", "Empate", "#e0a800",
+                    ((1, 1), (1, 1)), ("point", "stand"),
+                    (("sit", {"mouth": "frown"}), ("sit", {"mouth": "frown"})), sfx="fail"),
+            *_ronda(4, "sneeze", "El estornudo más fuerte", "Ronda cuatro: el estornudo más fuerte.",
+                    dict(line2="Achís.", line="¡AAAACHÍÍÍS!"),
+                    "Punto para los chicos. Se ha oído en todo el barrio.", "Punto: CHICOS", CHICO, ((1, 1), (2, 1)),
+                    ("stand", ("stand", {"mouth": "smile"})), ("brag", "tremble"), order=["say", "line2", "line"]),
+            *_ronda(5, "snow", "Tener frío", "Ronda cinco: tener frío.",
+                    dict(line2="¿Tú no tienes frío?", line="Yo voy en manga corta."),
+                    "Punto para las chicas: aquí siempre hace frío.", "Punto: CHICAS", CHICA, ((2, 1), (2, 2)),
+                    ("brag", "tremble"), ("stand", ("tremble", {"mouth": "smile"})), order=["say", "line2", "line"]),
+            dict(say="Empate. Al final no gana un chico ni una chica: gana quien se esfuerza.",
+                 pose="celebrate", pose2="celebrate", score=(2, 2), sfx=["fanfare"],
+                 card=dict(icon="trophy", big="¡Empate!", small="Gana quien se esfuerza", color="#ff8a3d")),
+            dict(say="¿Y tú qué crees? ¿Quién gana de verdad? Comenta.",
+                 line="¡Los chicos!", line2="¡Las chicas!", pose="point", pose2="point", hold=1.6,
+                 card=dict(icon="question", big="¿Tú qué dices?", small="Comenta: ¿chicos o chicas?")),
+        ])
+
+
 FORMATS = {
     "suenyo": suenyo,
     "luna": luna,
@@ -276,4 +330,5 @@ FORMATS = {
     "girar": tierra_parada,
     "test2": test2,
     "zeigarnik": zeigarnik,
+    "chicos": chicos_chicas,
 }
