@@ -1,0 +1,30 @@
+{
+  "name": "office-walk",
+  "version": "1.0.0",
+  "private": true,
+  "description": "5-second vertical office-walk animation in 10 styles (Remotion)",
+  "scripts": {
+    "dev": "remotion studio",
+    "render:all": "node scripts/render-all.mjs",
+    "stills": "node scripts/stills.mjs",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@fontsource/bangers": "^5.3.0",
+    "@fontsource/gochi-hand": "^5.3.0",
+    "@fontsource/press-start-2p": "^5.3.0",
+    "@react-three/fiber": "^9.8.2",
+    "@remotion/cli": "^4.0.548",
+    "@remotion/fonts": "^4.0.548",
+    "@remotion/three": "^4.0.548",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "remotion": "^4.0.548",
+    "three": "^0.170.0"
+  },
+  "devDependencies": {
+    "@types/react": "^19.3.3",
+    "@types/three": "^0.187.0",
+    "typescript": "^7.0.2"
+  }
+}
