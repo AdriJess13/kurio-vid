@@ -12,6 +12,7 @@ import {FlatVector} from './styles/FlatVector';
 import {CGIMotion} from './styles/CGIMotion';
 import {LegoStyle} from './styles/LegoStyle';
 import {Explainer3D} from './styles/Explainer3D';
+import {KurioShort, SHORT_DURATION} from './Compilation';
 
 const STYLES: {id: string; component: React.FC}[] = [
   {id: '00-Base', component: Base},
@@ -28,9 +29,12 @@ const STYLES: {id: string; component: React.FC}[] = [
 ];
 
 export const RemotionRoot: React.FC = () => (
-  <Folder name="OfficeWalk">
-    {STYLES.map((s) => (
-      <Composition key={s.id} id={s.id} component={s.component} durationInFrames={DURATION} fps={FPS} width={WIDTH} height={HEIGHT} />
-    ))}
-  </Folder>
+  <>
+    <Composition id="KurioShort" component={KurioShort} durationInFrames={SHORT_DURATION} fps={FPS} width={WIDTH} height={HEIGHT} />
+    <Folder name="OfficeWalk">
+      {STYLES.map((s) => (
+        <Composition key={s.id} id={s.id} component={s.component} durationInFrames={DURATION} fps={FPS} width={WIDTH} height={HEIGHT} />
+      ))}
+    </Folder>
+  </>
 );
