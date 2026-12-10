@@ -15,12 +15,12 @@ import {LegoStyle} from './styles/LegoStyle';
 import {Explainer3D} from './styles/Explainer3D';
 
 /** YouTube Short for @kurio: one office walk, ten styles. */
-const SEGMENTS: {name: string; C: React.FC; color: string}[] = [
-  {name: 'PIXEL ART', C: PixelArt, color: '#6daa2c'},
+const SEGMENTS: {name: string; C: React.FC; color: string; labelY?: number}[] = [
+  {name: 'PIXEL ART', C: PixelArt, color: '#6daa2c', labelY: 1270},
   {name: 'PIZARRA', C: ChalkBoard, color: '#f3e27a'},
   {name: 'BRILLO DORADO', C: GlowSketch, color: '#ffc54d'},
   {name: 'RETRO PS2', C: PS2, color: '#f59a45'},
-  {name: 'CÓMIC', C: ComicArt, color: '#e3262f'},
+  {name: 'CÓMIC', C: ComicArt, color: '#e3262f', labelY: 1715},
   {name: 'FLAT VECTOR', C: FlatVector, color: '#9fd0ff'},
   {name: 'LÍNEA MÍNIMA', C: MinimalLine, color: '#ffffff'},
   {name: 'CGI CINEMÁTICO', C: CGIMotion, color: '#38e8ff'},
@@ -43,7 +43,7 @@ const Handle: React.FC = () => (
   </div>
 );
 
-const Label: React.FC<{i: number; name: string; color: string}> = ({i, name, color}) => {
+const Label: React.FC<{i: number; name: string; color: string; y?: number}> = ({i, name, color, y = 1500}) => {
   const f = useCurrentFrame();
   const {fps} = useVideoConfig();
   const pop = spring({frame: f, fps, config: {damping: 12, stiffness: 160}});
@@ -60,7 +60,7 @@ const Label: React.FC<{i: number; name: string; color: string}> = ({i, name, col
         style={{
           position: 'absolute',
           left: 50,
-          top: 1500,
+          top: y,
           transform: `translateX(${(1 - pop) * -700}px) rotate(-3deg)`,
           opacity: out,
           display: 'flex',
@@ -142,7 +142,7 @@ export const KurioShort: React.FC = () => (
           <Sequence from={-SEG_SKIP}>
             <s.C />
           </Sequence>
-          <Label i={i} name={s.name} color={s.color} />
+          <Label i={i} name={s.name} color={s.color} y={s.labelY} />
           <Flash />
           <Handle />
           <Sequence from={SLIP_IN_SEG - 3}>
