@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<style>html,body{margin:0;background:#000}canvas{display:block}</style>
+<script src="lib/d3-array.min.js"></script>
+<script src="lib/d3-geo.min.js"></script>
+<script src="lib/topojson-client.min.js"></script>
+</head><body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<script>
+const W = 1080, H = 1920;
+const cv = document.getElementById('c'), ctx = cv.getContext('2d');
+const C = { bg1:'#0A1A33', bg2:'#11284D', land:'#1E3E6E', landEdge:'#4A7BC0', grid:'rgba(120,170,255,0.13)',
+  accent:'#FFB020', red:'#FF4B4B', white:'#FFFFFF', soft:'#A9C3E8', green:'#3DDC97' };
+const FONT = 'Inter, "Inter Display", sans-serif';
+
+let WORLD, TIMING, AFRICA, GREENLAND, LAND;
+const AFR_EXCLUDE = new Set(['682','887','512','364','368','760','400','376','422','414','784','634','792','196','300','275','048','048','4','004','586','795','860','762']);
+
+const ease = t => t<0?0:t>1?1:t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
+const easeOut = t => t<0?0:t>1?1:1-Math.pow(1-t,3);
+const back = t => { t=Math.max(0,Math.min(1,t)); const c1=1.70158,c3=c1+1; return 1+c3*Math.pow(t-1,3)+c1*Math.pow(t-1,2); };
+const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v));
+const lerp=(a,b,t)=>a+(b-a)*t;
+const prog=(t,a,b)=>clamp((t-a)/(b-a));
+
+function wordTime(word, after=0){ const w = TIMING.words.find(x=>x.s>=after && x.w.toLowerCase().replace(/[^a-záéíóúñü0-9]/g,'')===word); return w?w.s:after; }
+
+let S = {}; // scene boundaries
+function setup(){
+  const T = TIMING;
+  S.s2 = wordTime('porque') - 0.05;
+  S.s3 = wordTime('el', wordTime('propósito', 5)) - 0.1;   // "El mapa que usamos"
+  S.y1569 = wordTime('1569');
+  S.barcos = wordTime('barcos');
+  S.deformo = wordTime('deformó');
+  S.s4 = wordTime('groenlandia') - 0.1;
+  S.africa1 = wordTime('áfrica', S.s4);
+  S.catorce = wordTime('catorce');
+  S.distancias = wordTime('distancias');
+  S.s5 = wordTime('sobre') - 0.1;
+  S.curva = wordTime('curva', S.s5);
+  S.recto = wordTime('recto');
+  S.redonda = wordTime('redonda');
+  S.s6 = wordTime('sígueme') - 0.1;
+  S.ruta = wordTime('ruta', S.s6);
+  S.miente = wordTime('mintiendo');
+  S.noexiste = wordTime('existe');
+  S.proposito2 = wordTime('propósito', 5);
+  S.end = Math.ceil(T.words[T.words.length-1].e + 1.0);
+}
+
+// ---------- drawing helpers ----------
+function bg(t, hue){
+  const g = ctx.createLinearGradient(0,0,0,H);
+  g.addColorStop(0, C.bg1); g.addColorStop(1, C.bg2);
+  ctx.fillStyle = g; ctx.fillRect(0,0,W,H);
+  // subtle dots
+  ctx.fillStyle='rgba(255,255,255,0.035)';
+  for(let y=40;y<H;y+=60) for(let x=40;x<W;x+=60){ ctx.beginPath(); ctx.arc(x,y,2,0,7); ctx.fill(); }
+}
+function drawGeo(path, obj, fill, stroke, lw=2){
+  ctx.beginPath(); path(obj);
+  if(fill){ ctx.fillStyle=fill; ctx.fill(); }
+  if(stroke){ ctx.strokeStyle=stroke; ctx.lineWidth=lw; ctx.stroke(); }
+}
+function title(lines, t0, t, opts={}){
+  // big uppercase text in the top band (y ~ 230..520)
+  const p = back(prog(t, t0, t0+0.35));
+  const size = opts.size||96; const y0 = opts.y||300;
+  ctx.save();
+  ctx.globalAlpha = clamp(prog(t,t0,t0+0.2)) * (opts.alpha??1);
+  ctx.textAlign='center'; ctx.textBaseline='middle';
+  lines.forEach((ln,i)=>{
+    const y = y0 + i*size*1.12;
+    ctx.save(); ctx.translate(W/2, y); ctx.scale(lerp(0.6,1,p), lerp(0.6,1,p));
+    ctx.font = `900 ${size}px ${FONT}`;
+    const parts = Array.isArray(ln)?ln:[[ln, C.white]];
+    const total = parts.reduce((a,[s])=>a+ctx.measureText(s).width,0);
+    let x = -total/2;
+    ctx.textAlign='left';
+    for(const [s,col] of parts){
+      ctx.lineWidth=14; ctx.strokeStyle='rgba(0,0,0,0.35)'; ctx.lineJoin='round'; ctx.strokeText(s,x,0);
+      ctx.fillStyle=col; ctx.fillText(s,x,0); x+=ctx.measureText(s).width;
+    }
+    ctx.restore();
+  });
+  ctx.restore();
+}
+function plane(x,y,ang,s=1,col=C.white){
+  ctx.save(); ctx.translate(x,y); ctx.rotate(ang); ctx.scale(s,s);
+  ctx.fillStyle=col; ctx.beginPath();
+  ctx.moveTo(34,0); ctx.quadraticCurveTo(30,-5,20,-5); ctx.lineTo(4,-5); ctx.lineTo(-10,-30); ctx.lineTo(-18,-30); ctx.lineTo(-8,-5);
+  ctx.lineTo(-24,-5); ctx.lineTo(-30,-14); ctx.lineTo(-36,-14); ctx.lineTo(-32,0); ctx.lineTo(-36,14); ctx.lineTo(-30,14); ctx.lineTo(-24,5);
+  ctx.lineTo(-8,5); ctx.lineTo(-18,30); ctx.lineTo(-10,30); ctx.lineTo(4,5); ctx.lineTo(20,5); ctx.quadraticCurveTo(30,5,34,0);
+  ctx.fill(); ctx.restore();
+}
+function ship(x,y,s=1){
+  ctx.save(); ctx.translate(x,y); ctx.scale(s,s);
+  ctx.fillStyle='#8B5A2B'; ctx.beginPath(); ctx.moveTo(-50,0); ctx.lineTo(50,0); ctx.lineTo(36,22); ctx.lineTo(-36,22); ctx.closePath(); ctx.fill();
+  ctx.fillStyle='#6B4220'; ctx.fillRect(-3,-70,6,70);
+  ctx.fillStyle='#F3E6C8'; ctx.beginPath(); ctx.moveTo(6,-66); ctx.quadraticCurveTo(42,-38,6,-8); ctx.closePath(); ctx.fill();
+  ctx.beginPath(); ctx.moveTo(-6,-60); ctx.quadraticCurveTo(-38,-34,-6,-10); ctx.closePath(); ctx.fill();
+  ctx.fillStyle=C.red; ctx.beginPath(); ctx.moveTo(3,-70); ctx.lineTo(24,-76); ctx.lineTo(3,-82); ctx.fill();
+  ctx.restore();
+}
+function pin(x,y,label,a=1){
+  ctx.save(); ctx.globalAlpha*=a;
+  ctx.fillStyle=C.accent; ctx.beginPath(); ctx.arc(x,y,13,0,7); ctx.fill();
+  ctx.strokeStyle=C.white; ctx.lineWidth=4; ctx.stroke();
+  ctx.font=`800 38px ${FONT}`; ctx.textAlign='center'; ctx.fillStyle=C.white;
+  ctx.lineWidth=8; ctx.strokeStyle='rgba(0,0,0,.5)'; ctx.strokeText(label,x,y-30); ctx.fillText(label,x,y-30);
+  ctx.restore();
+}
+
+const MAD=[-3.7,40.4], TOK=[139.7,35.7];
+const gcInterp = () => d3.geoInterpolate(MAD,TOK);
+
+// Mercator zoomed on Eurasia, inside middle band
+function eurasiaProj(){
+  return d3.geoMercator().fitExtent([[30,620],[W-30,1220]], {type:'MultiPoint',coordinates:[[-15,15],[150,15],[-15,72],[150,72]]});
+}
+function worldProj(){
+  return d3.geoMercator().fitExtent([[20,560],[W-20,1260]], {type:'Polygon',coordinates:[[[-179,-58],[179,-58],[179,82],[-179,82],[-179,-58]]]}).clipExtent([[0,0],[W,H]]);
+}
+
+// ---------- scenes ----------
+function sceneMap(t, t0, mode){
+  // mode 'hook' (scene1) or 'lie' (scene2) or 'loop' (scene 6 end)
+  const proj = eurasiaProj(); const path = d3.geoPath(proj, ctx);
+  ctx.save();
+  if(mode==='lie'){
+    const sh = t < S.miente+0.35 && t > S.miente-0.05 ? Math.sin(t*90)*10 : 0;
+    ctx.translate(sh,0);
+  }
+  ctx.save(); ctx.beginPath(); ctx.rect(30,620,W-60,600); ctx.clip();
+  ctx.fillStyle='#0E2445'; ctx.fillRect(30,620,W-60,600);
+  drawGeo(path, d3.geoGraticule10(), null, C.grid, 1.5);
+  drawGeo(path, LAND, C.land, C.landEdge, 2);
+  ctx.restore();
+  ctx.strokeStyle='rgba(255,255,255,0.25)'; ctx.lineWidth=3; ctx.strokeRect(30,620,W-60,600);
+
+  const a = proj(MAD), b = proj(TOK);
+  // straight dashed "expected" line
+  ctx.save(); ctx.setLineDash([18,14]); ctx.strokeStyle='rgba(255,255,255,0.55)'; ctx.lineWidth=4;
+  ctx.beginPath(); ctx.moveTo(...a); ctx.lineTo(...b); ctx.stroke(); ctx.restore();
+  // curved real route
+  const k = mode==='hook' ? ease(prog(t, t0+0.15, t0+2.6)) : 1;
+  const ip = gcInterp(); const pts=[];
+  for(let i=0;i<=120*k;i++){ pts.push(proj(ip(i/120))); }
+  ctx.strokeStyle=C.accent; ctx.lineWidth=8; ctx.lineCap='round';
+  ctx.beginPath(); pts.forEach((p,i)=>i?ctx.lineTo(...p):ctx.moveTo(...p)); ctx.stroke();
+  if(pts.length>1){
+    const p=pts[pts.length-1], q=pts[Math.max(0,pts.length-3)];
+    plane(p[0],p[1],Math.atan2(p[1]-q[1],p[0]-q[0]),1.5);
+  }
+  pin(...a,'Madrid'); pin(...b,'Tokio');
+  if(mode==='lie'){
+    // red X stamp over map on "mintiendo"
+    const p = back(prog(t, S.miente, S.miente+0.35));
+    if(p>0){
+      ctx.save(); ctx.translate(W/2, 920); ctx.scale(lerp(2,1,p),lerp(2,1,p)); ctx.globalAlpha=clamp(p);
+      ctx.strokeStyle=C.red; ctx.lineWidth=34; ctx.lineCap='round';
+      ctx.beginPath(); ctx.moveTo(-220,-220); ctx.lineTo(220,220); ctx.moveTo(220,-220); ctx.lineTo(-220,220); ctx.stroke();
+      ctx.restore();
+    }
+  }
+  ctx.restore();
+}
+
+function scene1(t){
+  bg(t); sceneMap(t, 0, 'hook');
+  title([[['¿DAN UN ',C.white],['RODEO',C.accent],['…',C.white]]], 0.05, t, {y:330});
+  title([[['…Y LLEGAN ',C.white],['ANTES',C.accent],['?',C.white]]], 1.9, t, {y:445});
+}
+function scene2(t){
+  bg(t); sceneMap(t, S.s2, 'lie');
+  if(t < S.miente-0.05) title([[['EL RODEO ',C.white],['NO EXISTE',C.accent]]], S.s2+0.1, t, {y:360});
+  else if(t < S.proposito2-0.6) title([[['TU MAPA ',C.white],['TE MIENTE',C.red]]], S.miente-0.05, t, {y:360});
+  else title([[['¿A ',C.white],['PROPÓSITO',C.accent],['?',C.white]]], S.proposito2-0.6, t, {y:360});
+}
+function scene3(t){
+  bg(t);
+  const proj = worldProj(); const path=d3.geoPath(proj,ctx);
+  // mercator grid stretching: animate graticule latitude spacing reveal
+  const ap = easeOut(prog(t,S.s3,S.s3+0.5));
+  ctx.save(); ctx.globalAlpha=ap;
+  ctx.beginPath(); ctx.rect(20,560,W-40,700); ctx.clip();
+  ctx.fillStyle='#0E2445'; ctx.fillRect(20,560,W-40,700);
+  drawGeo(path, LAND, C.land, C.landEdge, 1.5);
+  // latitude lines every 15°, highlight growing spacing
+  const dk = ease(prog(t, S.deformo-0.2, S.deformo+0.8));
+  for(let lat=-60; lat<=75; lat+=15){
+    const y = proj([0,lat])[1];
+    ctx.strokeStyle = dk>0 ? `rgba(255,176,32,${0.15+0.6*dk*Math.abs(lat)/75})` : C.grid;
+    ctx.lineWidth = 2+4*dk*Math.abs(lat)/75;
+    ctx.beginPath(); ctx.moveTo(20,y); ctx.lineTo(W-20,y); ctx.stroke();
+  }
+  for(let lon=-180; lon<=180; lon+=30){ const x=proj([lon,0])[0]; ctx.strokeStyle=C.grid; ctx.lineWidth=1.5; ctx.beginPath(); ctx.moveTo(x,560); ctx.lineTo(x,1260); ctx.stroke(); }
+  ctx.restore();
+  // ship crossing Atlantic on barcos
+  const sp = prog(t, S.barcos-0.6, S.deformo);
+  if(sp>0 && t<S.deformo+0.3){
+    const lon = lerp(-12,-48,ease(sp)), lat=lerp(34,30,ease(sp));
+    const [x,y]=proj([lon,lat]); ship(x,y-10 + Math.sin(t*6)*4,1.2);
+  }
+  if(t < S.deformo-0.3){
+    title([[['1569',C.accent]]], S.y1569-0.1, t, {y:330,size:180});
+    title([[['HECHO PARA ',C.white],['BARCOS',C.accent]]], S.barcos-0.1, t, {y:480,size:72});
+  } else {
+    title([[['DEFORMÓ ',C.white],['EL MUNDO',C.accent]]], S.deformo-0.3, t, {y:360});
+  }
+}
+function featureAt(feat, proj){ return d3.geoPath(proj, ctx); }
+function scene4(t){
+  bg(t);
+  // Mercator versions: Greenland & Africa at same mercator scale, side by side
+  const s = 260;
+  const mercG = d3.geoMercator().scale(s).center(d3.geoCentroid(GREENLAND)).translate([300,900]);
+  const mercA = d3.geoMercator().scale(s).center(d3.geoCentroid(AFRICA)).translate([780,900]);
+  // Equal-area versions at a common scale
+  const eaScale = 330;
+  const eaA = d3.geoAzimuthalEqualArea().rotate([-d3.geoCentroid(AFRICA)[0],-d3.geoCentroid(AFRICA)[1]]).scale(eaScale).translate([W/2,930]);
+  const eaG = d3.geoAzimuthalEqualArea().rotate([-d3.geoCentroid(GREENLAND)[0],-d3.geoCentroid(GREENLAND)[1]]).scale(eaScale).translate([W/2+60,800]);
+  const m = ease(prog(t, S.catorce-0.9, S.catorce+0.4)); // morph mercator -> true size
+  const ap = easeOut(prog(t,S.s4,S.s4+0.4));
+  ctx.save(); ctx.globalAlpha=ap;
+  // Africa
+  ctx.save(); ctx.globalAlpha=ap*(1-m); drawGeo(d3.geoPath(mercA,ctx), AFRICA, '#2E7D5B', '#5FD3A0', 2.5); ctx.restore();
+  ctx.save(); ctx.globalAlpha=ap*m; drawGeo(d3.geoPath(eaA,ctx), AFRICA, '#2E7D5B', '#5FD3A0', 2.5); ctx.restore();
+  // Greenland: interpolate position & scale between mercator drawing and equal-area drawing
+  const gm = d3.geoPath(mercG).bounds(GREENLAND), ge = d3.geoPath(eaG).bounds(GREENLAND);
+  const cm=[(gm[0][0]+gm[1][0])/2,(gm[0][1]+gm[1][1])/2], ce=[(ge[0][0]+ge[1][0])/2,(ge[0][1]+ge[1][1])/2];
+  const wm=gm[1][0]-gm[0][0], we=ge[1][0]-ge[0][0];
+  const sc = lerp(1, we/wm, m); const cx=lerp(cm[0],ce[0],m), cy=lerp(cm[1],ce[1],m);
+  ctx.save(); ctx.translate(cx,cy); ctx.scale(sc,sc); ctx.translate(-cm[0],-cm[1]);
+  drawGeo(d3.geoPath(mercG,ctx), GREENLAND, '#E8F1FF', '#FFFFFF', 2.5/sc);
+  ctx.restore();
+  ctx.restore();
+  // labels
+  ctx.save(); ctx.font=`800 44px ${FONT}`; ctx.textAlign='center'; ctx.fillStyle=C.white;
+  ctx.globalAlpha=clamp(prog(t,S.s4+0.2,S.s4+0.5))*(1-m);
+  ctx.fillText('Groenlandia',300,1240); ctx.fillText('África',780,1240);
+  ctx.globalAlpha=m; ctx.fillText('Tamaño real',W/2,1270);
+  ctx.restore();
+  if(t < S.catorce-0.2) title([[['¿DEL MISMO ',C.white],['TAMAÑO',C.accent],['?',C.white]]], S.s4, t, {y:360,size:80});
+  else if(t < S.distancias-1.2) title([[['ÁFRICA ',C.white],['×14',C.accent]]], S.catorce-0.2, t, {y:340,size:130});
+  else title([[['TAMBIÉN MIENTE EN ',C.white]],[['LAS DISTANCIAS',C.red]]], S.distancias-1.2, t, {y:300,size:80});
+}
+function globe(t, rot, cy=930, r=380, routeK=1, showPlane=true){
+  const proj = d3.geoOrthographic().rotate(rot).scale(r).translate([W/2,cy]).clipAngle(90);
+  const path = d3.geoPath(proj, ctx);
+  // glow
+  const g = ctx.createRadialGradient(W/2,cy,r*0.9,W/2,cy,r*1.25); g.addColorStop(0,'rgba(80,150,255,0.35)'); g.addColorStop(1,'rgba(80,150,255,0)');
+  ctx.fillStyle=g; ctx.beginPath(); ctx.arc(W/2,cy,r*1.25,0,7); ctx.fill();
+  drawGeo(path, {type:'Sphere'}, '#0E2B57', 'rgba(255,255,255,0.3)', 3);
+  drawGeo(path, d3.geoGraticule10(), null, C.grid, 1.5);
+  drawGeo(path, LAND, C.land, C.landEdge, 2);
+  // route
+  const ip = gcInterp(); const coords=[];
+  for(let i=0;i<=100*routeK;i++) coords.push(ip(i/100));
+  if(coords.length>1){
+    ctx.strokeStyle=C.accent; ctx.lineWidth=9; ctx.lineCap='round';
+    drawGeo(path, {type:'LineString',coordinates:coords}, null, C.accent, 9);
+    if(showPlane){
+      const p=proj(coords[coords.length-1]), q=proj(coords[Math.max(0,coords.length-3)]);
+      if(p&&q) plane(p[0],p[1],Math.atan2(p[1]-q[1],p[0]-q[0]),1.5);
+    }
+  }
+  const a=proj(MAD), b=proj(TOK);
+  if(a) pin(...a,'Madrid'); if(b) pin(...b,'Tokio');
+}
+function scene5(t){
+  bg(t);
+  const p = ease(prog(t, S.s5, S.s5+1.2));
+  const rot = [lerp(-20,-70,ease(prog(t,S.s5,S.s6))), lerp(-30,-55,p), 0];
+  const r = lerp(250,400,easeOut(prog(t,S.s5,S.s5+0.8)));
+  globe(t, rot, 930, r, ease(prog(t, S.curva-0.6, S.recto+0.3)));
+  if(t < S.recto-0.2) title([[['LO MÁS CORTO ES ',C.white]],[['UNA CURVA',C.accent]]], S.s5, t, {y:290,size:84});
+  else if(t < S.redonda-0.8) title([[['EL AVIÓN ',C.white],['VA RECTO',C.green]]], S.recto-0.2, t, {y:340});
+  else title([[['LA TIERRA ',C.white],['ES REDONDA',C.accent]]], S.redonda-0.8, t, {y:340,size:88});
+}
+function scene6(t){
+  bg(t);
+  // globe shrinks/rotates then flattens back to the map of scene 1 for the loop
+  const f = ease(prog(t, S.ruta-0.2, S.end-0.6));
+  ctx.save(); ctx.globalAlpha=1-f;
+  globe(t, [lerp(-70,-80,prog(t,S.s6,S.end)), -55, 0], 930, 400, 1, true);
+  ctx.restore();
+  ctx.save(); ctx.globalAlpha=f; sceneMap(t, 0, 'loop'); ctx.restore();
+  // CTA
+  const cp = back(prog(t, S.s6, S.s6+0.4));
+  ctx.save(); ctx.globalAlpha=clamp(prog(t,S.s6,S.s6+0.2))*(1-ease(prog(t,S.end-0.8,S.end-0.3)));
+  ctx.translate(W/2, 330); ctx.scale(lerp(.6,1,cp),lerp(.6,1,cp));
+  ctx.fillStyle=C.accent; roundRect(-330,-80,660,160,80); ctx.fill();
+  ctx.fillStyle='#0A1A33'; ctx.font=`900 92px ${FONT}`; ctx.textAlign='center'; ctx.textBaseline='middle';
+  ctx.fillText('SÍGUEME →',0,6);
+  ctx.restore();
+  if(t > S.ruta-0.4) title([[['RECUERDA ',C.white],['POR QUÉ',C.accent],['',C.white]]], S.ruta-0.4, t, {y:500,size:70, alpha:1-ease(prog(t,S.end-0.8,S.end-0.3))});
+}
+function roundRect(x,y,w,h,r){ ctx.beginPath(); ctx.moveTo(x+r,y); ctx.arcTo(x+w,y,x+w,y+h,r); ctx.arcTo(x+w,y+h,x,y+h,r); ctx.arcTo(x,y+h,x,y,r); ctx.arcTo(x,y,x+w,y,r); ctx.closePath(); }
+
+// ---------- captions ----------
+function captions(t){
+  const T=TIMING; let gi=-1;
+  for(let i=0;i<T.groups.length;i++){ const g=T.groups[i]; const s=T.words[g[0]].s-0.08, e=(i+1<T.groups.length?T.words[T.groups[i+1][0]].s-0.08:T.words[g[g.length-1]].e+0.6); if(t>=s&&t<e){gi=i;break;} }
+  if(gi<0) return;
+  const g=T.groups[gi]; const words=g.map(i=>T.words[i]);
+  ctx.save(); ctx.font=`900 70px ${FONT}`; ctx.textBaseline='middle';
+  const txt = words.map(w=>w.w.toUpperCase());
+  const sp = ctx.measureText(' ').width;
+  let total = txt.reduce((a,s)=>a+ctx.measureText(s).width,0)+sp*(txt.length-1);
+  let scale = Math.min(1, (W*0.86)/total);
+  const y = H*0.72;
+  const pop = back(prog(t, words[0].s-0.08, words[0].s+0.12));
+  ctx.translate(W/2,y); ctx.scale(scale*lerp(0.85,1,pop), scale*lerp(0.85,1,pop));
+  let x=-total/2;
+  txt.forEach((s,i)=>{
+    const w=words[i]; const active = t>=w.s-0.05;
+    const cur = t>=w.s-0.05 && (i===txt.length-1 || t<words[i+1].s-0.05);
+    ctx.lineWidth=16; ctx.lineJoin='round'; ctx.strokeStyle='rgba(0,0,0,0.85)'; ctx.strokeText(s,x,0);
+    ctx.fillStyle = cur ? C.accent : (active? C.white : 'rgba(255,255,255,0.55)');
+    ctx.fillText(s,x,0); x+=ctx.measureText(s).width+sp;
+  });
+  ctx.restore();
+}
+
+function renderAt(t){
+  ctx.clearRect(0,0,W,H);
+  if(t < S.s2) scene1(t);
+  else if(t < S.s3) scene2(t);
+  else if(t < S.s4) scene3(t);
+  else if(t < S.s5) scene4(t);
+  else if(t < S.s6) scene5(t);
+  else scene6(t);
+  // quick flash on scene cuts
+  for(const c of [S.s2,S.s3,S.s4,S.s5,S.s6]){ const d=t-c; if(d>=0&&d<0.18){ ctx.fillStyle=`rgba(255,255,255,${0.25*(1-d/0.18)})`; ctx.fillRect(0,0,W,H);} }
+  captions(t);
+}
+
+async function init(){
+  WORLD = await (await fetch('node_modules/world-atlas/countries-50m.json')).json();
+  const L = await (await fetch('node_modules/world-atlas/land-50m.json')).json();
+  LAND = topojson.feature(L, L.objects.land);
+  TIMING = await (await fetch('timing.json')).json();
+  const countries = topojson.feature(WORLD, WORLD.objects.countries).features;
+  GREENLAND = countries.find(f=>f.id==='304');
+  const afr = countries.filter(f=>{ if(AFR_EXCLUDE.has(f.id)) return false; const [lo,la]=d3.geoCentroid(f); return lo>-20&&lo<52&&la>-36&&la<37.5; });
+  AFRICA = topojson.merge(WORLD, WORLD.objects.countries.geometries.filter(g=>afr.some(f=>f.id===g.id)));
+  setup();
+  await document.fonts.load(`900 90px Inter`);
+  window.READY = true;
+}
+window.renderAt = renderAt;
+init();
+</script>
+</body></html>
