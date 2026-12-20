@@ -1,0 +1,250 @@
+{
+  "engine": "piper",
+  "piper_voice": "es_ES-sharvard-medium",
+  "piper_speaker": 0,
+  "piper_length_scale": 1.0,
+  "piper_sentence_silence": 0.35,
+  "gap": 0.5,
+  "character": "kurio",
+  "handle": "@kurio",
+  "slug": "novedades-ia-diciembre",
+  "title": [
+    "NOVEDADES IA:",
+    "DICIEMBRE 2026"
+  ],
+  "caption": "4 novedades de IA de diciembre 🗓️ Gemini 4 Live (voz al instante y traducción en directo), Nano Banana 3 (edita imágenes objeto a objeto), GPT-6.3 Astra (trabaja horas en una tarea) y Lyria 4 (música por pistas). ¿Cuál pruebas primero? #ia #novedadesia #gemini #openai #inteligenciaartificial #tecnologia",
+  "sources": [
+    "https://blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-4-live-gemini-4-live-translate/",
+    "https://blog.google/innovation-and-ai/models-and-research/gemini-models/nano-banana-3/",
+    "https://openai.com/index/introducing-gpt-6-3-astra/",
+    "https://blog.google/innovation-and-ai/models-and-research/google-deepmind/lyria-4/"
+  ],
+  "segments": [
+    {
+      "id": "hook",
+      "text": "Cuatro novedades de inteligencia artificial de este mes que cambian cómo hablas, creas imágenes, trabajas y haces música.",
+      "sign": "4 NOVEDADES *DE DICIEMBRE*",
+      "scene": "card",
+      "card": {
+        "badge": "DICIEMBRE",
+        "icon": "spark",
+        "title": "ESTE MES",
+        "lines": [
+          [
+            "VOZ",
+            "hablas,"
+          ],
+          [
+            "IMAGEN",
+            "imágenes,"
+          ],
+          [
+            "TRABAJO",
+            "trabajas"
+          ],
+          [
+            "MÚSICA",
+            "música."
+          ]
+        ]
+      },
+      "char": "right",
+      "keywords": [
+        "Cuatro",
+        "novedades"
+      ]
+    },
+    {
+      "id": "live",
+      "text": "Dos de diciembre. Google lanza Gemini cuatro Live: hablas con la inteligencia artificial y responde más de tres veces más rápido. Y su versión Translate traduce conversaciones en directo.",
+      "sign": "GEMINI 4 LIVE: *VOZ AL INSTANTE*",
+      "scene": "card",
+      "card": {
+        "badge": "2 DIC · GOOGLE",
+        "icon": "mic",
+        "title": "GEMINI 4 LIVE",
+        "lines": [
+          [
+            "+3 VECES MÁS RÁPIDO",
+            "tres"
+          ],
+          [
+            "TRADUCE EN DIRECTO",
+            "traduce"
+          ]
+        ]
+      },
+      "char": "left",
+      "keywords": [
+        "Gemini",
+        "Live:",
+        "tres",
+        "directo."
+      ],
+      "note": "FUENTE: BLOG OFICIAL DE GOOGLE"
+    },
+    {
+      "id": "nano",
+      "text": "Ocho de diciembre. Nano Banana tres: editas una imagen objeto a objeto, la amplías hasta ocho K, y el personaje no cambia de una foto a otra.",
+      "sign": "NANO BANANA 3: *EDITA POR OBJETOS*",
+      "scene": "card",
+      "card": {
+        "badge": "8 DIC · GOOGLE",
+        "icon": "image",
+        "title": "NANO BANANA 3",
+        "lines": [
+          [
+            "EDITA OBJETO A OBJETO",
+            "objeto"
+          ],
+          [
+            "AMPLÍA HASTA 8K",
+            "ocho"
+          ],
+          [
+            "MISMO PERSONAJE",
+            "personaje"
+          ]
+        ]
+      },
+      "char": "right",
+      "keywords": [
+        "objeto",
+        "ocho",
+        "K,",
+        "personaje"
+      ],
+      "note": "FUENTE: BLOG OFICIAL DE GOOGLE"
+    },
+    {
+      "id": "gpt",
+      "text": "Once de diciembre. OpenAI presenta GPT seis punto tres Astra: entiende audio y vídeo directamente, y puede trabajar horas en una sola tarea.",
+      "sign": "GPT-6.3 ASTRA: *TRABAJA HORAS*",
+      "scene": "card",
+      "card": {
+        "badge": "11 DIC · OPENAI",
+        "icon": "brain",
+        "title": "GPT-6.3 ASTRA",
+        "lines": [
+          [
+            "ENTIENDE AUDIO Y VÍDEO",
+            "audio"
+          ],
+          [
+            "HORAS EN UNA TAREA",
+            "horas"
+          ]
+        ]
+      },
+      "char": "left",
+      "keywords": [
+        "Astra:",
+        "audio",
+        "vídeo",
+        "horas"
+      ],
+      "note": "FUENTE: OPENAI"
+    },
+    {
+      "id": "lyria",
+      "text": "Quince de diciembre. Lyria cuatro, la inteligencia artificial musical de Google: le das un audio de referencia y editas cada pista por separado, la voz, la batería.",
+      "sign": "LYRIA 4: *MÚSICA POR PISTAS*",
+      "scene": "card",
+      "card": {
+        "badge": "15 DIC · GOOGLE",
+        "icon": "music",
+        "title": "LYRIA 4",
+        "lines": [
+          [
+            "AUDIO DE REFERENCIA",
+            "referencia"
+          ],
+          [
+            "EDITA CADA PISTA",
+            "pista"
+          ]
+        ]
+      },
+      "char": "right",
+      "keywords": [
+        "Lyria",
+        "referencia",
+        "pista"
+      ],
+      "note": "FUENTE: BLOG OFICIAL DE GOOGLE"
+    },
+    {
+      "id": "tendencia",
+      "text": "¿La tendencia? La inteligencia artificial ya no solo responde: trabaja sola durante horas, y crea imagen, voz y música.",
+      "sign": "LA TENDENCIA: *IA QUE TRABAJA SOLA*",
+      "scene": "card",
+      "card": {
+        "badge": "TENDENCIA",
+        "icon": "brain",
+        "title": "IA QUE TRABAJA",
+        "lines": [
+          [
+            "TAREAS DE HORAS",
+            "horas,"
+          ],
+          [
+            "IMAGEN, VOZ Y MÚSICA",
+            "imagen,"
+          ]
+        ]
+      },
+      "char": "left",
+      "keywords": [
+        "sola",
+        "horas,"
+      ]
+    },
+    {
+      "id": "cta",
+      "text": "Envíaselo a quien todavía usa la inteligencia artificial solo para resumir correos, y dale a seguir para las novedades de cada mes.",
+      "sign": "",
+      "cta_title": [
+        "ENVÍASELO A",
+        "TU GRUPO"
+      ],
+      "scene": "cta",
+      "char": "none",
+      "keywords": [
+        "correos,",
+        "seguir"
+      ]
+    },
+    {
+      "id": "poll",
+      "text": "¿Cuál vas a probar primero, la de imagen o la de música? Una palabra en comentarios.",
+      "sign": "¿CUÁL PRUEBAS? *¿IMAGEN O MÚSICA?*",
+      "options": [
+        "IMAGEN",
+        "MÚSICA"
+      ],
+      "option_words": [
+        "imagen",
+        "música?"
+      ],
+      "scene": "poll",
+      "char": "center",
+      "keywords": [
+        "imagen",
+        "música?"
+      ]
+    }
+  ],
+  "pron": {
+    "OpenAI": "Open ei ai",
+    "Live": "Laiv",
+    "Live:": "Laiv",
+    "Translate": "Transleit",
+    "Kling": "Cling",
+    "Seedance": "Sídans",
+    "skills": "esquils",
+    "skill": "esquil",
+    "Lyria": "Liria",
+    "TikTok": "Tictoc",
+    "prompt": "prompt"
+  }
+}

@@ -91,6 +91,17 @@ def norm(s):
     return re.sub(r"[^\wáéíóúñü+/]", "", s.lower())
 
 
+def _say(word):
+    """Spoken form of a caption word, from script.json "pron" (keeps punctuation)."""
+    m = re.match(r"^([¿¡(«]*)(.*?)([.,:;?!)»]*)$", word)
+    pre, core, post = m.groups()
+    rep = {k.lower(): v for k, v in cfg.get("pron", {}).items()}.get(core.lower())
+    if not rep: return [word]
+    toks = rep.split()
+    toks[0] = pre + toks[0]; toks[-1] = toks[-1] + post
+    return toks
+
+
 # ---------- free local voice: Piper + Whisper word timings ----------
 _whisper = None
 
@@ -103,7 +114,8 @@ def piper_tts(text, out_wav, out_json):
     cmd = ["python3", "-m", "piper", "-m", voice, "--length-scale", str(cfg.get("piper_length_scale", 0.9)), "-f", out_wav]
     if "piper_speaker" in cfg: cmd += ["-s", str(cfg["piper_speaker"])]
     if "piper_sentence_silence" in cfg: cmd += ["--sentence-silence", str(cfg["piper_sentence_silence"])]
-    subprocess.run(cmd, input=text.encode(), check=True, capture_output=True)
+    say_text = " ".join(t for w in text.split() for t in _say(w))
+    subprocess.run(cmd, input=say_text.encode(), check=True, capture_output=True)
     global _whisper
     if _whisper is None:
         os.environ.setdefault("HF_HUB_DISABLE_XET", "1")
@@ -114,11 +126,20 @@ def piper_tts(text, out_wav, out_json):
     segs, _ = _whisper.transcribe(np.frombuffer(raw, np.int16).astype(np.float32) / 32768, language="es", word_timestamps=True)
     heard = [w for sg in segs for w in sg.words]
     script = text.split()
-    a = [norm(x) for x in script]; b = [norm(w.word) for w in heard]
-    times = [None] * len(script)
+    # words Piper reads as spoken (pronunciation dictionary); one caption word may become several tokens
+    spoken = [toks for w in script for toks in [_say(w)]]
+    flat = [t for toks in spoken for t in toks]
+    owner = [i for i, toks in enumerate(spoken) for _ in toks]
+    a = [norm(x) for x in flat]; b = [norm(w.word) for w in heard]
+    tok_t = [None] * len(flat)
     for blk in difflib.SequenceMatcher(None, a, b, autojunk=False).get_matching_blocks():
         for k in range(blk.size):
-            times[blk.a + k] = (heard[blk.b + k].start, heard[blk.b + k].end)
+            tok_t[blk.a + k] = (heard[blk.b + k].start, heard[blk.b + k].end)
+    times = [None] * len(script)
+    for k, tt in enumerate(tok_t):
+        if tt is None: continue
+        i = owner[k]
+        times[i] = tt if times[i] is None else (min(times[i][0], tt[0]), max(times[i][1], tt[1]))
     # fill words Whisper heard differently (numbers etc.) between known neighbours, by length
     end_all = heard[-1].end if heard else duration(out_wav)
     i = 0

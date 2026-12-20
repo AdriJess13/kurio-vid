@@ -510,6 +510,34 @@ function stick(x, y, s, mood, t, label) {
   </g>`;
 }
 
+
+// ---------- generic explainer card (data-driven: seg.card) ----------
+function icon(name, c = C.ink) {
+  const I = {
+    film: `<rect x="-50" y="-36" width="100" height="72" rx="10" fill="none" stroke="${c}" stroke-width="9"/><path d="M-12 -18 L22 0 L-12 18 Z" fill="${c}"/>`,
+    image: `<rect x="-50" y="-40" width="100" height="80" rx="10" fill="none" stroke="${c}" stroke-width="9"/><circle cx="-18" cy="-12" r="10" fill="${c}"/><path d="M-44 34 L-10 2 L12 22 L26 8 L46 34 Z" fill="${c}"/>`,
+    text: `<rect x="-40" y="-48" width="80" height="96" rx="8" fill="none" stroke="${c}" stroke-width="9"/>${[-24, -4, 16].map(y => `<line x1="-24" y1="${y}" x2="24" y2="${y}" stroke="${c}" stroke-width="8" stroke-linecap="round"/>`).join("")}`,
+    mic: `<rect x="-18" y="-50" width="36" height="64" rx="18" fill="${c}"/><path d="M-34 0 Q-34 34 0 34 Q34 34 34 0" fill="none" stroke="${c}" stroke-width="8"/><line x1="0" y1="34" x2="0" y2="50" stroke="${c}" stroke-width="8"/>`,
+    cut: `<circle cx="-22" cy="26" r="14" fill="none" stroke="${c}" stroke-width="8"/><circle cx="22" cy="26" r="14" fill="none" stroke="${c}" stroke-width="8"/><line x1="-14" y1="14" x2="30" y2="-46" stroke="${c}" stroke-width="8"/><line x1="14" y1="14" x2="-30" y2="-46" stroke="${c}" stroke-width="8"/>`,
+    chat: `<path d="M-50 -36 Q-50 -46 -40 -46 L40 -46 Q50 -46 50 -36 L50 16 Q50 26 40 26 L-10 26 L-32 46 L-28 26 L-40 26 Q-50 26 -50 16 Z" fill="none" stroke="${c}" stroke-width="8"/>${[-22, -4].map(y => `<line x1="-30" y1="${y}" x2="30" y2="${y}" stroke="${c}" stroke-width="7" stroke-linecap="round"/>`).join("")}`,
+    warning: `<path d="M0 -50 L52 42 L-52 42 Z" fill="none" stroke="${c}" stroke-width="9" stroke-linejoin="round"/><line x1="0" y1="-14" x2="0" y2="14" stroke="${c}" stroke-width="9" stroke-linecap="round"/><circle cx="0" cy="28" r="6" fill="${c}"/>`,
+    folder: `<path d="M-50 -30 L-14 -30 L-4 -42 L50 -42 L50 40 L-50 40 Z" fill="none" stroke="${c}" stroke-width="9" stroke-linejoin="round"/><line x1="-50" y1="-14" x2="50" y2="-14" stroke="${c}" stroke-width="7"/>`,
+    spark: `<path d="M0 -52 L12 -12 L52 0 L12 12 L0 52 L-12 12 L-52 0 L-12 -12 Z" fill="${c}"/>`,
+    web: `<rect x="-54" y="-40" width="108" height="80" rx="10" fill="none" stroke="${c}" stroke-width="9"/><line x1="-54" y1="-18" x2="54" y2="-18" stroke="${c}" stroke-width="7"/><circle cx="-40" cy="-29" r="4" fill="${c}"/><circle cx="-28" cy="-29" r="4" fill="${c}"/><rect x="-38" y="-4" width="40" height="30" fill="${c}"/><line x1="12" y1="0" x2="40" y2="0" stroke="${c}" stroke-width="6"/><line x1="12" y1="18" x2="40" y2="18" stroke="${c}" stroke-width="6"/>`,
+    code: `<path d="M-20 -30 L-50 0 L-20 30 M20 -30 L50 0 L20 30" fill="none" stroke="${c}" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>`,
+    brain: `<path d="M-46 10 Q-60 -30 -24 -40 Q-10 -60 14 -44 Q46 -50 50 -16 Q64 14 34 30 Q10 46 -20 34 Q-50 40 -46 10Z" fill="none" stroke="${c}" stroke-width="8"/><path d="M0 -40 Q-10 0 6 34" fill="none" stroke="${c}" stroke-width="6"/>`,
+    music: `<path d="M-20 30 L-20 -40 L40 -52 L40 18" fill="none" stroke="${c}" stroke-width="9"/><circle cx="-32" cy="32" r="16" fill="${c}"/><circle cx="28" cy="20" r="16" fill="${c}"/>`,
+    phone: `<rect x="-32" y="-54" width="64" height="108" rx="12" fill="none" stroke="${c}" stroke-width="9"/><circle cx="0" cy="40" r="5" fill="${c}"/>`,
+    doc: `<path d="M-38 -50 L18 -50 L40 -28 L40 50 L-38 50 Z" fill="none" stroke="${c}" stroke-width="9" stroke-linejoin="round"/><text x="0" y="20" font-family="Lucky" font-size="34" text-anchor="middle" fill="${c}">PDF</text>`,
+  };
+  return I[name] || I.spark;
+}
+function wrapText(t, max) {
+  const out = []; let cur = "";
+  for (const w of t.split(" ")) { if ((cur + " " + w).trim().length > max && cur) { out.push(cur); cur = w; } else cur = (cur + " " + w).trim(); }
+  if (cur) out.push(cur); return out;
+}
+
 // ---------- scenes: return [svg, charLook] ----------
 // lt = seconds into segment, d = segment duration, wt(word) = time a word is said (local)
 const SCENES = {
@@ -917,6 +945,29 @@ const SCENES = {
         <rect x="-60" y="-150" width="110" height="16" rx="8" fill="#9b4a5c"/>
         ${[-120, -40, 40, 120].map(lx => `<rect x="${lx - 20}" y="110" width="40" height="70" rx="12" fill="#e57f95"/>`).join("")}
         <text y="30" font-family="Lucky" font-size="54" text-anchor="middle" fill="#9b4a5c">AHORRO</text></g>` : ""}${drop}`;
+  },
+
+  card(lt, d, wt) {
+    const cd = SEG.card || {}, lines = cd.lines || [];
+    const tl = wrapText(cd.title || "", 13), tfs = tl.length > 1 ? 64 : 78;
+    const step0 = lines.length > 3 ? 78 : 92;
+    const w = 840, h = Math.max(380, 190 + tl.length * tfs * 1.05 + lines.length * step0);
+    const cy = (SEG.note ? 590 : 560) + h / 2 + 20;
+    let body = "";
+    tl.forEach((l, i) => body += `<text x="-40" y="${-h / 2 + 150 + i * tfs * 1.05}" font-family="Lucky" font-size="${tfs}" text-anchor="middle" fill="${C.ink}">${esc(l)}</text>`);
+    const y0 = -h / 2 + 150 + tl.length * tfs * 1.05 + 30, step = lines.length > 3 ? 78 : 92;
+    lines.forEach(([txt, word], i) => {
+      const same = lines.slice(0, i).filter(l => l[1] === word).length;
+      const at = word === "*" ? .5 + i * .25 : (wt(word) ?? (d * (.3 + i * .15))) - .15 + same * .3;
+      const k = easeOut((lt - at) / .35); if (k <= 0) return;
+      body += `<g transform="translate(${-w / 2 + 90 + (1 - k) * 40} ${y0 + i * step})" opacity="${k}">
+        <circle r="26" fill="${C.green}"/><path d="M-12 0 L-3 10 L13 -9" stroke="#fff" stroke-width="7" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+        <text x="50" y="15" font-family="Nun" font-weight="900" font-size="${txt.length > 24 ? 38 : 44}" fill="${C.ink}">${esc(txt)}</text></g>`;
+    });
+    const badge = cd.badge ? `<g transform="translate(${-w / 2 + 40} ${-h / 2 - 10})"><rect x="0" y="-34" width="${cd.badge.length * 26 + 60}" height="64" rx="32" fill="${C.red}"/>
+      <text x="${(cd.badge.length * 26 + 60) / 2}" y="12" font-family="Lucky" font-size="40" text-anchor="middle" fill="#fff">${esc(cd.badge)}</text></g>` : "";
+    const ic = cd.icon ? `<g transform="translate(${w / 2 - 80} ${-h / 2 + 70}) rotate(${Math.sin(lt * 2) * 6})"><circle r="62" fill="${C.yellow}" stroke="${C.ink}" stroke-width="6"/><g transform="scale(.8)">${icon(cd.icon)}</g></g>` : "";
+    return paper(540, cy, w, h, -1.2, body + badge + ic, lt / .5);
   },
   cta(lt, d) {
     return `<g font-family="Lucky" text-anchor="middle" paint-order="stroke" stroke="${C.ink}" stroke-width="14" stroke-linejoin="round" transform="translate(540 300) scale(${pop(lt / .5)})">

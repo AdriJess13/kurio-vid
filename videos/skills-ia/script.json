@@ -1,0 +1,268 @@
+{
+  "engine": "piper",
+  "piper_voice": "es_ES-sharvard-medium",
+  "piper_speaker": 0,
+  "piper_length_scale": 1.0,
+  "piper_sentence_silence": 0.35,
+  "gap": 0.5,
+  "character": "kurio",
+  "handle": "@kurio",
+  "slug": "skills-ia",
+  "title": [
+    "SKILLS DE IA:",
+    "LAS QUE SON TENDENCIA"
+  ],
+  "caption": "Tu IA puede aprender trucos nuevos en un segundo: se llaman skills 🧠 Las de documentos, la de diseño web, packs para programar con método como Superpowers… y la tuya propia. Ojo: instala solo de fuentes fiables. ¿Usas skills? #ia #claude #skills #inteligenciaartificial #productividad #programacion",
+  "sources": [
+    "https://github.com/anthropics/skills",
+    "https://github.com/obra/superpowers",
+    "https://mcpmarket.com/tools/skills/leaderboard"
+  ],
+  "segments": [
+    {
+      "id": "hook",
+      "text": "Tu inteligencia artificial puede aprender trucos nuevos en un segundo. Se llaman skills, y ya hay miles.",
+      "sign": "¿QUÉ SON *LAS SKILLS*?",
+      "scene": "card",
+      "card": {
+        "badge": "TENDENCIA",
+        "icon": "spark",
+        "title": "SKILLS",
+        "lines": [
+          [
+            "TRUCOS PARA TU IA",
+            "trucos"
+          ],
+          [
+            "MILES GRATIS",
+            "miles."
+          ]
+        ]
+      },
+      "char": "right",
+      "keywords": [
+        "trucos",
+        "skills,",
+        "miles."
+      ]
+    },
+    {
+      "id": "que",
+      "text": "Una skill es una carpeta con instrucciones. La inteligencia artificial la lee solo cuando la necesita, y de repente sabe hacer esa tarea a tu manera.",
+      "sign": "UNA CARPETA *CON INSTRUCCIONES*",
+      "scene": "card",
+      "card": {
+        "badge": "QUÉ ES",
+        "icon": "folder",
+        "title": "UNA CARPETA",
+        "lines": [
+          [
+            "UN ARCHIVO SKILL.MD",
+            "carpeta"
+          ],
+          [
+            "SE CARGA AL NECESITARLA",
+            "necesita,"
+          ],
+          [
+            "LO HACE A TU MANERA",
+            "manera."
+          ]
+        ]
+      },
+      "char": "left",
+      "keywords": [
+        "carpeta",
+        "instrucciones.",
+        "manera."
+      ]
+    },
+    {
+      "id": "docs",
+      "text": "Las más usadas son las oficiales de documentos: crear Word, Excel, PowerPoint y PDF de verdad, no texto copiado.",
+      "sign": "1. *DOCUMENTOS*",
+      "scene": "card",
+      "card": {
+        "badge": "Nº 1",
+        "icon": "doc",
+        "title": "DOCUMENTOS",
+        "lines": [
+          [
+            "WORD Y EXCEL",
+            "Word,"
+          ],
+          [
+            "POWERPOINT Y PDF",
+            "PowerPoint"
+          ],
+          [
+            "ARCHIVOS DE VERDAD",
+            "verdad,"
+          ]
+        ]
+      },
+      "char": "right",
+      "keywords": [
+        "oficiales",
+        "documentos:"
+      ]
+    },
+    {
+      "id": "web",
+      "text": "Otra que arrasa es la de diseño web: hace que las páginas que te genera no parezcan todas la misma plantilla.",
+      "sign": "2. *DISEÑO WEB*",
+      "scene": "card",
+      "card": {
+        "badge": "Nº 2",
+        "icon": "web",
+        "title": "DISEÑO WEB",
+        "lines": [
+          [
+            "MENOS PLANTILLA",
+            "plantilla."
+          ],
+          [
+            "DISEÑO CON PERSONALIDAD",
+            "plantilla."
+          ]
+        ]
+      },
+      "char": "left",
+      "keywords": [
+        "diseño",
+        "web:",
+        "plantilla."
+      ]
+    },
+    {
+      "id": "code",
+      "text": "Para programar triunfan packs como Superpowers: antes de escribir código, la inteligencia artificial pregunta, hace un plan y lo prueba.",
+      "sign": "3. *PROGRAMAR CON MÉTODO*",
+      "scene": "card",
+      "card": {
+        "badge": "Nº 3",
+        "icon": "code",
+        "title": "SUPERPOWERS",
+        "lines": [
+          [
+            "PREGUNTA",
+            "pregunta,"
+          ],
+          [
+            "HACE UN PLAN",
+            "plan"
+          ],
+          [
+            "LO PRUEBA",
+            "prueba."
+          ]
+        ]
+      },
+      "char": "right",
+      "keywords": [
+        "Superpowers:",
+        "plan",
+        "prueba."
+      ]
+    },
+    {
+      "id": "tuya",
+      "text": "Y lo mejor: puedes crear la tuya. Por ejemplo, una que haga vídeos como este, siempre con el mismo estilo.",
+      "sign": "4. *LA TUYA PROPIA*",
+      "scene": "card",
+      "card": {
+        "badge": "Nº 4",
+        "icon": "spark",
+        "title": "LA TUYA",
+        "lines": [
+          [
+            "TUS PASOS",
+            "tuya."
+          ],
+          [
+            "TU ESTILO, SIEMPRE",
+            "estilo."
+          ]
+        ]
+      },
+      "char": "left",
+      "keywords": [
+        "tuya.",
+        "estilo."
+      ]
+    },
+    {
+      "id": "ojo",
+      "text": "Ojo: instala solo skills de fuentes fiables. Son instrucciones que tu inteligencia artificial va a seguir.",
+      "sign": "OJO: *FUENTES FIABLES*",
+      "scene": "card",
+      "card": {
+        "badge": "OJO",
+        "icon": "warning",
+        "title": "FUENTES FIABLES",
+        "lines": [
+          [
+            "LÉELA ANTES DE INSTALAR",
+            "fiables."
+          ],
+          [
+            "TU IA LA VA A SEGUIR",
+            "seguir."
+          ]
+        ]
+      },
+      "char": "right",
+      "keywords": [
+        "fiables.",
+        "seguir."
+      ]
+    },
+    {
+      "id": "cta",
+      "text": "Envíaselo a quien usa la inteligencia artificial solo como buscador, y dale a seguir.",
+      "sign": "",
+      "cta_title": [
+        "ENVÍASELO A",
+        "QUIEN USA IA"
+      ],
+      "scene": "cta",
+      "char": "none",
+      "keywords": [
+        "buscador,",
+        "seguir."
+      ]
+    },
+    {
+      "id": "poll",
+      "text": "¿Y tú? ¿Usas skills, sí o no? Una palabra en comentarios.",
+      "sign": "¿USAS SKILLS? *SÍ O NO*",
+      "options": [
+        "SÍ",
+        "NO"
+      ],
+      "option_words": [
+        "sí",
+        "no"
+      ],
+      "scene": "poll",
+      "char": "center",
+      "keywords": [
+        "sí",
+        "no"
+      ]
+    }
+  ],
+  "pron": {
+    "OpenAI": "Open ei ai",
+    "Live": "Laiv",
+    "Live:": "Laiv",
+    "Translate": "Transleit",
+    "Kling": "Cling",
+    "Seedance": "Sídans",
+    "skills": "esquils",
+    "skill": "esquil",
+    "Lyria": "Liria",
+    "TikTok": "Tictoc",
+    "prompt": "prompt"
+  }
+}

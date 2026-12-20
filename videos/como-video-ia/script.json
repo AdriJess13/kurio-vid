@@ -1,0 +1,313 @@
+{
+  "engine": "piper",
+  "piper_voice": "es_ES-sharvard-medium",
+  "piper_speaker": 0,
+  "piper_length_scale": 1.0,
+  "piper_sentence_silence": 0.35,
+  "gap": 0.5,
+  "character": "kurio",
+  "handle": "@kurio",
+  "slug": "como-video-ia",
+  "title": [
+    "CÓMO HACER VÍDEOS",
+    "CON IA EN 2026"
+  ],
+  "caption": "Cómo se hacen los vídeos con IA que ves en tu feed, en 5 pasos 🎬 Guion → imagen clave → animarla (Veo, Kling, Seedance) → voz y subtítulos → montaje. Y si parece real, márcalo como contenido IA. Guárdalo para tu próximo vídeo. #ia #videoia #inteligenciaartificial #tutorial #veo #kling #creadores",
+  "sources": [
+    "https://dreamclip.ai/blog/best-ai-video-generators?lang=es",
+    "https://www.synthesia.io/post/best-ai-video-generators"
+  ],
+  "segments": [
+    {
+      "id": "hook",
+      "text": "Así se hacen los vídeos con inteligencia artificial que ves en redes. En cinco pasos.",
+      "sign": "VÍDEOS CON IA *EN 5 PASOS*",
+      "scene": "card",
+      "card": {
+        "badge": "TUTORIAL",
+        "icon": "film",
+        "title": "5 PASOS",
+        "lines": [
+          [
+            "GUION",
+            "cinco"
+          ],
+          [
+            "IMAGEN",
+            "cinco"
+          ],
+          [
+            "ANIMAR",
+            "cinco"
+          ],
+          [
+            "VOZ",
+            "cinco"
+          ],
+          [
+            "MONTAJE",
+            "cinco"
+          ]
+        ]
+      },
+      "char": "right",
+      "keywords": [
+        "inteligencia",
+        "artificial",
+        "cinco",
+        "pasos."
+      ]
+    },
+    {
+      "id": "guion",
+      "text": "Uno: la idea. Que se entienda en una frase, y con un gancho para los dos primeros segundos.",
+      "sign": "1. *LA IDEA*",
+      "scene": "card",
+      "card": {
+        "badge": "PASO 1",
+        "icon": "text",
+        "title": "LA IDEA",
+        "lines": [
+          [
+            "IDEA EN UNA FRASE",
+            "frase,"
+          ],
+          [
+            "GANCHO EN 2 SEGUNDOS",
+            "gancho"
+          ]
+        ]
+      },
+      "char": "left",
+      "keywords": [
+        "idea.",
+        "gancho",
+        "segundos."
+      ]
+    },
+    {
+      "id": "imagen",
+      "text": "Dos: primero, una imagen. Genera el fotograma clave con un modelo de imagen, como Nano Banana. Así decides el estilo y el personaje antes de gastar en vídeo.",
+      "sign": "2. PRIMERO, *LA IMAGEN*",
+      "scene": "card",
+      "card": {
+        "badge": "PASO 2",
+        "icon": "image",
+        "title": "LA IMAGEN CLAVE",
+        "lines": [
+          [
+            "FOTOGRAMA CLAVE",
+            "fotograma"
+          ],
+          [
+            "ESTILO Y PERSONAJE",
+            "personaje"
+          ],
+          [
+            "MÁS BARATO QUE EL VÍDEO",
+            "gastar"
+          ]
+        ]
+      },
+      "char": "right",
+      "keywords": [
+        "imagen.",
+        "fotograma",
+        "clave"
+      ]
+    },
+    {
+      "id": "animar",
+      "text": "Tres: anímala. Veo destaca en realismo y sonido, Kling en personas en movimiento, y Seedance en mantener la historia entre planos.",
+      "sign": "3. *ANÍMALA*",
+      "scene": "card",
+      "card": {
+        "badge": "PASO 3",
+        "icon": "film",
+        "title": "ANIMAR",
+        "lines": [
+          [
+            "VEO: REALISMO Y AUDIO",
+            "Veo"
+          ],
+          [
+            "KLING: MOVIMIENTO",
+            "Kling"
+          ],
+          [
+            "SEEDANCE: VARIOS PLANOS",
+            "Seedance"
+          ]
+        ]
+      },
+      "char": "left",
+      "keywords": [
+        "Veo",
+        "Kling",
+        "Seedance"
+      ]
+    },
+    {
+      "id": "prompt",
+      "text": "El truco está en el prompt: quién sale, qué hace, cómo se mueve la cámara, la luz y el estilo. Y una sola acción por plano.",
+      "sign": "EL PROMPT: *LAS PIEZAS*",
+      "scene": "card",
+      "card": {
+        "badge": "TRUCO",
+        "icon": "chat",
+        "title": "EL PROMPT",
+        "lines": [
+          [
+            "SUJETO + ACCIÓN",
+            "quién"
+          ],
+          [
+            "MOVIMIENTO DE CÁMARA",
+            "cámara,"
+          ],
+          [
+            "LUZ + ESTILO",
+            "luz"
+          ],
+          [
+            "1 ACCIÓN POR PLANO",
+            "sola"
+          ]
+        ]
+      },
+      "char": "right",
+      "keywords": [
+        "prompt:",
+        "cámara,",
+        "sola"
+      ]
+    },
+    {
+      "id": "voz",
+      "text": "Cuatro: la voz. Una voz de inteligencia artificial o la tuya, y subtítulos grandes, porque mucha gente lo ve sin sonido.",
+      "sign": "4. *VOZ Y SUBTÍTULOS*",
+      "scene": "card",
+      "card": {
+        "badge": "PASO 4",
+        "icon": "mic",
+        "title": "VOZ Y SUBTÍTULOS",
+        "lines": [
+          [
+            "VOZ IA O LA TUYA",
+            "tuya,"
+          ],
+          [
+            "SUBTÍTULOS GRANDES",
+            "subtítulos"
+          ]
+        ]
+      },
+      "char": "left",
+      "keywords": [
+        "voz.",
+        "subtítulos",
+        "sonido."
+      ]
+    },
+    {
+      "id": "montaje",
+      "text": "Cinco: monta los planos al ritmo de la voz, y corta cada pocos segundos para que nadie se vaya.",
+      "sign": "5. *EL MONTAJE*",
+      "scene": "card",
+      "card": {
+        "badge": "PASO 5",
+        "icon": "cut",
+        "title": "EL MONTAJE",
+        "lines": [
+          [
+            "AL RITMO DE LA VOZ",
+            "ritmo"
+          ],
+          [
+            "CORTES CADA POCOS SEGUNDOS",
+            "corta"
+          ]
+        ]
+      },
+      "char": "right",
+      "keywords": [
+        "ritmo",
+        "corta"
+      ]
+    },
+    {
+      "id": "etiqueta",
+      "text": "Y un detalle: si parece real, márcalo como contenido generado con inteligencia artificial. TikTok lo pide.",
+      "sign": "MÁRCALO *COMO IA*",
+      "scene": "card",
+      "card": {
+        "badge": "OJO",
+        "icon": "warning",
+        "title": "ETIQUETA DE IA",
+        "lines": [
+          [
+            "SI PARECE REAL",
+            "real,"
+          ],
+          [
+            "MARCA: CONTENIDO IA",
+            "generado"
+          ]
+        ]
+      },
+      "char": "left",
+      "keywords": [
+        "real,",
+        "márcalo",
+        "TikTok"
+      ]
+    },
+    {
+      "id": "cta",
+      "text": "Guárdatelo para tu próximo vídeo, y dale a seguir.",
+      "sign": "",
+      "cta_title": [
+        "GUÁRDALO PARA",
+        "TU PRÓXIMO VÍDEO"
+      ],
+      "scene": "cta",
+      "char": "none",
+      "keywords": [
+        "Guárdatelo",
+        "seguir."
+      ]
+    },
+    {
+      "id": "poll",
+      "text": "¿Qué explicamos ahora, la voz o la imagen? Una palabra en comentarios.",
+      "sign": "¿QUÉ EXPLICAMOS? *¿VOZ O IMAGEN?*",
+      "options": [
+        "VOZ",
+        "IMAGEN"
+      ],
+      "option_words": [
+        "voz",
+        "imagen"
+      ],
+      "scene": "poll",
+      "char": "center",
+      "keywords": [
+        "voz",
+        "imagen"
+      ]
+    }
+  ],
+  "pron": {
+    "OpenAI": "Open ei ai",
+    "Live": "Laiv",
+    "Live:": "Laiv",
+    "Translate": "Transleit",
+    "Kling": "Cling",
+    "Seedance": "Sídans",
+    "skills": "esquils",
+    "skill": "esquil",
+    "Lyria": "Liria",
+    "TikTok": "Tictoc",
+    "prompt": "prompt"
+  }
+}

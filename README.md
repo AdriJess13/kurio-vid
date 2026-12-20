@@ -19,6 +19,9 @@ Opciones extra en `script.json`:
 - `note` en un segmento: línea pequeña bajo el cartel para citar la fuente.
 - `cta_title` (escena `cta`) y `options` + `option_words` (escena `poll`).
 
+Escena genérica `card` (tarjeta con `badge`, `icon`, `title` y `lines` [texto, palabra que la activa]) y
+`pron` en `script.json` para corregir la pronunciación de Piper.
+
 Vídeos: `borracho-cama` (escenas bed, stomach, ear, deep, heart, liver, wake, tip, myth) y
 `casero-irpf` (calendar, bars, bars100, contracts, money, calc) y
 `cafe-sueno` (coffee, stomachCoffee, locks, locksBlock, halflife, sleepLoss, crash, postpone).
