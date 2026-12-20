@@ -11,11 +11,12 @@ The ElevenLabs key is injected by the session proxy; the header value is a dummy
 import base64, json, os, re, subprocess, sys, urllib.request
 
 FPS = 30
-GAP = 0.18      # pause between segments (s)
+GAP = 0.18      # pause between segments (s); script.json "gap" overrides it
 LEAD_IN = 0.15  # silence before the first word (s)
 
 vdir = sys.argv[1]
 cfg = json.load(open(os.path.join(vdir, "script.json")))
+GAP = cfg.get("gap", GAP)
 bdir = os.path.join(vdir, "build")
 os.makedirs(bdir, exist_ok=True)
 
@@ -101,6 +102,7 @@ def piper_tts(text, out_wav, out_json):
     voice = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "assets", "voices", cfg["piper_voice"] + ".onnx")
     cmd = ["python3", "-m", "piper", "-m", voice, "--length-scale", str(cfg.get("piper_length_scale", 0.9)), "-f", out_wav]
     if "piper_speaker" in cfg: cmd += ["-s", str(cfg["piper_speaker"])]
+    if "piper_sentence_silence" in cfg: cmd += ["--sentence-silence", str(cfg["piper_sentence_silence"])]
     subprocess.run(cmd, input=text.encode(), check=True, capture_output=True)
     global _whisper
     if _whisper is None:
