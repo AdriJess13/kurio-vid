@@ -1,0 +1,102 @@
+{
+  "slug": "crujir-dedos",
+  "voice_id": "XcWPJPVzbTFL09D9rQkl",
+  "voice_name": "Marco - Conversational and Warm",
+  "model_id": "eleven_multilingual_v2",
+  "character": "kurio",
+  "title": ["¿TE CRUJES LOS DEDOS?", "NO ES LO QUE CREES"],
+  "handle": "@kurio",
+  "caption": "¿Crujirse los dedos da artrosis? 🤞 Un médico se crujió solo una mano durante más de 50 años para comprobarlo… y ganó un Ig Nobel. El «crac» es una burbuja de gas que se forma dentro del nudillo. Mándaselo al crujidedos de tu grupo. ¿Tú te los crujes? #curiosidades #cuerpohumano #dedos #artrosis #ciencia #mitos",
+  "sources": [
+    "https://pmc.ncbi.nlm.nih.gov/articles/PMC4398549",
+    "https://improbable.com/2010/02/14/knuckle-cracking-1999/",
+    "https://www.livescience.com/9729-knuckle-cracking-ig-nobel-prize.html"
+  ],
+  "segments": [
+    {
+      "id": "hook",
+      "text": "Te crujes los dedos y todo el mundo te dice que te va a dar artrosis. Pues un médico se pasó más de cincuenta años comprobándolo.",
+      "sign": "¿CRUJIRSE DA *ARTROSIS*?",
+      "scene": "handCrack",
+      "char": "right",
+      "keywords": ["artrosis.", "cincuenta"]
+    },
+    {
+      "id": "joint",
+      "text": "Entre hueso y hueso, tus nudillos tienen una cápsula llena de un líquido que engrasa la articulación.",
+      "sign": "TU NUDILLO *POR DENTRO*",
+      "scene": "joint",
+      "char": "left",
+      "keywords": ["cápsula", "líquido", "engrasa"]
+    },
+    {
+      "id": "bubble",
+      "text": "Cuando estiras el dedo, separas los huesos, baja la presión y en ese líquido se forma de golpe una burbuja de gas. Ese es el crac.",
+      "sign": "EL CRAC ES *UNA BURBUJA*",
+      "note": "KAWCHUK ET AL. · PLOS ONE, 2015 · RESONANCIA EN DIRECTO",
+      "scene": "jointBubble",
+      "char": "right",
+      "keywords": ["separas", "burbuja", "crac."]
+    },
+    {
+      "id": "refractory",
+      "text": "Por eso no puedes volver a crujir el mismo dedo enseguida. Tienes que esperar unos veinte minutos.",
+      "sign": "OTRA VEZ: *EN 20 MINUTOS*",
+      "scene": "timer20",
+      "char": "left",
+      "keywords": ["mismo", "veinte", "minutos."]
+    },
+    {
+      "id": "unger",
+      "text": "Un médico, Donald Unger, se crujió solo los dedos de la mano izquierda, al menos dos veces al día, durante más de cincuenta años. La derecha, nunca.",
+      "sign": "50 AÑOS, *UNA SOLA MANO*",
+      "scene": "unger",
+      "char": "right",
+      "keywords": ["izquierda,", "cincuenta", "nunca."]
+    },
+    {
+      "id": "result",
+      "text": "¿Resultado? Ninguna de las dos manos tenía artrosis. Y le dieron un premio Ig Nobel por el experimento.",
+      "sign": "RESULTADO: *NI RASTRO DE ARTROSIS*",
+      "note": "UNGER · ARTHRITIS & RHEUMATISM, 1998 · IG NOBEL 2009",
+      "scene": "result",
+      "char": "left",
+      "keywords": ["Ninguna", "Ig", "Nobel"]
+    },
+    {
+      "id": "caveat",
+      "text": "Otros estudios tampoco han encontrado relación. Eso sí: si al crujirlo te duele o se hincha, eso no es normal. Al médico.",
+      "sign": "SI DUELE, *AL MÉDICO*",
+      "scene": "caveat",
+      "char": "right",
+      "keywords": ["relación.", "duele", "médico."]
+    },
+    {
+      "id": "myth",
+      "text": "Así que crujirte los dedos no te destroza las manos. Como mucho, los nervios del que tienes al lado.",
+      "sign": "EL ÚNICO DAÑO: *EL DE AL LADO*",
+      "scene": "annoyed",
+      "char": "left",
+      "keywords": ["no", "destroza", "nervios"]
+    },
+    {
+      "id": "cta",
+      "text": "Envíaselo a ese amigo que no para de crujirse los dedos, y síguenos.",
+      "sign": "",
+      "cta_title": ["ENVÍASELO AL", "CRUJIDEDOS"],
+      "scene": "cta",
+      "char": "none",
+      "keywords": ["crujirse", "síguenos."]
+    },
+    {
+      "id": "poll",
+      "text": "¿Y tú? ¿Te los crujes, sí o no? Una palabra en comentarios.",
+      "sign": "¿TE LOS CRUJES? *SÍ O NO*",
+      "options": ["SÍ", "NO"],
+      "option_words": ["sí", "no"],
+      "scene": "poll",
+      "char": "center",
+      "keywords": ["sí", "no?"]
+    }
+  ]
+}

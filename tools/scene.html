@@ -391,7 +391,7 @@ function bill(x, y, s, big, small, rot = 0, k = 1) {
     <rect x="-230" y="-120" width="460" height="240" rx="14" fill="#cfe6b8" stroke="#6f9a55" stroke-width="10"/>
     <rect x="-200" y="-92" width="400" height="184" rx="8" fill="none" stroke="#8fb874" stroke-width="5"/>
     <circle cx="-150" cy="0" r="60" fill="none" stroke="#a9cc8f" stroke-width="6"/><circle cx="150" cy="0" r="60" fill="none" stroke="#a9cc8f" stroke-width="6"/>
-    <text x="0" y="${small ? 22 : 34}" font-family="Lucky" font-size="${small ? 104 : 112}" text-anchor="middle" fill="#3d6b2a">${esc(big)}</text>
+    <text x="0" y="${small ? 22 : 34}" font-family="Lucky" font-size="${Math.min(small ? 104 : 112, Math.floor(400 / (String(big).length * 0.58)))}" text-anchor="middle" fill="#3d6b2a">${esc(big)}</text>
     ${small ? `<text x="0" y="84" font-family="Lucky" font-size="44" text-anchor="middle" fill="#3d6b2a">${esc(small)}</text>` : ""}
   </g>`;
 }
@@ -464,6 +464,49 @@ function battery(x, y, s, level) {
     <rect x="-150" y="-70" width="280" height="140" rx="20" fill="#1c2226" stroke="#e8eef0" stroke-width="12"/>
     <rect x="132" y="-28" width="30" height="56" rx="6" fill="#e8eef0"/>
     <rect x="-134" y="-54" width="${248 * clamp(level)}" height="108" rx="10" fill="${col}"/>
+  </g>`;
+}
+
+
+// ---------- lottery props ----------
+function ticket(x, y, s, num, rot = 0, k = 1, hlLast = 0) {
+  const d = String(num).split("");
+  return `<g transform="translate(${x} ${y}) rotate(${rot}) scale(${s * pop(k)})" filter="url(#shadow)">
+    <rect x="-300" y="-170" width="600" height="340" rx="10" fill="#f6efd9"/>
+    <rect x="-300" y="-170" width="600" height="340" rx="10" fill="url(#grain)" opacity=".4"/>
+    <rect x="-282" y="-152" width="564" height="304" rx="6" fill="none" stroke="#3f7d5a" stroke-width="6"/>
+    <text x="0" y="-100" font-family="Lucky" font-size="34" text-anchor="middle" fill="#3f7d5a">SORTEO DE NAVIDAD</text>
+    ${d.map((c, i) => `<text x="${-200 + i * 100}" y="40" font-family="Lucky" font-size="120" text-anchor="middle" fill="${i === d.length - 1 && hlLast ? C.red : C.ink}">${c}</text>`).join("")}
+    ${hlLast ? `<circle cx="200" cy="0" r="74" fill="none" stroke="${C.red}" stroke-width="8" opacity="${hlLast}"/>` : ""}
+    <text x="-260" y="130" font-family="Lucky" font-size="40" fill="#3f7d5a">DÉCIMO</text>
+    <text x="260" y="130" font-family="Lucky" font-size="48" text-anchor="end" fill="${C.ink}">${esc("20 €")}</text>
+  </g>`;
+}
+function drumArt(x, y, s, t) {
+  let balls = "";
+  for (let i = 0; i < 26; i++) { const a = rnd(i) * 6.28 + t * (1 + rnd(i + 4)), r = 40 + rnd(i + 8) * 120;
+    balls += `<circle cx="${(Math.cos(a) * r).toFixed(1)}" cy="${(Math.sin(a) * r * .9 + 20).toFixed(1)}" r="16" fill="#f5e6b8" stroke="#b8952e" stroke-width="3"/>`; }
+  return `<g transform="translate(${x} ${y}) scale(${s})" filter="url(#shadow)">
+    <path d="M-120 230 L-60 160 M120 230 L60 160" stroke="#8a6a1e" stroke-width="22" stroke-linecap="round"/>
+    <circle r="210" fill="#2b2410" opacity=".35"/>${balls}
+    <g transform="rotate(${t * 40})">${[0, 1, 2, 3, 4, 5].map(i => `<line x1="0" y1="0" x2="0" y2="-210" stroke="#d9b13b" stroke-width="12" transform="rotate(${i * 60})"/>`).join("")}</g>
+    <circle r="210" fill="none" stroke="#d9b13b" stroke-width="22"/><circle r="30" fill="#d9b13b"/>
+  </g>`;
+}
+function coinStack(x, base, n, color = "#e8b830") {
+  let c = ""; for (let i = 0; i < n; i++) c += `<ellipse cx="${x}" cy="${base - i * 22}" rx="70" ry="20" fill="${color}" stroke="#9a7414" stroke-width="5"/>`;
+  return c;
+}
+function stick(x, y, s, mood, t, label) {
+  const arm = mood === "happy" ? -60 + Math.sin(t * 8) * 20 : 30;
+  return `<g transform="translate(${x} ${y + (mood === "happy" ? -Math.abs(Math.sin(t * 6)) * 18 : 0)}) scale(${s})">
+    <rect x="-40" y="0" width="80" height="130" rx="30" fill="${mood === "sad" ? "#6b7a86" : C.blue}"/>
+    <line x1="-36" y1="20" x2="${-36 - 60 * Math.cos(arm * Math.PI / 180)}" y2="${20 + 60 * Math.sin(arm * Math.PI / 180)}" stroke="${mood === "sad" ? "#6b7a86" : C.blue}" stroke-width="22" stroke-linecap="round"/>
+    <line x1="36" y1="20" x2="${36 + 60 * Math.cos(arm * Math.PI / 180)}" y2="${20 + 60 * Math.sin(arm * Math.PI / 180)}" stroke="${mood === "sad" ? "#6b7a86" : C.blue}" stroke-width="22" stroke-linecap="round"/>
+    <circle cy="-50" r="50" fill="${C.skin}"/>
+    <circle cx="-17" cy="-56" r="6" fill="${C.ink}"/><circle cx="17" cy="-56" r="6" fill="${C.ink}"/>
+    ${mood === "sad" ? `<path d="M-18 -24 Q0 -38 18 -24" stroke="${C.ink}" stroke-width="6" fill="none"/>` : `<path d="M-22 -34 Q0 -6 22 -34 Z" fill="#5a1d1d"/>`}
+    ${label ? `<text y="190" font-family="Lucky" font-size="44" text-anchor="middle" fill="#fff" paint-order="stroke" stroke="${C.ink}" stroke-width="8">${esc(label)}</text>` : ""}
   </g>`;
 }
 
@@ -804,6 +847,76 @@ const SCENES = {
         <text x="0" y="80" font-family="Lucky" font-size="60" text-anchor="middle" fill="${C.ink}">PARA LUEGO</text>
       </g>
       ${stamp("APLAZADO", 540, 640, (lt - tA - .6) / 1, C.red, -10, 80)}`;
+  },
+
+  decimo(lt, d, wt) {
+    const tC = (wt("Una") ?? d * .8) - .2;
+    return `${ticket(470, 800, 1.2, "47391", -4, lt / .5)}
+      ${lt > tC ? `<g transform="translate(540 1080) scale(${pop((lt - tC) / .5)})"><rect x="-300" y="-80" width="600" height="150" rx="24" fill="${C.ink}" opacity=".85"/>
+        <text y="30" font-family="Lucky" font-size="96" text-anchor="middle" fill="${C.yellow}">1 / 100.000</text></g>` : ""}`;
+  },
+  drum(lt, d, wt) {
+    const tU = (wt("uno") ?? 2.8) - .3, tY = (wt("doscientos") ?? 6.5) - .4;
+    const yrs = Math.round(274 * easeOut((lt - tY) / 1.4));
+    const pull = easeOut((lt - tU) / .6);
+    return `<g opacity="${1 - clamp((lt - tY) / .4) * .65}">${drumArt(540, 800, 1.15 * pop(lt / .5), lt)}
+      <text x="540" y="1120" font-family="Lucky" font-size="64" text-anchor="middle" fill="#fff" paint-order="stroke" stroke="${C.ink}" stroke-width="10">100.000 BOLAS</text>
+      ${lt > tU ? `<g transform="translate(${540 + pull * 300} ${800 - pull * 200}) scale(${1 + pull * 2})"><circle r="30" fill="${C.yellow}" stroke="#b8952e" stroke-width="5"/><text y="12" font-family="Lucky" font-size="28" text-anchor="middle" fill="${C.ink}">TU</text></g>` : ""}</g>
+      ${lt > tY ? `<g transform="translate(540 820) scale(${pop((lt - tY) / .5)})">${paper(0, 0, 400, 300, -3, `<rect x="-200" y="-150" width="400" height="70" fill="${C.red}"/><text y="-100" font-family="Lucky" font-size="40" text-anchor="middle" fill="#fff">1 NÚMERO AL DÍA</text>
+        <text y="60" font-family="Lucky" font-size="150" text-anchor="middle" fill="${C.ink}">${yrs}</text><text y="125" font-family="Lucky" font-size="44" text-anchor="middle" fill="${C.ink}">AÑOS</text>`)}</g>` : ""}`;
+  },
+  prizeTax(lt, d, wt) {
+    const tH = (wt("Hacienda") ?? 3.5) - .3, tQ = (wt("quedan") ?? 7) - .2;
+    const fly = easeInOut((lt - tH - .4) / 1.2);
+    return `${bill(lt < tQ ? 540 : lerp(540, 330, easeInOut((lt - tQ) / .6)), 820, lt < tQ ? 1.1 : lerp(1.1, .9, easeInOut((lt - tQ) / .6)), lt < tQ ? "400.000 €" : "328.000 €", lt < tQ ? "EL GORDO" : "PARA TI", -3, lt / .5)}
+      ${lt > tH ? hacienda(800, 1000, .7 * pop((lt - tH) / .5), 0) : ""}
+      ${lt > tH + .4 ? `<g opacity="${clamp(1 - (fly - .9) / .1)}">${bill(lerp(540, 800, fly), lerp(820, 1000, fly), lerp(.6, .3, fly), "72.000 €", "", 8)}</g>` : ""}`;
+  },
+  coins(lt, d, wt) {
+    const tV = (wt("vuelven") ?? 2.4) - .2, tR = (wt("resto") ?? 4.3) - .2;
+    const mv = easeInOut((lt - tV) / .8);
+    let svg = `<text x="300" y="640" font-family="Lucky" font-size="52" text-anchor="middle" fill="#fff" paint-order="stroke" stroke="${C.ink}" stroke-width="10">${esc("JUEGAS 20 €")}</text>`;
+    const left = lt < tV ? 20 : 6;
+    svg += coinStack(300, 1120, left, lt > tR ? "#9a8a6a" : "#e8b830");
+    if (lt > tV) svg += coinStack(lerp(300, 780, mv), 1120, 14) + `<text x="780" y="640" font-family="Lucky" font-size="52" text-anchor="middle" fill="${C.green}" paint-order="stroke" stroke="${C.ink}" stroke-width="10" opacity="${mv}">${esc("VUELVEN 14 €")}</text>`;
+    if (lt > tR) svg += `<text x="300" y="1200" font-family="Lucky" font-size="46" text-anchor="middle" fill="${C.red}" paint-order="stroke" stroke="#fff" stroke-width="8" opacity="${clamp((lt - tR) / .3)}">${esc("−6 €")}</text>`;
+    return svg;
+  },
+  reintegro(lt, d, wt) {
+    const tU = (wt("última") ?? 2.1) - .2, tG = (wt("Gordo") ?? 3.8) - .2, tD = (wt("diez") ?? 7.2) - .3;
+    let digits = "";
+    for (let i = 0; i < 10; i++) { const on = lt > tG && i === 1;
+      digits += `<g transform="translate(${135 + i * 90} 1080) scale(${pop((lt - tG - i * .04) / .4)})"><rect x="-38" y="-50" width="76" height="100" rx="12" fill="${on ? C.yellow : "#efe4cc"}" stroke="${on ? C.ink : "#b89a6a"}" stroke-width="5"/>
+        <text y="26" font-family="Lucky" font-size="64" text-anchor="middle" fill="${C.ink}">${i}</text></g>`; }
+    return `${ticket(540, 760, 1, "47391", -3, lt / .5, clamp((lt - tU) / .3))}
+      ${lt > tG ? digits : ""}
+      ${stamp("1 DE CADA 10", 540, 940, (lt - tD) / 1, C.red, -6, 70)}`;
+  },
+  regret(lt, d, wt) {
+    const tO = (wt("oficina") ?? 3.1) - .3, tN = (wt("llevabas") ?? 4) - .3;
+    let confetti = "";
+    if (lt > tO) for (let i = 0; i < 30; i++) { const y = 560 + ((lt * 200 + rnd(i) * 600) % 600);
+      confetti += `<rect x="${120 + rnd(i + 1) * 520}" y="${y}" width="16" height="8" fill="${[C.yellow, C.red, C.green, C.blue][i % 4]}" transform="rotate(${lt * 200 + i * 30} ${120 + rnd(i + 1) * 520} ${y})"/>`; }
+    return `<g opacity="${clamp(lt / .4)}"><rect x="120" y="1030" width="560" height="40" rx="10" fill="#6b4426"/><rect x="150" y="1070" width="30" height="120" fill="#6b4426"/><rect x="620" y="1070" width="30" height="120" fill="#6b4426"/>
+        <text x="400" y="1240" font-family="Lucky" font-size="40" text-anchor="middle" fill="#cfd8da" opacity="${1 - clamp((lt - tO) / .3)}">TU OFICINA</text></g>
+      ${lt > tO ? `<g opacity="${clamp((lt - tO) / .3)}">${confetti}
+        ${stick(220, 900, 1, "happy", lt)}${stick(380, 880, 1, "happy", lt + .4)}${stick(540, 900, 1, "happy", lt + .8)}
+        <g transform="translate(380 640)"><rect x="-240" y="-60" width="480" height="100" rx="30" fill="#fff"/><path d="M-20 40 L0 80 L20 40 Z" fill="#fff"/>
+        <text y="12" font-family="Lucky" font-size="48" text-anchor="middle" fill="${C.ink}">¡NOS HA TOCADO!</text></g></g>` : ""}
+      ${lt > tN ? `<g opacity="${clamp((lt - tN) / .3)}">${stick(820, 940, 1, "sad", lt, "TÚ, SIN DÉCIMO")}</g>` : ""}`;
+  },
+  piggy(lt, d, wt) {
+    const tH = (wt("hucha") ?? 3.6) - .4;
+    let drop = "";
+    for (let i = 0; i < 3; i++) { const p = clamp((lt - tH - i * .3) / .5); if (p > 0 && p < 1) drop += `<ellipse cx="600" cy="${lerp(560, 760, p)}" rx="34" ry="12" fill="#e8b830" stroke="#9a7414" stroke-width="4"/>`; }
+    return `${ticket(300, 800, .55, "47391", -8, lt / .5)}
+      <g transform="translate(300 1000)"><path d="M0 40 C-80 -20 -50 -90 0 -50 C50 -90 80 -20 0 40Z" fill="${C.red}"/><text y="110" font-family="Lucky" font-size="44" text-anchor="middle" fill="#fff" paint-order="stroke" stroke="${C.ink}" stroke-width="8">ILUSIÓN</text></g>
+      ${lt > tH - .3 ? `<g transform="translate(700 900) scale(${pop((lt - tH + .3) / .5)})" filter="url(#shadow)">
+        <ellipse rx="200" ry="150" fill="#f4a3b4"/><circle cx="170" cy="-20" r="56" fill="#f4a3b4"/><ellipse cx="200" cy="-10" rx="26" ry="20" fill="#e57f95"/>
+        <path d="M-80 -150 L-40 -200 L0 -140Z" fill="#e57f95"/><circle cx="140" cy="-60" r="10" fill="${C.ink}"/>
+        <rect x="-60" y="-150" width="110" height="16" rx="8" fill="#9b4a5c"/>
+        ${[-120, -40, 40, 120].map(lx => `<rect x="${lx - 20}" y="110" width="40" height="70" rx="12" fill="#e57f95"/>`).join("")}
+        <text y="30" font-family="Lucky" font-size="54" text-anchor="middle" fill="#9b4a5c">AHORRO</text></g>` : ""}${drop}`;
   },
   cta(lt, d) {
     return `<g font-family="Lucky" text-anchor="middle" paint-order="stroke" stroke="${C.ink}" stroke-width="14" stroke-linejoin="round" transform="translate(540 300) scale(${pop(lt / .5)})">

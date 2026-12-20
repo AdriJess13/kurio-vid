@@ -69,7 +69,7 @@ def tighten(mp3, words):
         if gap > MAX_PAUSE:
             mid = a["e"] + 0.12
             cuts.append((mid, mid + gap - MAX_PAUSE))
-    out = mp3.replace(".mp3", ".tight.wav")
+    out = re.sub(r"\.(mp3|wav)$", "", mp3) + ".tight.wav"
     if cuts:
         keep, last = [], 0.0
         for cs, ce in cuts:
@@ -90,12 +90,63 @@ def norm(s):
     return re.sub(r"[^\wáéíóúñü+/]", "", s.lower())
 
 
+# ---------- free local voice: Piper + Whisper word timings ----------
+_whisper = None
+
+
+def piper_tts(text, out_wav, out_json):
+    """Synthesize with Piper; time each script word with Whisper (Piper gives no timings)."""
+    if os.path.exists(out_wav) and os.path.exists(out_json):
+        return json.load(open(out_json))
+    voice = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "assets", "voices", cfg["piper_voice"] + ".onnx")
+    cmd = ["python3", "-m", "piper", "-m", voice, "--length-scale", str(cfg.get("piper_length_scale", 0.9)), "-f", out_wav]
+    if "piper_speaker" in cfg: cmd += ["-s", str(cfg["piper_speaker"])]
+    subprocess.run(cmd, input=text.encode(), check=True, capture_output=True)
+    global _whisper
+    if _whisper is None:
+        os.environ.setdefault("HF_HUB_DISABLE_XET", "1")
+        from faster_whisper import WhisperModel
+        _whisper = WhisperModel("small", device="cpu", compute_type="int8")
+    import numpy as np, difflib
+    raw = subprocess.run(["ffmpeg", "-loglevel", "error", "-i", out_wav, "-f", "s16le", "-ac", "1", "-ar", "16000", "-"], capture_output=True).stdout
+    segs, _ = _whisper.transcribe(np.frombuffer(raw, np.int16).astype(np.float32) / 32768, language="es", word_timestamps=True)
+    heard = [w for sg in segs for w in sg.words]
+    script = text.split()
+    a = [norm(x) for x in script]; b = [norm(w.word) for w in heard]
+    times = [None] * len(script)
+    for blk in difflib.SequenceMatcher(None, a, b, autojunk=False).get_matching_blocks():
+        for k in range(blk.size):
+            times[blk.a + k] = (heard[blk.b + k].start, heard[blk.b + k].end)
+    # fill words Whisper heard differently (numbers etc.) between known neighbours, by length
+    end_all = heard[-1].end if heard else duration(out_wav)
+    i = 0
+    while i < len(script):
+        if times[i] is not None: i += 1; continue
+        j = i
+        while j < len(script) and times[j] is None: j += 1
+        lo = times[i - 1][1] if i > 0 else (heard[0].start if heard else 0.0)
+        hi = times[j][0] if j < len(script) else end_all
+        tot = sum(len(x) for x in script[i:j]) or 1; acc = lo
+        for k in range(i, j):
+            dur = (hi - lo) * len(script[k]) / tot
+            times[k] = (acc, acc + dur); acc += dur
+        i = j
+    words = [{"w": w, "s": s0, "e": e0} for w, (s0, e0) in zip(script, times)]
+    json.dump(words, open(out_json, "w"), ensure_ascii=False)
+    return words
+
+
 segments, parts, t = [], [], LEAD_IN
 for i, seg in enumerate(cfg["segments"]):
-    mp3 = os.path.join(bdir, f"seg_{i:02d}.mp3")
-    al = tts(seg["text"], mp3, os.path.join(bdir, f"seg_{i:02d}.align.json"))
-    words = words_from_alignment(al)
-    mp3, words = tighten(mp3, words)
+    if cfg.get("engine") == "piper":
+        mp3 = os.path.join(bdir, f"seg_{i:02d}.piper.wav")
+        words = piper_tts(seg["text"], mp3, os.path.join(bdir, f"seg_{i:02d}.words.json"))
+        words = [dict(w) for w in words]
+    else:
+        mp3 = os.path.join(bdir, f"seg_{i:02d}.mp3")
+        words = words_from_alignment(tts(seg["text"], mp3, os.path.join(bdir, f"seg_{i:02d}.align.json")))
+    if cfg.get("engine") != "piper":  # Piper barely pauses, and its word times are partly estimated
+        mp3, words = tighten(mp3, words)
     d = duration(mp3)
     # mark keyword words (keywords may be multi-word phrases)
     kw = [[norm(x) for x in k.split()] for k in seg.get("keywords", [])]

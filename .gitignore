@@ -1,3 +1,4 @@
 videos/*/build/
 videos/*/out/
 node_modules/
+assets/voices/*.onnx

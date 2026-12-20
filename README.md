@@ -22,3 +22,16 @@ Opciones extra en `script.json`:
 Vídeos: `borracho-cama` (escenas bed, stomach, ear, deep, heart, liver, wake, tip, myth) y
 `casero-irpf` (calendar, bars, bars100, contracts, money, calc) y
 `cafe-sueno` (coffee, stomachCoffee, locks, locksBlock, halflife, sleepLoss, crash, postpone).
+
+## Voz gratuita (Piper)
+
+Si no hay créditos de ElevenLabs, pon en `script.json`:
+`"engine": "piper", "piper_voice": "es_ES-sharvard-medium", "piper_speaker": 0`.
+Descarga la voz (no va en git por su tamaño) en `assets/voices/`:
+
+```
+cd assets/voices
+for ext in onnx onnx.json; do curl -sSLO "https://huggingface.co/rhasspy/piper-voices/resolve/v1.0.0/es/es_ES/sharvard/medium/es_ES-sharvard-medium.$ext"; done
+```
+Requiere `pip install piper-tts faster-whisper` (Whisper calcula el tiempo de cada palabra).
+Escribe los números con letras en `text` para que se lean bien.

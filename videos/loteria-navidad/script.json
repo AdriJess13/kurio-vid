@@ -1,0 +1,96 @@
+{
+  "slug": "loteria-navidad",
+  "engine": "piper",
+  "piper_voice": "es_ES-sharvard-medium",
+  "piper_speaker": 0,
+  "piper_length_scale": 0.88,
+  "character": "kurio",
+  "title": ["LOTERÍA DE NAVIDAD:", "¿DE VERDAD TE TOCA?"],
+  "handle": "@kurio",
+  "caption": "¿Cuántas papeletas tiene tu décimo de que le toque el Gordo? 🎄 Una entre cien mil. Si te tocara: 400.000 € por décimo… y Hacienda se queda 72.000. Y ¿por qué jugamos igual? Por miedo a que toque en la oficina y tú no lleves. Mándaselo al que lleva décimos de todos los bares. ¿Cuántos llevas tú? #loteriadenavidad #elgordo #loteria #navidad #curiosidades #dinero",
+  "sources": [
+    "https://www.eleconomista.es/actualidad/noticias/14033228/12/26/loteria-de-navidad-2026-lista-completa-de-premios-cuanto-toca-por-decimo-y-lo-que-se-queda-hacienda.html",
+    "https://www.libertaddigital.com/sociedad/2026-12-19/todos-los-premios-de-la-loteria-de-navidad-2026-que-reparte-exactamente-el-bombo-y-cuanto-toca-por-decimo-7495974/",
+    "https://www.loterialasarenas.com/blog/cuanto-toca-por-decimo-loteria-navidad-2026-premio-neto.htm"
+  ],
+  "segments": [
+    {
+      "id": "hook",
+      "text": "Te has gastado veinte euros en un décimo para el Gordo. ¿Sabes cuántas papeletas tiene de tocar? Una entre cien mil.",
+      "sign": "¿CUÁNTAS PAPELETAS *TIENES*?",
+      "scene": "decimo",
+      "char": "right",
+      "keywords": ["veinte", "Gordo.", "cien", "mil."]
+    },
+    {
+      "id": "odds",
+      "text": "En el bombo hay cien mil números y tu décimo lleva uno. Si compraras un número distinto cada día, tardarías más de doscientos setenta años en tenerlos todos.",
+      "sign": "1 ENTRE *100.000*",
+      "scene": "drum",
+      "char": "left",
+      "keywords": ["cien", "mil", "uno.", "doscientos", "setenta", "años"]
+    },
+    {
+      "id": "prize",
+      "text": "Si toca, el Gordo paga cuatrocientos mil euros por décimo. Pero Hacienda se queda el veinte por ciento de lo que pase de cuarenta mil. Te quedan trescientos veintiocho mil.",
+      "sign": "400.000 € → *328.000 €*",
+      "note": "PREMIOS DE MÁS DE 40.000 €: 20 % DE GRAVAMEN",
+      "scene": "prizeTax",
+      "char": "right",
+      "keywords": ["cuatrocientos", "Hacienda", "trescientos", "veintiocho"]
+    },
+    {
+      "id": "return",
+      "text": "Y de media, de cada veinte euros que se juegan, vuelven en premios unos catorce. El resto se queda por el camino.",
+      "sign": "DE 20 € VUELVEN *14 €*",
+      "note": "EL SORTEO REPARTE EN PREMIOS EL 70 % DE LO EMITIDO",
+      "scene": "coins",
+      "char": "left",
+      "keywords": ["veinte", "catorce."]
+    },
+    {
+      "id": "reintegro",
+      "text": "Lo más fácil es el reintegro: si tu última cifra es la misma que la del Gordo, recuperas tus veinte euros. Eso pasa una vez de cada diez.",
+      "sign": "REINTEGRO: *1 DE CADA 10*",
+      "scene": "reintegro",
+      "char": "right",
+      "keywords": ["reintegro:", "última", "cifra", "diez."]
+    },
+    {
+      "id": "regret",
+      "text": "Entonces, ¿por qué jugamos? Porque imaginar que toca en tu oficina y tú no llevabas duele más que perder veinte euros. Se llama arrepentimiento anticipado.",
+      "sign": "EL MIEDO A *QUEDARTE FUERA*",
+      "note": "ZEELENBERG Y PIETERS, 2004 · ARREPENTIMIENTO ANTICIPADO",
+      "scene": "regret",
+      "char": "left",
+      "keywords": ["oficina", "duele", "arrepentimiento", "anticipado."]
+    },
+    {
+      "id": "myth",
+      "text": "Así que juega si te hace ilusión. Pero como plan de ahorro, mejor la hucha.",
+      "sign": "ILUSIÓN SÍ, *PLAN DE AHORRO NO*",
+      "scene": "piggy",
+      "char": "right",
+      "keywords": ["ilusión.", "hucha."]
+    },
+    {
+      "id": "cta",
+      "text": "Envíaselo a ese que lleva décimos de todos los bares, y síguenos.",
+      "sign": "",
+      "cta_title": ["ENVÍASELO A ESE", "DE LOS 20 DÉCIMOS"],
+      "scene": "cta",
+      "char": "none",
+      "keywords": ["bares,", "síguenos."]
+    },
+    {
+      "id": "poll",
+      "text": "¿Y tú? ¿Cuántos décimos llevas este año, uno o más? Una palabra en comentarios.",
+      "sign": "¿CUÁNTOS LLEVAS? *¿UNO O MÁS?*",
+      "options": ["UNO", "MÁS"],
+      "option_words": ["uno", "más"],
+      "scene": "poll",
+      "char": "center",
+      "keywords": ["uno", "más?"]
+    }
+  ]
+}
