@@ -1009,8 +1009,9 @@ function captions(seg, t, y) {
 const CHAR_X = { left: 200, right: 880, center: 540, none: 1450 };
 function render(t) {
   const segs = TL.segments;
-  let si = segs.findIndex(s => t < s.end + 0.09);
-  if (si < 0) si = segs.length - 1;
+  // the segment that has started most recently: during the pause between two segments the previous one holds
+  let si = 0;
+  segs.forEach((s, i) => { if (t >= s.start - 0.001) si = i; });
   const seg = segs[si]; SEG = seg;
   const lt = t - seg.start, d = seg.end - seg.start;
   const clean = x => x.replace(/[^\wáéíóúñü%]/gi, "");
@@ -1043,7 +1044,7 @@ function render(t) {
       ? person(cx, charY, isCenter ? 0.98 : 1.06, t, env, cx > 540, look) : "") +
     captions(seg, t, captionY) +
     // short flash between segments (the "cut" feel of the reference)
-    (lt < 0.08 && si > 0 ? `<rect width="1080" height="1920" fill="#000" opacity="${(0.35 * (1 - lt / 0.08)).toFixed(2)}"/>` : "");
+    (lt >= 0 && lt < 0.08 && si > 0 ? `<rect width="1080" height="1920" fill="#000" opacity="${(0.35 * (1 - lt / 0.08)).toFixed(2)}"/>` : "");
 }
 
 window.setup = tl => { TL = tl; };
