@@ -763,3 +763,20 @@ Cómo hago vídeos con IA sin cámara 🎬 Los 4 pasos en 2 minutos: guion, voz,
 #ia #tutorial #crearcontenido #fyp
 ▶ Texto de portada:
 Guía completa · 4 pasos
+
+==================================================
+45. Cómo conseguir skills de stickman (2D)   (archivo: skill-stickman_short.mp4 · portada: skill-stickman.jpg)
+==================================================
+▶ YOUTUBE SHORTS — Título:
+Skills de stickman: cómo conseguirlas 🤖 #shorts
+▶ YOUTUBE — Descripción:
+El secreto de estos vídeos se llama skill: una carpeta con instrucciones (cómo dibujar los muñecos, qué voz usar, cómo animar). Puedes pedirle a Claude que te cree una o descargar una ya hecha de GitHub. Después, en Claude: Personalizar › Skills, sube el .zip y actívala. A partir de ahí solo dices: "hazme un vídeo". 🤖
+¿Qué skill crearías tú? 👇
+#claude #ia #skills #stickman
+▶ YOUTUBE — Etiquetas:
+claude skills, skill stickman, claude ia, crear vídeos con ia, skill.md, tutorial, stickman
+▶ TIKTOK / INSTAGRAM — Texto:
+Así consigo que la IA haga vídeos de stickman 🤖 El secreto: una skill 📁
+#claude #ia #stickman #tutorial #fyp
+▶ Texto de portada:
+Skills de stickman
