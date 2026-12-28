@@ -37,9 +37,9 @@ for t0, m in ((6.8, 72), (13.5, 79), (17.5, 81), (21, 83), (23.55, 84), (29.4, 8
 for k, m in enumerate((55, 54, 53)): put(fx, bass(m-6), 31.7+.28*k, .3)
 voice = np.frombuffer(subprocess.run(['ffmpeg', '-v', 'error', '-i', 'voice.mp3', '-f', 'f32le', '-ac', '1', '-ar', str(SR), '-'], check=True, capture_output=True).stdout, np.float32)
 v = np.zeros(N); v[:len(voice)] = voice[:N]; v *= .8/np.abs(v).max()
-duck = 1-.55*np.clip(lfilter([1/6000], [1, 1/6000-1], np.abs(v))*9, 0, 1)
+duck = 1-.6*np.clip(lfilter([1/6000], [1, 1/6000-1], np.abs(v))*9, 0, 1)
 fade = np.clip((DUR-np.arange(N)/SR)/.8, 0, 1)
-mix = v+(music*.5*duck+fx*.6)*fade
+mix = v+(music*.2*duck+fx*.22)*fade
 peak = np.abs(mix).max(); assert np.isfinite(peak) and peak > 1e-3 and mix.shape == (2, N)
-mix = np.tanh(mix*1.35); mix *= .89/np.abs(mix).max()
+mix = np.tanh(mix*1.5); mix *= .89/np.abs(mix).max()
 wavfile.write('build/audio.wav', SR, (mix.T*32767).astype(np.int16))
