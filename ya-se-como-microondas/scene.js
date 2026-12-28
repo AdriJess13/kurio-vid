@@ -50,12 +50,12 @@ const build=(set,cam)=>{
   const tri=x=>abs(fr(x)*2-1),wave=(t,on)=>wv.forEach((b,k)=>{for(let i=0;i<240;i++){const w=i*.0055-t*.5+k*.37,x=lerp(-2.85,2.85,tri(w)),y=lerp(1.35,4.0,tri(w*1.43+.2+k*.21));b(i,x,y+.17*sin(i*.33-t*14),-3.1+k*.25,on?.062:0)}})
   return (t,set,s)=>{
     if(set=='horno'){
-      const stop=t>26.1&&t<29,uneven=t>=22.9&&t<24.8||stop,ang=stop?0:t>29?(t-31)*2.2:t*2.2;tt.rotation.y=uneven?0:ang;wave(t,t<1.99||t>8.6&&t<22.9||t>24.8&&t<26.1||t>=29);
+      const stop=t>=26.1&&t<29,uneven=t>=22.9&&t<24.8||stop,ang=stop?0:t>=29?(t-31)*2.2:t*2.2;tt.rotation.y=uneven?0:ang;wave(t,t<1.99||t>8.6&&t<22.9||t>=24.8&&t<26.1||t>=29);
       sl.forEach((m,i)=>{const x=sin(i*PI/4+PI/8);m.color.set(!uneven?0xffc52e:x>.3?0xff3a1f:x<-.3?0x7fdcff:0xffc52e);m.emissive.copy(m.color);m.emissiveIntensity=uneven?.25:.06})
       const hot=uneven?1:0;for(let i=0;i<60;i++){const w=fr(hash(i)+t*.6),x=uneven?.4+1.1*hash(i+4):(hash(i+4)-.5)*2.6;steam(i,x+.15*sin(t*4+i),.7+w*2.2,-1.35+(hash(i+8)-.5)*2,(t<2||t>23)&&!(t>27.75&&t<29)?(.05+.13*w)*(1-w)*2:0)}
       for(let i=0;i<26;i++)ice(i,-.35-1.15*hash(i+3),.55+.22*hash(i+5),-1.35+(hash(i+7)-.5)*2,uneven?.07+.1*hash(i+9):0,i)
       for(let i=0;i<9;i++){const x=(i%3-1)*1.15,z=-1.35+(floor(i/3)-1)*1.1;spots(i,x,.62,z,t>=22.9&&t<24.8&&i%2==0?.32+.1*sin(t*8+i):0)}
-      const px=stop?(t<27.75?1:-1):0;pose(rider,t,px*.95,.52+(stop&&px>0?abs(sin(t*13))*.28:0),stop?-1.0:-1.35,stop?0:t<2||t>29?.15*sin(t*2):ang,stop&&px<0?.5:up(t),stop&&px<0?.5:up(t,1),stop&&px<0?-1.3:0,stop&&px>0?1:0);if(stop&&px<0){rider.sad(1);rider.g.position.x+=.03*sin(t*60)}rider.g.visible=!(t>=22.9&&t<24.8);tt.visible=true
+      const px=stop?(t<27.75?1:-1):0;pose(rider,t,px*.95,.52+(stop&&px>0?abs(sin(t*13))*.28:0),stop?-1.0:-1.35,stop?0:t<2||t>=29?.15*sin(t*2):ang,stop&&px<0?.5:up(t),stop&&px<0?.5:up(t,1),stop&&px<0?-1.3:0,stop&&px>0?1:0);if(stop&&px<0){rider.sad(1);rider.g.position.x+=.03*sin(t*60)}rider.g.visible=!(t>=22.9&&t<24.8);tt.visible=true
       pose(hero,t,-4.9,-.45,.6,.5,1.9+.1*sin(t*6),1.9);hero.g.visible=t>=2&&t<8;mc.scale.setScalar(1+.05*sin(t*40))}
     else if(set=='gota')dp.forEach((g,i)=>{const u=pop((s-.12*i+.25)*1.6),a=i*2.4,r=i?.55*Math.sqrt(i):0;g.position.set(r*cos(a)*.95,.45+.7*u+.12*sin(t*6+i),r*sin(a)*.75-.2);g.scale.setScalar((i?.33+.12*hash(i):.72)*max(u,.001));g.rotation.z=.15*sin(t*5+i)})
     else if(set=='mol'){const fast=t>11.65,w=t<8.7?.18*sin(t*3):fast?t*17:(t-10.4)*5,a=t<8.7?w:fast?1.1*sin(w):1.2*sin(w);one.g.rotation.z=a;one.o.scale.set(.2,t<8.7?.06:.17,.06);arr.forEach(g=>{g.visible=t>10.3;g.rotation.z=sin(w+.5)>0?0:PI;g.scale.setScalar(1+.12*sin(t*20))});mw.forEach((b,k)=>{for(let i=0;i<90;i++)b(i,-5+i*.115,-3.2+k*2.2+.35*sin(i*.32-t*(fast?26:12)+k),-2.6,t>10.3?.085:0)})}

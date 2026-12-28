@@ -27,7 +27,7 @@ function person(p,s,shirt,pants,helmet){
     drops.forEach((d,i)=>{const u=fr(t*.9+i*.37),k=i%2?1:-1;d.visible=hot>.4;d.position.set(k*(.42+.5*u),.3-1.1*u*u+.4*u,.32);d.scale.set(.05,.08,.05)})}}
 }
 const DUR=32.4,CY=[0x2ff5e0,0x0070d8],PK=[0xff7cc4,0xc4108c],OR=[0xffe23a,0xff7a00],VI=[0x9a5cff,0x3a0ca8]
-const uR=t=>t<3.35?lerp(.6,.86,t/3.35):t<9.4?0:t<13.1?lerp(.12,.5,((t-9.5)/3.6)**1.25):t<17.5?lerp(.5,.74,(t-13.1)/4.4):t>31?lerp(.52,.6,(t-31)/1.4):0
+const uR=t=>t<3.35?lerp(.6,.86,t/3.35):t<9.45?0:t<13.1?lerp(.12,.5,max(0,(t-9.5)/3.6)**1.25):t<17.5?lerp(.5,.74,(t-13.1)/4.4):t>=31.1?lerp(.52,.6,(t-31)/1.4):0
 // [start, set, bg centre, bg edge, cam from, look from, cam to, look to]; pipe rides are relative to the rider
 const SHOTS=[[0,'casa',...CY,[2.2,1.6,5.6],[.35,.35,0],[3.4,2.2,7.6],[.4,.5,0]],[1.36,'casa',...CY,[4,5,15],[.3,1.8,0],[1,6,19],[.3,2.4,0]],
   [3.37,'casa',...PK,[-1,5,15],[.2,3.1,0],[.2,4.2,12],[.4,2.6,0]],[4.47,'casa',...PK,[1.6,2.4,7],[1,1.3,0],[1.4,1.7,5.6],[1.1,.8,0]],[6.15,'casa',...PK,[.2,1.3,4.6],[1.1,.8,0],[1.6,1.1,4],[1.15,.75,0]],[7.6,'casa',...PK,[2.6,.4,6],[1.6,.4,0],[2.2,.6,5.2],[1.6,.5,0]],
@@ -61,15 +61,15 @@ const build=(set,cam)=>{
   slab(Bq,std(0x35d64a),30,4.4,-4,18,.9,3);for(let i=0;i<6;i++){const x=22.5+i*2.1;mesh(cyl(.15,1.4),std(ORA),Bq,x,5.4,-4);mesh(ball,std([0x35d64a,0x1fbf6a][i%2]),Bq,x,6.8,-4).scale.set(.85,1.1,.85)}
   const spout=mesh(new T.TorusGeometry(.55,.16,12,28),std(0xffffff),Bq,21.25,3.1,-.8);spout.rotation.y=PI/2;const clean=bits(Bq,60,std(0xc8fbff,{emissiveIntensity:.5})),fish=[...Array(6)].map((_,i)=>{const g=G2(Bq),c=std([YEL,PINK,ORA][i%3]);mesh(ball,c,g).scale.set(.38,.25,.13);const q=mesh(new T.ConeGeometry(.22,.34,4),c,g,-.46,0,0);q.rotation.z=-PI/2;q.scale.z=.35;mesh(ball,flat(INK),g,.2,.06,.12).scale.setScalar(.05);return g}),kid=person(Bq,.8,YEL,LIQ)
   return (t,s)=>{let on;
-    const flush=t<3.35||t>4.5&&t<9.4||t>9.4&&t<18||t>30.4,lv=u=>u<.115?1:lerp(1,.5,sew(u))+(sew(u)>.9?.05*sin(u*160-t*9):0)
+    const flush=t<3.35||t>4.5&&t<9.45||t>9.45&&t<18||t>30.4,lv=u=>u<.115?1:lerp(1,.5,sew(u))+(sew(u)>.9?.05*sin(u*160-t*9):0)
     if(s=='casa'){
       const trap=.052;pipe.upd(rf,lv,0,t>7.55&&t<9.45||t>3.35&&t<4.5||t>29.8&&t<30.5?trap:1);cars.forEach((c,i)=>{const d=i%2?1:-1;c.position.x=6+fr(hash(i+3)+d*t*.09)*32;c.scale.x=d})
       const uu=uR(t),[x,y]=pipe.at(uu),ve=1-sew(uu);rider.g.visible=uu>.01;if(uu)pose(rider,t,x,y-.42+.05*sin(t*9)*(1-ve)+(1-ve)*.1,.18,.35+(ve>.5?.4*sin(t*5):0),up(t),up(t,1));rider.g.rotation.z=(1-ve)*(-.12+.08*sin(t*6))
       duck.forEach((d,i)=>{const w=uu+[-.03,.03,.055][i]*(ve>.5?1:.6);d.visible=uu>.01&&w>.1;const p=pipe.at(w);d.position.set(p[0],p[1]+.08*sin(t*8+i)+(1-ve)*.08,.3);d.rotation.z=ve>.5?t*5+i:.15*sin(t*7+i)})
-      const base=uu>.01?uu:.05,sp=uu>.01?.09:.05;for(let i=0;i<170;i++){const w=clamp(base-sp+fr(hash(i)+t*(.7+.4*hash(i+5)))*2*sp),p=pipe.at(w),r=rf(w),top=lv(w)*2-1,q=lerp(-.85,top,hash(i+11))*r;on=flush&&(t<7.55||t>9.4)&&w>.002?1:0;drops(i,p[0]+p[2]*q,p[1]+p[3]*q,.05+.2*hash(i+17),on*(.03+.06*hash(i+23))*lerp(.6,1.2,sew(w)))}
-      for(let i=0;i<16;i++){const w=clamp(base-sp+fr(hash(i+50)+t*.5)*2*sp),p=pipe.at(w),r=rf(w),q=(hash(i+60)-.5)*r;paper(i,p[0]+p[2]*q,p[1]+p[3]*q,.2,flush&&(t<7.55||t>9.4)&&w>.01?.09+.09*sew(w):0,t*3+i)}
+      const base=uu>.01?uu:.05,sp=uu>.01?.09:.05;for(let i=0;i<170;i++){const w=clamp(base-sp+fr(hash(i)+t*(.7+.4*hash(i+5)))*2*sp),p=pipe.at(w),r=rf(w),top=lv(w)*2-1,q=lerp(-.85,top,hash(i+11))*r;on=flush&&(t<7.55||t>9.45)&&w>.002?1:0;drops(i,p[0]+p[2]*q,p[1]+p[3]*q,.05+.2*hash(i+17),on*(.03+.06*hash(i+23))*lerp(.6,1.2,sew(w)))}
+      for(let i=0;i<16;i++){const w=clamp(base-sp+fr(hash(i+50)+t*.5)*2*sp),p=pipe.at(w),r=rf(w),q=(hash(i+60)-.5)*r;paper(i,p[0]+p[2]*q,p[1]+p[3]*q,.2,flush&&(t<7.55||t>9.45)&&w>.01?.09+.09*sew(w):0,t*3+i)}
       for(let i=0;i<22;i++){const w=fr(hash(i+30)+t*.55),h=min(w*1.5,1),b=w>.66?sin((w-.66)*9)*.35:0,uw=lerp(.12,.058,h),p=pipe.at(uw);smell(i,p[0]+(hash(i+41)-.5)*.3,p[1]-b*.3+(hash(i+44)-.5)*.25,.1,t>7.55&&t<9.45?.05+.06*hash(i+46):0)}
-      const pull=t>29.8&&t<31.1?seg(t,30.1,30.45)*(1-seg(t,30.75,31)):0;chain.position.y=5.1-.45*pull;const bath=t>3.35&&t<9.4||t>29.7&&t<31.1;pose(hero,t,-1.8,-.28,-.45,t>29?.25:.75,t<9?.3:.2,t>29.7?2.6-.5*pull:.9+.2*sin(t*5),t>29.7?0:-.5);hero.hd.rotation.x=t<9.4?.35:-.25;hero.g.visible=bath||t>9.4
+      const pull=t>29.8&&t<31.1?seg(t,30.1,30.45)*(1-seg(t,30.75,31)):0;chain.position.y=5.1-.45*pull;const bath=t>3.35&&t<9.45||t>29.7&&t<31.1;pose(hero,t,-1.8,-.28,-.45,t>29?.25:.75,t<9?.3:.2,t>29.7?2.6-.5*pull:.9+.2*sin(t*5),t>29.7?0:-.5);hero.hd.rotation.x=t<9.45?.35:-.25;hero.g.visible=bath||t>9.4
       nb.forEach((p,i)=>pose(p,t+i,.6,-5+(-4.8*i),-.9,.5,i?.4:up(t),i?.4:up(t,2),i?-.6:0))
       return bath?[0,0,0]:[x,y,0]}
     pose(wk,t,3-.25*sin(t*5),4.82,-1.9,.5,1.1,1.3+.2*sin(t*5),-.7);pose(wk2,t,1.2,4.82,-1.9,.4,up(t),up(t,2));rake.position.set(3.35+.15*sin(t*5),4.4+.45*sin(t*5),-.3);rake.rotation.z=.25
