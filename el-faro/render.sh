@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# "Este faro no es lo que parece" - 1080x1920, 30 fps, 46.5 s
+# "Este faro no es lo que parece" - 1080x1920, 30 fps, 26.7 s
 # Needs three + playwright-core (NODE_PATH), numpy + scipy, ffmpeg and the Inter font
 set -euo pipefail
 cd "$(dirname "$0")" && mkdir -p out build

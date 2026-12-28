@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# "Tres dias dentro de un barco hundido" (historia real de Harrison Okene) - 1080x1920, 30 fps, 47.2 s
+# "Tres dias dentro de un barco hundido" (historia real de Harrison Okene) - 1080x1920, 30 fps, 27.9 s
 # Needs three + playwright-core (NODE_PATH), numpy + scipy, ffmpeg and the Inter font
 set -euo pipefail
 cd "$(dirname "$0")" && mkdir -p out build
