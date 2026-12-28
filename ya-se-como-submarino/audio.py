@@ -49,5 +49,5 @@ duck = 1-.6*np.clip(lfilter([1/6000], [1, 1/6000-1], np.abs(v))*9, 0, 1)
 fade = np.clip((DUR-np.arange(N)/SR)/.8, 0, 1)
 mix = v+(music*.2*duck+fx*.22)*fade
 peak = np.abs(mix).max(); assert np.isfinite(peak) and peak > 1e-3 and mix.shape == (2, N)
-mix = np.tanh(mix*1.5); mix *= .89/np.abs(mix).max()
+mix = np.tanh(mix*1.5); mix *= .76/np.abs(mix).max()
 wavfile.write('build/audio.wav', SR, (mix.T*32767).astype(np.int16))
