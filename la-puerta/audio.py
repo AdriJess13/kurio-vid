@@ -24,6 +24,7 @@ for i, t0 in enumerate(np.arange(0, DUR, 2)):
     for j in range(4): put(music, pluck(ch[0]-12+7*(j % 2), .5), t0+j*.5, .5)
     for j in range(4): put(music, noise(.05, 7000)*np.exp(-span(.05)*70), t0+.25+j*.5, .18)
 for t0 in np.arange(0, 1.6, .185): put(fx, boom[:SR//8]*np.exp(-span(.125)*22), t0, .8, .3+.4*t0/1.6)
+put(fx, boom[:SR//2], 0, 1.5); put(fx, noise(.05, 5000)*np.exp(-span(.05)*60), 0, .9)
 bus = filt(rng.standard_normal(N), 160)
 for a0, b0 in ((0, 2.9), (22.56, 26.4)): put(fx, bus[round(a0*SR):round(b0*SR)], a0, .5)
 for t0 in (1.65, 2.93, 4.6, 5.9, 9.37, 13.15, 14.25, 17.61, 19.46, 21.56, 22.56): put(fx, whoosh(.32), t0-.16, .22)
