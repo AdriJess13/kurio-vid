@@ -1,7 +1,7 @@
 import subprocess, numpy as np
 from scipy.io import wavfile
 from scipy.signal import butter, lfilter
-DUR = 47; SR = 44100; TAU = 2*np.pi; N = round(DUR*SR); rng = np.random.default_rng(7)
+DUR = 47.2; SR = 44100; TAU = 2*np.pi; N = round(DUR*SR); rng = np.random.default_rng(7)
 span = lambda d: np.arange(round(d*SR))/SR
 hz = lambda m: 440*2**((m-69)/12)
 def filt(x, fc, btype='low'): return lfilter(*butter(2, fc/(SR/2), btype=btype), x)
