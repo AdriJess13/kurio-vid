@@ -1,6 +1,8 @@
 # Vídeos con código (Kurio y Ya Sé Cómo)
 
-Responder en español y con palabras sencillas. Leer esto ANTES de escribir el guion y repasar la lista antes de entregar.
+Responder en español y con palabras sencillas. **REGLAS FIJAS: se aplican a todos los vídeos, sin que el usuario tenga que recordarlo.**
+Leerlas ANTES de escribir el guion y repasarlas una a una antes de entregar. Solo cambian si el usuario lo pide;
+si una no se puede cumplir, decirlo al entregar.
 Cada carpeta de vídeo se hace con `bash render.sh` y sale en su `out/`. El repositorio es público: no subir MP4 sin publicar.
 
 ## Guion
