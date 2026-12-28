@@ -37,7 +37,7 @@ def bubbles(t0, d, n, g):
     for t in np.sort(rng.uniform(t0, t0+d, n)): put(fx, bubble(rng.uniform(320, 950)), t, g*rng.uniform(.5, 1), rng.uniform(.2, .8))
 def growl(d, f):
     t = span(d); w = f*(1+.35*np.sin(TAU*2.3*t)+.2*np.sin(TAU*5.1*t)); p = TAU*np.cumsum(w)/SR; return np.tanh(3*np.sin(p)*(.6+.4*np.sin(TAU*17*t)))*np.sin(np.pi*t/d)**.6
-put(fx, growl(1.05, 75), 0, .3); put(fx, growl(.95, 70), 13.05, .55); put(fx, growl(2.3, 62), 22.1, .5); put(fx, growl(1, 75), 28, .4)
+put(fx, growl(1.05, 75), 0, .3); put(fx, growl(.95, 70), 13.05, .34); put(fx, growl(2.3, 62), 22.1, .34); put(fx, growl(1, 75), 28, .4)
 bubbles(4.3, 8.6, 90, .13)
 for t0 in (5.9, 6.9, 7.9): put(fx, thump, t0, .6)
 for t0 in np.arange(1.1, 2.3, .35).tolist()+np.arange(18.3, 21.9, .35).tolist()+np.arange(27, 28.3, .35).tolist(): put(fx, whoosh(.26), t0, .3)
