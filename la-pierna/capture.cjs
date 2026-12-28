@@ -1,7 +1,7 @@
 const fs=require('node:fs'),path=require('node:path'),http=require('node:http')
 const {spawn,execFileSync}=require('node:child_process'),{once}=require('node:events')
 const {chromium}=require('playwright-core')
-const W=1080,H=1920,FPS=30,DUR=26.5,N=Math.round(FPS*DUR)
+const W=1080,H=1920,FPS=30,DUR=26.4,N=Math.round(FPS*DUR)
 const out=process.argv[2],ts=process.argv.slice(3).map(Number),pre=ts.length>0
 const rw=pre?W>>1:W,rh=pre?H>>1:H,td=path.dirname(require.resolve('three')),jsm=path.join(td,'../examples/jsm')
 const map={'/three.js':path.join(td,'three.module.js'),'/three.core.js':path.join(td,'three.core.js'),'/scene.js':path.join(__dirname,'scene.js')}

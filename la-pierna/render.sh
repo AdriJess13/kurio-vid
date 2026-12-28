@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# "Tu pierna te llama" (la vibracion fantasma del movil) - 1080x1920, 30 fps, 26.5 s
+# "Tu pierna vibra sin movil" (la vibracion fantasma del movil) - 1080x1920, 30 fps, 26.4 s
 # Needs three + playwright-core (NODE_PATH), numpy + scipy, ffmpeg and the Inter font
 set -euo pipefail
 cd "$(dirname "$0")" && mkdir -p out build
