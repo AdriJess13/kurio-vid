@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# "Has cerrado la puerta?" (la duda de cada dia) - 1080x1920, 30 fps, 41.6 s
+# "Tu puerta te persigue" (la duda de cada dia) - 1080x1920, 30 fps, 26.4 s
 # Needs three + playwright-core (NODE_PATH), numpy + scipy, ffmpeg and the Inter font
 set -euo pipefail
 cd "$(dirname "$0")" && mkdir -p out build
