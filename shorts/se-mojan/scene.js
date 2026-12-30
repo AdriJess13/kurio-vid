@@ -5,6 +5,7 @@ const {sin, cos, PI, min, max, abs, exp, sqrt} = Math, TAU = 2 * PI
 const V = (x, y, z) => new T.Vector3(x, y, z), clamp = (x, a = 0, b = 1) => min(b, max(a, x)), fr = x => x - Math.floor(x)
 const ease = x => (x = clamp(x), x * x * (3 - 2 * x)), lerp = (a, b, k) => a + (b - a) * k, rnd = i => fr(sin(i * 127.1 + 3.7) * 43758.5453)
 const pop = x => x <= 0 ? 0 : 1 - exp(-9 * x) * cos(14 * x)
+const BRAND = ['K', 'Kurio', '@elkurio'] // ['Y', 'Ya Sé Cómo', '@yasecomo']
 const CUT = 3.45, TAP = 5.6, TEAL = '#0fb5b0', SUN = '#ffd21f'
 // [start, end, [[word, time]...]]
 const CAPS = [[0, 1.5, [['¿Sabías', 0], ['que', .6], ['el', .7], ['100 %', .83]]], [1.5, 2.33, [['de', 1.5], ['las', 1.63], ['personas', 1.8]]],
@@ -107,8 +108,8 @@ window.initFilm = async (W, H) => {
       }
       const u = pop(t - 4.5), done = t >= TAP; if (u > 0) at(540, lerp(2100, 1420, u), 1, () => {
         c.shadowColor = '#0006'; c.shadowBlur = 40; c.shadowOffsetY = 14; rr(-450, -115, 900, 230, 60, '#fff'); c.shadowColor = '#0000'
-        const g = c.createLinearGradient(-420, -80, -260, 80); g.addColorStop(0, TEAL); g.addColorStop(1, '#6a3df0'); c.fillStyle = g; c.beginPath(); c.arc(-335, 0, 80, 0, TAU); c.fill(); font(104); c.textAlign = 'center'; txt('K', -335, 5, '#fff')
-        c.textAlign = 'left'; font(66); txt('Kurio', -228, -28, '#17122b'); font(38, 600); txt('@elkurio', -228, 36, '#77738a')
+        const g = c.createLinearGradient(-420, -80, -260, 80); g.addColorStop(0, TEAL); g.addColorStop(1, '#6a3df0'); c.fillStyle = g; c.beginPath(); c.arc(-335, 0, 80, 0, TAU); c.fill(); font(104); c.textAlign = 'center'; txt(BRAND[0], -335, 5, '#fff')
+        c.textAlign = 'left'; font(66); font(min(66, 66 * 250 / c.measureText(BRAND[1]).width)); txt(BRAND[1], -228, -28, '#17122b'); font(38, 600); txt(BRAND[2], -228, 36, '#77738a')
         const w = lerp(300, 372, ease((t - TAP) / .15)), press = 1 - .12 * exp(-(((t - TAP) / .07) ** 2)) + (done ? .1 * exp(-6 * (t - TAP)) * sin(20 * (t - TAP)) : 0)
         at(415 - w / 2, 0, press, () => { rr(-w / 2, -54, w, 108, 54, done ? '#e6e4ee' : '#ff2d55'); font(54, 800); c.textAlign = 'center'; txt(done ? 'Siguiendo' : 'Seguir', done ? -26 : 0, 3, done ? '#17122b' : '#fff')
           if (done) { const q = ease((t - TAP - .05) / .2); c.strokeStyle = '#12b76a'; c.lineWidth = 11; c.setLineDash([80 * q, 200]); c.beginPath(); c.moveTo(128, 4); c.lineTo(141, 18); c.lineTo(164, -14); c.stroke(); c.setLineDash([]) } })
