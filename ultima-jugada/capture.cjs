@@ -5,7 +5,7 @@ const exe=process.platform==='win32'?{}:{executablePath:'/opt/pw-browsers/chromi
 const W=1080,H=1920,FPS=30,film=process.argv[2],DUR=JSON.parse(fs.readFileSync(path.join(__dirname,film+'.json'),'utf8')).dur,N=Math.round(FPS*DUR)
 const out=process.argv[3],ts=process.argv.slice(4).map(Number),pre=ts.length>0
 const mini=pre&&ts[0]>=0,rw=mini?W>>1:W,rh=mini?H>>1:H,td=path.dirname(require.resolve('three')),jsm=path.join(td,'../examples/jsm')
-const map={'/three.js':path.join(td,'three.module.js'),'/three.core.js':path.join(td,'three.core.js'),'/scene.js':path.join(__dirname,film+'.js'),'/base.js':path.join(__dirname,'base.js'),'/figuras.js':path.join(__dirname,'figuras.js'),'/words.json':path.join(__dirname,film+'.json')}
+const map={'/three.js':path.join(td,'three.module.js'),'/three.core.js':path.join(td,'three.core.js'),'/scene.js':path.join(__dirname,film+'.js'),'/base.js':path.join(__dirname,'base.js'),'/figuras.js':path.join(__dirname,'figuras.js'),'/cris.js':path.join(__dirname,'cris.js'),'/words.json':path.join(__dirname,film+'.json')}
 const html='<!doctype html><script type="importmap">{"imports":{"three":"/three.js","three/addons/":"/addons/"}}</script><script type=module src=/scene.js></script>'
 const ff=spawn('ffmpeg',['-v','error','-y','-f','rawvideo','-pix_fmt','rgba','-s',`${rw}x${rh}`,'-r',String(FPS),'-i','pipe:0',
  '-vf','vflip,scale=out_color_matrix=bt709:out_range=tv','-an','-threads','6',
