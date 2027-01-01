@@ -1,6 +1,6 @@
 import {X,at,con,capa,rect,oval,P,linea,txt,sello,film,L,W,DUR,sin,cos,PI,TAU,min,max,floor,abs,exp,clamp,lerp,ease,pop,hash,luz,lg,chispas} from './base.js'
 import {hora,NO,ORO,ROJ,VER,BLA,PI1,PI2,PI3,POSE,mez,busto,jug,balon,estela,estadio,porteria,copa,confeti,liso,rayos,camiseta,titulo} from './figuras.js'
-import {cartel,corre,POR,MAD,UTD,JUV,NAS,AZU,POR1,cifra,barra,libre} from './cris.js'
+import {cartel,corre,POR,MAD,UTD,JUV,NAS,AZU,POR1,cifra,barra,libre,siuu} from './cris.js'
 const CA='#ffc93c',CP='#ff5a6a',CF='#5fb0ff',CL='#c79bff'
 const a0=W('seiscientos'),p0=W('ciento',0),f0=W('ciento',1),l0=W('sesenta',1),t0=W('tira'),G=820
 // campo desde arriba: linea de gol en y=G, 20 px por metro
@@ -28,7 +28,7 @@ const tomas=[
 [L(10),(t,s)=>{liso('#1d2c5e','#0b1230','#8fb0ff');rayos(t);if(t<W('cuatrocientos')-.15)cartel('¿CON QUÉ CAMISETA?',540,960,76,'#fff',t-W('camiseta',0)+.3,-.03);kit(t,W('cuatrocientos'),450,'REAL MADRID','#f7f8ff','#2b3250',540,1080,1.5)}],
 [L(11),(t,s)=>{liso('#1d2c5e','#0b1230','#8fb0ff');rayos(t);kit(t,W('ciento',2),146,'PORTUGAL','#b81c2c','#fff',290,770,.88);kit(t,W('ciento',3),145,'UNITED','#e8283c','#fff',790,770,.88);kit(t,W('mismos'),145,'AL NASSR','#ffd028','#2b57b8',540,1370,.84)}],
 [L(12),(t,s)=>{liso('#1d2c5e','#0b1230','#8fb0ff');rayos(t);kit(t,W('ciento',4),101,'JUVENTUS','#3a3d4c','#fff',540,770,.88);kit(t,W('cinco',1),5,'SPORTING','#1d9a55','#fff',540,1370,.84)}],
-[L(13),(t,s)=>{const w=t-W('dentro',1)+.1,u=clamp(1+w*1.2);estadio(t,{y:1000,salta:1});porteria(540,1500,980,760,w>0?sin(w*14)*exp(-w*2.4):0);if(w>0)confeti(t,w,46,[ORO,BLA,ROJ]);const kits=[UTD,MAD,JUV,NAS,POR],i=w>-.3?3:floor(s/.42)%5;jug(250,1560,1.3,w>0?POSE.fiesta:w>-1.05?mez(POSE.golpe,POSE.sigue,(w+1.05)*2):corre(t),{...kits[i],num:0,cara:w>0?'grito':'fuerza',mx:.5});const k=clamp((w+1)/1),x=k=>lerp(470,780,k),y=k=>lerp(1850,1060,k)-60*sin(k*PI);if(k>0&&k<1)estela(i=>[x(max(0,k-i*.04)),y(max(0,k-i*.04))],9,80);balon(x(k),w>0?min(1455,1060+600*w*w):y(k),lerp(66,50,k),t*8);if(w>0){chispas(780,1060,w*1.1,ORO,22,420);cartel('992',540,655,210,ORO,w)}}]
+[L(13),(t,s)=>{const w=t-W('dentro',1)+.1,u=clamp(1+w*1.2);estadio(t,{y:1000,salta:1});porteria(540,1500,980,760,w>0?sin(w*14)*exp(-w*2.4):0);if(w>0)confeti(t,w,46,[ORO,BLA,ROJ]);const kits=[UTD,MAD,JUV,NAS,POR],i=w>-.3?3:floor(s/.42)%5;if(w>0)siuu(w,NAS,1480);else jug(250,1560,1.3,w>-1.05?mez(POSE.golpe,POSE.sigue,(w+1.05)*2):corre(t),{...kits[i],num:0,cara:'fuerza',mx:.5});const k=clamp((w+1)/1),x=k=>lerp(470,780,k),y=k=>lerp(1850,1060,k)-60*sin(k*PI);if(k>0&&k<1)estela(i=>[x(max(0,k-i*.04)),y(max(0,k-i*.04))],9,80);balon(x(k),w>0?min(1455,1060+600*w*w):y(k),lerp(66,50,k),t*8);if(w>0){chispas(780,1060,w*1.1,ORO,22,420);cartel('992',540,655,210,ORO,w)}}]
 ]
 film(tomas.map(([a,f,...z])=>[a,(t,s)=>{hora(t);f(t,s)},...z]),{acento:ORO,golpes:[W('novecientos'),p0,t0,W('escuadra')-.1,W('cuatrocientos'),W('dentro',1)-.1],
  portada:()=>{hora(1);at(0,160,1,()=>{campo();puntos(den,669,9,CA,10);puntos(fue,137,9,CF,11)});X.fillStyle=lg(0,0,0,860,'#05081aee','#05081a88','#05081a00');X.fillRect(0,0,1080,860);luz(540,1250,600,ORO,.25);busto(540,1690,1.15,{...POR,num:0,cara:'feliz',g:8});titulo('992 GOLES',540,345,172,'#fff');titulo('¿DÓNDE?',540,560,215,ORO)}})

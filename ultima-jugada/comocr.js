@@ -1,6 +1,6 @@
 import {X,at,con,capa,rect,oval,P,linea,txt,sello,film,L,W,DUR,sin,cos,PI,TAU,min,max,floor,abs,exp,clamp,lerp,ease,pop,hash,luz,lg,chispas} from './base.js'
 import {hora,NO,ORO,ROJ,VER,BLA,PI1,PI2,PI3,POSE,mez,busto,jug,balon,estela,estadio,porteria,confeti,liso,rayos,titulo} from './figuras.js'
-import {cartel,corre,POR,MAD,UTD,JUV,NAS,AZU,POR1,cifra,barra,chilena} from './cris.js'
+import {cartel,corre,POR,MAD,UTD,JUV,NAS,AZU,POR1,cifra,barra,chilena,siuu} from './cris.js'
 const CD='#ff5a6a',CI='#5fb0ff',CC='#2fe07d',CO='#ffc93c'
 const d=W('seiscientos'),i1=W('ciento',0),c1=W('ciento',1),tr=W('tres',2)
 const br=t=>barra([[638,CD,(t-d)/.9],[188,CI,(t-i1)/.9],[163,CC,(t-c1)/.9],[6,CO,(t-tr)/.4]])
@@ -13,7 +13,7 @@ const ch=W('vuela'),go=W('chilena')
 const noche=(t,o={})=>estadio(t,{y:1120,k:'j',cs:['#17181f',BLA,'#3a4266','#c9d2ff'],...o})
 const tomas=[
 [0,(t,s)=>{estadio(t,{y:1180,salta:1});rayos(t);const u=t-W('novecientos');busto(540,1540,1.5,{...POR,num:0,cara:u>0?'feliz':'serio',mx:.3*sin(t*2)});if(u<0)sello('HISTORIA REAL',540,1700,96,ORO,t-.1,-.05);else{cifra(992,540,640,210,ORO,u,.8);cartel('GOLES',540,1720,120,'#fff',t-W('goles')+.15,-.03)}}],
-[L(1),(t,s)=>{estadio(t,{y:1060,salta:t>d});tiro(t,L(1)+.55,MAD,1);br(t);cifra(638,540,640,170,CD,t-d+.05);cartel('CON LA DERECHA',540,830,70,'#fff',t-W('derecha')+.1);if(t>W('casi')-.1)cartel('CASI 2 DE CADA 3',540,1740,88,ORO,t-W('casi')+.1,-.03)}],
+[L(1),(t,s)=>{estadio(t,{y:1060,salta:t>d});if(t>W('casi')-.15)siuu(t-W('casi')+.15,MAD);else tiro(t,L(1)+.55,MAD,1);br(t);cifra(638,540,640,170,CD,t-d+.05);cartel('CON LA DERECHA',540,830,70,'#fff',t-W('derecha')+.1);if(t>W('casi')-.1)cartel('CASI 2 DE CADA 3',540,1740,88,ORO,t-W('casi')+.1,-.03)}],
 [L(2),(t,s)=>{estadio(t,{y:1060,salta:t>i1});tiro(t,L(2)+.7,UTD,-1);br(t);cifra(188,540,640,170,CI,t-i1+.05);cartel('CON LA IZQUIERDA',540,830,70,'#fff',t-W('izquierda')+.1);cartel('SU PIERNA «MALA»',540,1740,84,CI,t-W('mala')+.2,-.03)}],
 [L(3),(t,s)=>{const q=s-.55,u=clamp(q/.4);estadio(t,{y:1060,salta:1});br(t);porteria(800,1380,480,360,q>.4?sin((q-.4)*16)*exp(-(q-.4)*3):0);const h=clamp(1-(q/.55)**2);jug(360,1540-330*h,1.35,q<0?mez(POSE.quieto,POSE.cabecea,1+q*2):POSE.cabecea,{...NAS,cara:q>.3?'feliz':'fuerza',mx:.7},0);const x=q<0?lerp(560,-120,clamp(-q/.55)):lerp(560,860,u),y=q<0?lerp(960,700,clamp(-q/.55)):lerp(960,1290,u);balon(x,y,52,t*8);if(u>=1)chispas(860,1290,(q-.4)*1.4,ORO,16,260);cifra(163,540,640,170,CC,t-c1+.05,.6);cartel('DE CABEZA',540,1740,96,'#fff',t-W('cabeza',0)+.1,-.03)}],
 [L(4),(t,s)=>{salto(t,0)}],
@@ -31,4 +31,4 @@ function salto(t,z){estadio(t,{y:1000,k:'j',cs:['#2b57b8',BLA,'#c9d2ff','#3a4266
  ;if(q>.1||z){const k=z?1:clamp((q-.1)*3);linea([[60,SU],[60,lerp(SU,alt(2.56),k)]],12,ORO);linea([[30,alt(2.56)],[30+lerp(0,1000,k),alt(2.56)]],8,ORO)}cartel('2,56 M',745,alt(2.56)-105,112,ORO,z?9:t-W('cincuenta')+.3,-.02);if(z)cartel('LARGUERO: 2,44 M',760,alt(2.44)+190,48,'#fff',t-W('larguero')+.25);else cartel('ITALIA, 2019',540,1745,84,'#fff',t-W('italia')+.1)}
 const s01=x=>clamp(x)
 film(tomas.map(([a,f,...z])=>[a,(t,s)=>{hora(t);f(t,s)},...z]),{acento:ORO,golpes:[W('novecientos'),d,i1,W('saltó')+.4,go,W('golazo'),W('fichó')],
- portada:()=>{hora(1);estadio(1,{y:1240,k:'j',cs:['#17181f',BLA,'#3a4266','#c9d2ff']});con(.35,()=>rect(-200,-200,1480,2320,'#0a1250'));rayos(.4,'#ffffff18',540,1200);luz(560,1200,800,'#ffb020',.6);jug(660,1330,1.72,chilena,{...MAD,cara:'fuerza',g:8},-1.45);balon(790,965,98,.4);titulo('ASÍ METIÓ',540,345,180,'#fff');titulo('992',540,590,330,ORO)}})
+ portada:()=>{hora(1);estadio(1,{y:1240,k:'j',cs:['#17181f',BLA,'#3a4266','#c9d2ff']});con(.35,()=>rect(-200,-200,1480,2320,'#0a1250'));rayos(.4,'#ffffff18',540,1200);luz(560,1200,800,'#ffb020',.6);jug(695,1330,1.68,chilena,{...MAD,cara:'fuerza',g:8},-1.45);balon(822,972,98,.4);titulo('ASÍ METIÓ',540,345,180,'#fff');titulo('992',540,590,330,ORO)}})
